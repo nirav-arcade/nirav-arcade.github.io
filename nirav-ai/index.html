@@ -40,7 +40,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <form id="f" autocomplete="off"><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b6';
+const BUILD='b7';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -90,6 +90,12 @@ async function toggleSpeak(btn,text){
   if(curBtn===btn){stopSpeak();return}
   stopSpeak();curBtn=btn;btn.classList.add('on');btn.innerHTML=STP+'<span>Ruko</span>';
   const my=token,list=chunks(text),diag=[];
+  // 1) online audio element (known to play on his phone)
+  try{
+    for(const c of list){if(my!==token)return;await playChunk(c,my)}
+    if(my===token){resetBtn()}return;
+  }catch(e){diag.push('audio='+String(e&&e.message||e).slice(0,30));if(my!==token)return}
+  // 2) native phone TTS
   let br='absent';try{if(typeof NiravTTS!=='undefined'){br=NiravTTS.ready()?'ready':'notready'}}catch(e){br='err:'+e}
   diag.push('bridge='+br);
   if(br==='ready'){
@@ -101,10 +107,7 @@ async function toggleSpeak(btn,text){
     diag.push('native='+(ok===-1?'speak-false':ok===-2?'exception':'silent('+ok+'ms)'));
     try{NiravTTS.stop()}catch(e){}
   }
-  try{
-    for(const c of list){if(my!==token)return;await playChunk(c,my)}
-    if(my===token){resetBtn()}return;
-  }catch(e){diag.push('audio='+String(e&&e.message||e).slice(0,30));if(my!==token)return}
+  // 3) browser speechSynthesis
   try{const t0=Date.now();await webSpeak(list,my);if(my!==token)return;
     if(Date.now()-t0>text.length*20){toast('Awaaz: browser voice');resetBtn();return}diag.push('speech=silent')}
   catch(e2){diag.push('speech='+String(e2&&e2.message||e2).slice(0,25))}
