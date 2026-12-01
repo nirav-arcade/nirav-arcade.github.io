@@ -53,7 +53,7 @@ async function ask(){
 async function go(){
   sb.disabled=true;const ty=typing();
   let out=null;
-  for(let i=0;i<2&&out===null;i++){try{out=await ask()}catch(e){if(i==1)out=null}}
+  for(let i=0;i<3&&out===null;i++){try{out=await ask()}catch(e){console.log(e);await new Promise(r=>setTimeout(r,2500*(i+1)))}}
   ty.remove();
   if(out!==null){hist.push({role:'assistant',content:out});add(out,'b')}
   else{const d=add('Oops, abhi jawab nahi aa paya. Net check karo ya thodi der baad try karo.','b err');
