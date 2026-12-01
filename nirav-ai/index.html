@@ -40,7 +40,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <form id="f" autocomplete="off"><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b4';
+const BUILD='b6';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -70,22 +70,46 @@ function chunks(txt){
     if((cur+' '+p).length>170){if(cur)out.push(cur);cur=p}else cur=cur?cur+' '+p:p}
   if(cur)out.push(cur);return out}
 function lang(c){return /[\u0900-\u097F]/.test(c)?'hi':(/[a-z]/i.test(c)&&!/\b(hai|hain|nahi|kya|aap|main|mai|tum|ka|ki|ke|ko|se|ho|hoon|kaise|aur)\b/i.test(c)?'en':'hi')}
-function playUrl(u,tk){return new Promise((res,rej)=>{aud.onended=()=>res();aud.onerror=()=>rej(new Error('audio'));aud.src=u;
-  const p=aud.play();if(p&&p.catch)p.catch(rej)})}
-function webSpeak(list,tk){return new Promise((res,rej)=>{if(!window.speechSynthesis)return rej(new Error('no tts'));
-  let i=0;const nx=()=>{if(tk!==token)return res();if(i>=list.length)return res();const u=new SpeechSynthesisUtterance(list[i++]);u.lang=lang(u.text)==='en'?'en-IN':'hi-IN';u.onend=nx;u.onerror=()=>rej(new Error('tts'));speechSynthesis.speak(u)};nx()})}
+function playUrl(u,tk){return new Promise((res,rej)=>{let started=false;
+  const w=setTimeout(()=>{if(!started){aud.onended=aud.onerror=aud.onplaying=null;try{aud.pause()}catch(e){}rej(new Error('timeout'))}},8000);
+  aud.onplaying=()=>{started=true;clearTimeout(w)};
+  aud.onended=()=>{clearTimeout(w);res()};aud.onerror=()=>{clearTimeout(w);rej(new Error('audio'))};aud.src=u;
+  const p=aud.play();if(p&&p.catch)p.catch(e=>{clearTimeout(w);rej(e)})})}
+const TTSURLS=[(l,c)=>'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl='+l+'&q='+encodeURIComponent(c),
+  (l,c)=>'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+l+'&q='+encodeURIComponent(c)];
+let goodSrc=0;
+async function playChunk(c,my){let last;for(let k=0;k<TTSURLS.length;k++){const i=(goodSrc+k)%TTSURLS.length;if(my!==token)return;
+  try{await playUrl(TTSURLS[i](lang(c),c),my);goodSrc=i;return}catch(e){last=e;console.log('tts src',i,e)}}throw last}
+function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:12px;right:12px;bottom:78px;background:#1a1a22;color:#fff;border:1px solid #00e5ff;border-radius:14px;padding:12px 14px;font-size:15px;z-index:9;text-align:center';document.body.appendChild(t)}
+  t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',12000)}
+function webSpeak(list,tk){return new Promise((res,rej)=>{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return rej(new Error('no tts'));
+  if(!ss.getVoices||ss.getVoices().length===0)return rej(new Error('no voices'));
+  let i=0;const nx=()=>{if(tk!==token)return res();if(i>=list.length)return res();const u=new SpeechSynthesisUtterance(list[i++]);u.lang=lang(u.text)==='en'?'en-IN':'hi-IN';
+    let st=false;const w=setTimeout(()=>{if(!st){ss.cancel();rej(new Error('tts timeout'))}},5000);u.onstart=()=>{st=true;clearTimeout(w)};u.onend=()=>{clearTimeout(w);nx()};u.onerror=()=>{clearTimeout(w);rej(new Error('tts'))};ss.speak(u)};nx()})}
 async function toggleSpeak(btn,text){
   if(curBtn===btn){stopSpeak();return}
   stopSpeak();curBtn=btn;btn.classList.add('on');btn.innerHTML=STP+'<span>Ruko</span>';
-  const my=token,list=chunks(text);
-  try{if(window.NiravTTS&&NiravTTS.ready()){window.__ttsDone=()=>{if(my===token)resetBtn()};if(NiravTTS.speak(text))return}}catch(e){console.log(e)}
-  try{
-    for(const c of list){if(my!==token)return;
-      await playUrl('https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl='+lang(c)+'&q='+encodeURIComponent(c),my)}
-  }catch(e){
-    console.log(e);if(my===token){try{await webSpeak(list,my)}catch(e2){console.log(e2);if(my===token)alert('Awaaz nahi chal paayi. Net check karo.')}}
+  const my=token,list=chunks(text),diag=[];
+  let br='absent';try{if(typeof NiravTTS!=='undefined'){br=NiravTTS.ready()?'ready':'notready'}}catch(e){br='err:'+e}
+  diag.push('bridge='+br);
+  if(br==='ready'){
+    const t0=Date.now();
+    const ok=await new Promise(res=>{let d=false;window.__ttsDone=()=>{if(d)return;d=true;res(Date.now()-t0)};
+      try{if(!NiravTTS.speak(text)){d=true;res(-1)}}catch(e){d=true;res(-2)}});
+    if(my!==token)return;
+    if(ok>=0&&(ok>900||text.length<15)){toast('Awaaz: phone (Hindi TTS)');resetBtn();return}
+    diag.push('native='+(ok===-1?'speak-false':ok===-2?'exception':'silent('+ok+'ms)'));
+    try{NiravTTS.stop()}catch(e){}
   }
-  if(my===token)resetBtn()}
+  try{
+    for(const c of list){if(my!==token)return;await playChunk(c,my)}
+    if(my===token){resetBtn()}return;
+  }catch(e){diag.push('audio='+String(e&&e.message||e).slice(0,30));if(my!==token)return}
+  try{const t0=Date.now();await webSpeak(list,my);if(my!==token)return;
+    if(Date.now()-t0>text.length*20){toast('Awaaz: browser voice');resetBtn();return}diag.push('speech=silent')}
+  catch(e2){diag.push('speech='+String(e2&&e2.message||e2).slice(0,25))}
+  if(my===token){toast('Awaaz nahi chali. Diagnosis: '+diag.join(', ')+'. Ye message Instinct ko bhej do.');resetBtn()}
+}
 function typing(){const d=document.createElement('div');d.className='m b typing';d.innerHTML='<i></i><i></i><i></i>';chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 async function ask(){
   const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
