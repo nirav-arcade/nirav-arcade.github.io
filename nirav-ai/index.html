@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="hi"><head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05050a">
 <link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="favicon.png?v=2">
@@ -30,16 +30,52 @@ input{flex:1;min-width:0;background:#0c1220;color:#fff;border:1px solid #2b3d55;
 input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 #send{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#00e5ff,#a14bff);color:#fff;font-size:20px;box-shadow:0 0 14px #a14bff88}
 #send:disabled{opacity:.5}
+.listen{display:flex;align-items:center;gap:6px;margin-top:8px;background:rgba(0,229,255,.12);color:#00e5ff;border:1px solid rgba(0,229,255,.45);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;white-space:normal}
+.listen svg{width:18px;height:18px;fill:currentColor;flex:none}
+.listen.on{background:#00e5ff;color:#001;animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{opacity:.7}}
 </style></head><body>
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div></header>
 <div id="chat"></div>
 <form id="f" autocomplete="off"><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></form>
 <script>
 const chat=document.getElementById('chat'),f=document.getElementById('f'),t=document.getElementById('t'),sb=document.getElementById('send');
-const SYSTEM="Tum 'Nirav AI' ho, Nirav Rokde ka banaya hua personal AI dost. Tum Nirav ke liye bane ho, woh 9th class ka student hai aur coding seekh raha hai. User jis bhasha me likhe (Hinglish, Hindi ya English) usi me jawab do. Default Hinglish (roman script) me, simple chhote vakya aur aasaan shabd. Jawab chhote rakho. Friendly raho. Agar poochha jaye ki tumhe kisne banaya, to bolo Nirav ne.";
+const SYSTEM="Tum 'Nirav AI' ho, Nirav Rokde ka banaya hua personal AI dost. Tum Nirav ke liye bane ho, woh 9th class ka student hai aur coding seekh raha hai. User jis bhasha me likhe (Hinglish, Hindi ya English) usi me jawab do. Default Hinglish (roman script) me, simple chhote vakya aur aasaan shabd. Jawab chhote rakho. Friendly raho. Agar poochha jaye ki tumhe kisne banaya, to bolo Nirav ne. FORMAT: pehle apna jawab likho. Phir nayi line par sirf ||| likho, aur uske baad wahi poora jawab dobara likho par Hindi ke liye Devanagari lipi me (jaise: नमस्ते, आप कैसे हो). Agar jawab English me hai to ||| ke baad wahi English jawab dobara likho. ||| ke baad koi aur cheez mat likho.";
 const URLS=["https://text.pollinations.ai/openai"];
 let hist=[];
-function add(text,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const STP='<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
+function add(text,cls,speech){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;
+  if(cls==='b'){const b=document.createElement('button');b.type='button';b.className='listen';b.innerHTML=SPK+'<span>Suno</span>';b.setAttribute('aria-label','Listen');
+    b.onclick=()=>toggleSpeak(b,speech||text);d.appendChild(b)}
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+// ---- Listen (TTS) ----
+const aud=new Audio();aud.preload='auto';let curBtn=null,token=0;
+function resetBtn(){if(curBtn){curBtn.classList.remove('on');curBtn.innerHTML=SPK+'<span>Suno</span>';curBtn=null}}
+function stopSpeak(){token++;try{aud.pause()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}resetBtn()}
+function chunks(txt){
+  txt=txt.replace(/[*_#`>~]+/g,' ').replace(/\s+/g,' ').trim();
+  const parts=txt.match(/[^.!?।\n]+[.!?।]*/g)||[txt];const out=[];let cur='';
+  for(let p of parts){p=p.trim();if(!p)continue;
+    while(p.length>170){let i=p.lastIndexOf(' ',170);if(i<40)i=170;if(cur){out.push(cur);cur=''}out.push(p.slice(0,i).trim());p=p.slice(i).trim()}
+    if((cur+' '+p).length>170){if(cur)out.push(cur);cur=p}else cur=cur?cur+' '+p:p}
+  if(cur)out.push(cur);return out}
+function lang(c){return /[\u0900-\u097F]/.test(c)?'hi':(/[a-z]/i.test(c)&&!/\b(hai|hain|nahi|kya|aap|main|mai|tum|ka|ki|ke|ko|se|ho|hoon|kaise|aur)\b/i.test(c)?'en':'hi')}
+function playUrl(u,tk){return new Promise((res,rej)=>{aud.onended=()=>res();aud.onerror=()=>rej(new Error('audio'));aud.src=u;
+  const p=aud.play();if(p&&p.catch)p.catch(rej)})}
+function webSpeak(list,tk){return new Promise((res,rej)=>{if(!window.speechSynthesis)return rej(new Error('no tts'));
+  let i=0;const nx=()=>{if(tk!==token)return res();if(i>=list.length)return res();const u=new SpeechSynthesisUtterance(list[i++]);u.lang=lang(u.text)==='en'?'en-IN':'hi-IN';u.onend=nx;u.onerror=()=>rej(new Error('tts'));speechSynthesis.speak(u)};nx()})}
+async function toggleSpeak(btn,text){
+  if(curBtn===btn){stopSpeak();return}
+  stopSpeak();curBtn=btn;btn.classList.add('on');btn.innerHTML=STP+'<span>Ruko</span>';
+  const my=token,list=chunks(text);
+  try{
+    for(const c of list){if(my!==token)return;
+      await playUrl('https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl='+lang(c)+'&q='+encodeURIComponent(c),my)}
+  }catch(e){
+    console.log(e);if(my===token){try{await webSpeak(list,my)}catch(e2){console.log(e2);if(my===token)alert('Awaaz nahi chal paayi. Net check karo.')}}
+  }
+  if(my===token)resetBtn()}
 function typing(){const d=document.createElement('div');d.className='m b typing';d.innerHTML='<i></i><i></i><i></i>';chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 async function ask(){
   const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
@@ -56,11 +92,11 @@ async function go(){
   let out=null;
   for(let i=0;i<3&&out===null;i++){try{out=await ask()}catch(e){console.log(e);await new Promise(r=>setTimeout(r,2500*(i+1)))}}
   ty.remove();
-  if(out!==null){hist.push({role:'assistant',content:out});add(out,'b')}
+  if(out!==null){let sp=null;const k=out.indexOf('|||');if(k>-1){sp=out.slice(k+3).trim();out=out.slice(0,k).trim();if(sp.length<2)sp=null}hist.push({role:'assistant',content:out});add(out,'b',sp)}
   else{const d=add('Oops, abhi jawab nahi aa paya. Net check karo ya thodi der baad try karo.','b err');
     const b=document.createElement('button');b.className='retry';b.textContent='Phir se try karo';b.onclick=()=>{d.remove();go()};d.appendChild(document.createElement('br'));d.appendChild(b)}
   sb.disabled=false;t.focus();
 }
 f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(!v||sb.disabled)return;t.value='';hist.push({role:'user',content:v});add(v,'u');go()});
-add('Namaste Nirav! 👋 Main Nirav AI hoon, tumhara apna AI. Hindi, Hinglish ya English me kuch bhi poocho.','b');
+add('Namaste Nirav! 👋 Main Nirav AI hoon, tumhara apna AI. Hindi, Hinglish ya English me kuch bhi poocho.','b','नमस्ते निरव! मैं निरव एआई हूँ, तुम्हारा अपना एआई। हिंदी, हिंग्लिश या इंग्लिश में कुछ भी पूछो।');
 </script></body></html>
