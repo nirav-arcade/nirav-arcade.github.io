@@ -40,7 +40,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <form id="f" autocomplete="off"><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b3';
+const BUILD='b4';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -61,7 +61,7 @@ function add(text,cls,speech){const d=document.createElement('div');d.className=
 // ---- Listen (TTS) ----
 const aud=new Audio();aud.preload='auto';let curBtn=null,token=0;
 function resetBtn(){if(curBtn){curBtn.classList.remove('on');curBtn.innerHTML=SPK+'<span>Suno</span>';curBtn=null}}
-function stopSpeak(){token++;try{aud.pause()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}resetBtn()}
+function stopSpeak(){token++;try{window.NiravTTS&&NiravTTS.stop()}catch(e){}window.__ttsDone=null;try{aud.pause()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}resetBtn()}
 function chunks(txt){
   txt=txt.replace(/[*_#`>~]+/g,' ').replace(/\s+/g,' ').trim();
   const parts=txt.match(/[^.!?।\n]+[.!?।]*/g)||[txt];const out=[];let cur='';
@@ -78,6 +78,7 @@ async function toggleSpeak(btn,text){
   if(curBtn===btn){stopSpeak();return}
   stopSpeak();curBtn=btn;btn.classList.add('on');btn.innerHTML=STP+'<span>Ruko</span>';
   const my=token,list=chunks(text);
+  try{if(window.NiravTTS&&NiravTTS.ready()){window.__ttsDone=()=>{if(my===token)resetBtn()};if(NiravTTS.speak(text))return}}catch(e){console.log(e)}
   try{
     for(const c of list){if(my!==token)return;
       await playUrl('https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl='+lang(c)+'&q='+encodeURIComponent(c),my)}
