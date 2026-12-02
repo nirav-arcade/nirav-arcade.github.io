@@ -45,7 +45,8 @@ h1{font-size:19px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,
 #vpanel .vnote{color:#7fa0b8;font-size:12px;margin-top:10px;text-align:center}
 #pv{display:none;align-items:center;gap:10px}
 #pv img{height:56px;width:56px;object-fit:cover;border-radius:10px;border:1px solid #2b3d55}
-#pv .cap{color:#7fa0b8;font-size:12px;flex:1}
+#pv .cap{color:#7fa0b8;font-size:12px;flex:1;line-height:1.4}
+#pv .cap .note{color:#5f7387;font-size:11px}
 #pvx{background:none;border:0;color:#ff4d6d;font-size:24px;padding:2px 8px}
 .m.u.pic{padding:8px}
 .m.u.pic img{display:block;width:100%;max-width:280px;border-radius:14px}
@@ -90,10 +91,10 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
-<form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo. (Photo AI Horde free service par process hogi)</div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
+<form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b19';
+const BUILD='b20';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
