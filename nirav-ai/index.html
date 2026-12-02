@@ -90,16 +90,16 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 .codeblk pre{margin:0;padding:10px 12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;color:#d6ecff;white-space:pre;-webkit-overflow-scrolling:touch}
 </style></head><body>
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
-<div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi.</div></div></div>
+<div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
 <div id="vorb"><div class="ring"></div><div class="ring r2"></div></div>
-<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b24</div>
+<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b25</div>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b24';
+const BUILD='b25';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -251,8 +251,11 @@ function guessGender(n){n=(n||'').toLowerCase();
   if(/x-...[ace]$/.test(n))return'f';
   if(/male|prabhat|hemant|arjun/.test(n)||/x-...[bd]$/.test(n))return'm';
   return''}
-function pickedWebVoice(){if(!voiceSel||!window.speechSynthesis)return null;
-  try{const vs=speechSynthesis.getVoices();for(const v of vs)if((v.voiceURI||v.name)===voiceSel)return v}catch(e){}
+function pickedWebVoice(){if(!window.speechSynthesis)return null;
+  try{const vs=speechSynthesis.getVoices();
+    if(voiceSel){for(const v of vs)if((v.voiceURI||v.name)===voiceSel)return v}
+    for(const v of vs){const l=(v.lang||'').replace('_','-').toLowerCase();if(v.localService===false&&l.indexOf('hi')===0)return v}
+  }catch(e){}
   return null}
 function preferWeb(){return !!pickedWebVoice()}
 function loadVoices(cb){
@@ -268,7 +271,8 @@ function loadVoices(cb){
     poll();
   }else if(window.speechSynthesis){
     const grab=()=>{const vs=speechSynthesis.getVoices().filter(v=>{const l=(v.lang||'').replace('_','-').toLowerCase();return l.indexOf('hi')===0||l==='en-in'});
-      vChoices=vs.map(v=>({id:v.voiceURI||v.name,lang:(v.lang||'').replace('_','-').toLowerCase().indexOf('hi')===0?'hi':'en',gender:guessGender(v.name),voice:v}));
+      vChoices=vs.map(v=>({id:v.voiceURI||v.name,name:v.name||'',net:v.localService===false,lang:(v.lang||'').replace('_','-').toLowerCase().indexOf('hi')===0?'hi':'en',gender:guessGender(v.name),voice:v}));
+      vChoices.sort((a,b)=>(b.net?1:0)-(a.net?1:0)||a.name.localeCompare(b.name));
       if(vChoices.length)cb()};
     grab();
     if(!vChoices.length){try{speechSynthesis.onvoiceschanged=grab}catch(e){}}
@@ -279,8 +283,8 @@ function renderVoices(){
   vChoices.forEach((v,i)=>{
     const g=v.gender==='f'?' (Ladki)':(v.gender==='m'?' (Ladka)':'');
     const b=document.createElement('button');b.type='button';b.className='vrow'+(v.id===voiceSel?' sel':'');
-    const nm=document.createElement('span');nm.className='nm';nm.textContent='Awaaz '+(i+1)+g;
-    const lg=document.createElement('span');lg.className='lg';lg.textContent=v.lang==='hi'?'Hindi':'English (India)';
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=(v.name||('Awaaz '+(i+1)))+g;
+    const lg=document.createElement('span');lg.className='lg';lg.textContent=(v.lang==='hi'?'Hindi':'English (India)')+(v.net?' · Online (natural)':(v.native?'':' · Offline'));
     nm.appendChild(document.createElement('br'));nm.appendChild(lg);
     b.appendChild(nm);
     if(v.id===voiceSel){const tk=document.createElement('span');tk.className='tick';tk.textContent='\u2713';b.appendChild(tk)}
