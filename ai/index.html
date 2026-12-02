@@ -90,16 +90,16 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 .codeblk pre{margin:0;padding:10px 12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;color:#d6ecff;white-space:pre;-webkit-overflow-scrolling:touch}
 </style></head><body>
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
-<div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><div id="vstat" style="color:#7fa0b8;font-size:12px;padding:2px 4px 8px"></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
+<div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><div id="vstat" style="color:#7fa0b8;font-size:12px;padding:2px 4px 8px"></div><div id="vhint" style="display:none;color:#9db4c6;font-size:12px;padding:0 4px 8px;line-height:1.45"></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
 <div id="vorb"><div class="ring"></div><div class="ring r2"></div></div>
-<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b27</div>
+<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b28</div>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b27';
+const BUILD='b28';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -296,6 +296,11 @@ function renderVoices(){
   else st.textContent='App v1.5 ya purana · v1.8 install karo · build '+BUILD;
   const cur=vChoices.find(v=>v.id===voiceSel);
   if(cur)st.textContent+=' | Abhi: '+(cur.ggl?'Google ':'')+(cur.name||'Awaaz')+(cur.net?' (online)':'');
+  const vh=document.getElementById('vhint');
+  if(typeof NiravTTS!=='undefined'&&((cur&&cur.ggl&&cur.net)||!vChoices.some(v=>v.ggl))){
+    vh.textContent='Agar awaaz natural na lage: Play Store se "Speech Services by Google" update karo, phir Settings > Text-to-speech > Hindi voice data download karo.';
+    vh.style.display='block';
+  }else vh.style.display='none';
   if(!vChoices.length){const d=document.createElement('div');d.style.cssText='color:#7fa0b8;text-align:center;padding:12px';d.textContent='Is device par koi Hindi / Indian English awaaz nahi mili.';vlist.appendChild(d);return}
   vChoices.forEach((v,i)=>{
     const g=v.gender==='f'?' (Ladki)':(v.gender==='m'?' (Ladka)':'');
