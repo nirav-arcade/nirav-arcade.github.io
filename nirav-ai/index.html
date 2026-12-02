@@ -90,16 +90,16 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 .codeblk pre{margin:0;padding:10px 12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;color:#d6ecff;white-space:pre;-webkit-overflow-scrolling:touch}
 </style></head><body>
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
-<div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
+<div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><div id="vstat" style="color:#7fa0b8;font-size:12px;padding:2px 4px 8px"></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
 <div id="vorb"><div class="ring"></div><div class="ring r2"></div></div>
-<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b26</div>
+<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b27</div>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b26';
+const BUILD='b27';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -236,7 +236,7 @@ async function go(){
   ty.remove();
   if(out!==null&&/^\s*IMG:/i.test(out)){const p=out.replace(/^\s*IMG:\s*/i,'').split('|||')[0].trim().slice(0,400);hist.push({role:'assistant',content:'IMG: '+p});addPic(p)}
   else if(out!==null){let sp=null;const k=out.indexOf('|||');if(k>-1){sp=out.slice(k+3).trim();out=out.slice(0,k).trim();if(sp.length<2)sp=null}if(sp)sp=sp.replace(/```[\s\S]*?```/g,' code upar diya gaya hai ').slice(0,1200);hist.push({role:'assistant',content:out});add(out,'b',sp);
-    if(talkMode){speaking=true;listening=false;try{rec&&rec.abort()}catch(e){}try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}talkbar('Jawab bol raha hoon...');
+    if(talkMode){speaking=true;listening=false;try{rec&&rec.abort()}catch(e){}try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}const cv=vChoices.find(v=>v.id===voiceSel);talkbar('Jawab bol raha hoon...'+(cv&&cv.ggl?' (Google awaaz)':(cv&&cv.net?' (online awaaz)':'')));
       speakAndWait(sp||out).then(()=>{speaking=false;if(talkMode&&!listening)startListening()})}}
   else{const d=add('Oops, abhi jawab nahi aa paya. Net check karo ya thodi der baad try karo.','b err');
     const b=document.createElement('button');b.className='retry';b.textContent='Phir se try karo';b.onclick=()=>{d.remove();go()};d.appendChild(document.createElement('br'));d.appendChild(b)}
@@ -265,9 +265,17 @@ function loadVoices(cb){
     const poll=()=>{let r='notready';try{r=NiravTTS.ready()?'ready':'notready'}catch(e){}
       if(r==='ready'){
         let arr=[];try{arr=JSON.parse(NiravTTS.listVoices()||'[]')}catch(e){}
+        const hasG=arr.some(v=>v.engine==='google');
+        const wantG=(voiceSel||'').indexOf('g:')===0;
+        tries++;
+        if(arr.length&&!hasG&&(wantG||tries<6)&&tries<12){setTimeout(poll,1000);return}
         arr.forEach(v=>vChoices.push({id:v.id,name:'',net:!!v.net,ggl:v.engine==='google',lang:v.lang||'hi',gender:v.gender||guessGender(v.id),native:true}));
+        const applySel=v=>{let ok=false;try{ok=!!NiravTTS.setVoice(v.id)}catch(e){}
+          if(ok){voiceSel=v.id;try{localStorage.setItem('nirav_ai_voice',v.id)}catch(e){}}
+          else if((v.id||'').indexOf('g:')===0){voiceSel='';try{localStorage.removeItem('nirav_ai_voice')}catch(e){}toast('Google awaaz set nahi hui - Play Store se "Speech Services by Google" update karo, phir app band karke kholo.')}};
+        if(voiceSel){const m=vChoices.find(v=>v.id===voiceSel);if(m)applySel(m)}
         if(!voiceSel){const p2=vChoices.find(v=>v.ggl&&v.lang==='hi'&&v.net)||vChoices.find(v=>v.ggl&&v.lang==='hi');
-          if(p2){voiceSel=p2.id;try{localStorage.setItem('nirav_ai_voice',p2.id)}catch(e){};try{NiravTTS.setVoice(p2.id)}catch(e){}}}
+          if(p2)applySel(p2)}
         cb()}
       else if(++tries<12)setTimeout(poll,1000);else cb()};
     poll();
@@ -281,6 +289,13 @@ function loadVoices(cb){
   }else cb()}
 function renderVoices(){
   vlist.innerHTML='';
+  const st=document.getElementById('vstat');
+  if(typeof NiravTTS==='undefined')st.textContent='Browser (Chrome) · build '+BUILD;
+  else if(vChoices.some(v=>v.ggl))st.textContent='App v1.8+ · Google awaazein mili · build '+BUILD;
+  else if(typeof NiravTTS.listVoices==='function')st.textContent='App v1.6/1.7 · Google awaaz ke liye v1.8 install karo · build '+BUILD;
+  else st.textContent='App v1.5 ya purana · v1.8 install karo · build '+BUILD;
+  const cur=vChoices.find(v=>v.id===voiceSel);
+  if(cur)st.textContent+=' | Abhi: '+(cur.ggl?'Google ':'')+(cur.name||'Awaaz')+(cur.net?' (online)':'');
   if(!vChoices.length){const d=document.createElement('div');d.style.cssText='color:#7fa0b8;text-align:center;padding:12px';d.textContent='Is device par koi Hindi / Indian English awaaz nahi mili.';vlist.appendChild(d);return}
   vChoices.forEach((v,i)=>{
     const g=v.gender==='f'?' (Ladki)':(v.gender==='m'?' (Ladka)':'');
@@ -297,15 +312,15 @@ function pickVoice(v,label){
   renderVoices();
   const sample='Namaste! Main Nirav AI hoon, tumhari madad ke liye hazir hoon.';
   stopSpeak();
-  if(v.native){try{NiravTTS.setVoice(v.id)}catch(e){}try{NiravTTS.speak(sample)}catch(e){}}
+  if(v.native){let ok=false;try{ok=!!NiravTTS.setVoice(v.id)}catch(e){}
+    if(!ok){toast('Ye awaaz abhi set nahi hui - "Speech Services by Google" update karo, phir app band karke kholo.');voiceSel='';try{localStorage.removeItem('nirav_ai_voice')}catch(e){}renderVoices();return}
+    try{NiravTTS.speak(sample)}catch(e){}}
   else if(v.voice){try{const u=new SpeechSynthesisUtterance(sample);u.voice=v.voice;u.lang=v.voice.lang;speechSynthesis.speak(u)}catch(e){}}
   toast('Awaaz set: '+label)}
 vpick.onclick=()=>{vpanel.style.display='flex';if(vChoices.length)renderVoices();else loadVoices(()=>{renderVoices()})};
 document.getElementById('vclose').onclick=()=>{vpanel.style.display='none'};
 vpanel.onclick=e=>{if(e.target===vpanel)vpanel.style.display='none'};
-loadVoices(()=>{vpick.style.display='';
-  if(voiceSel){const m=vChoices.find(v=>v.id===voiceSel);
-    if(m&&m.native){try{NiravTTS.setVoice(m.id)}catch(e){}}}});
+loadVoices(()=>{vpick.style.display='';});
 vpick.style.display='';
 // ---- Hands-free voice mode (talk mode) ----
 const micBtn=document.getElementById('mic');
