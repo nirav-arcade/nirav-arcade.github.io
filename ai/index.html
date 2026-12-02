@@ -25,7 +25,18 @@ h1{font-size:19px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,
 .typing i{width:8px;height:8px;border-radius:50%;background:#00e5ff;animation:bl 1.2s infinite}
 .typing i:nth-child(2){animation-delay:.2s;background:#a14bff}.typing i:nth-child(3){animation-delay:.4s}
 @keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
-form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #1d2a3a;background:#07070d}
+#f{display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #1d2a3a;background:#07070d}
+#f .row{display:flex;gap:8px;align-items:center}
+#att{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid #2b3d55;background:#0c1220;color:#9fdcff;font-size:20px}
+#pv{display:none;align-items:center;gap:10px}
+#pv img{height:56px;width:56px;object-fit:cover;border-radius:10px;border:1px solid #2b3d55}
+#pv .cap{color:#7fa0b8;font-size:12px;flex:1}
+#pvx{background:none;border:0;color:#ff4d6d;font-size:24px;padding:2px 8px}
+.m.u.pic{padding:8px}
+.m.u.pic img{display:block;width:100%;max-width:280px;border-radius:14px}
+.priv{margin-top:8px;display:flex;gap:8px}
+.priv button{border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.12);color:#00e5ff}
+.priv button.no{border-color:#ff4d6d66;background:rgba(255,77,109,.1);color:#ff8296}
 input{flex:1;min-width:0;background:#0c1220;color:#fff;border:1px solid #2b3d55;border-radius:22px;padding:12px 16px;font-size:16px;outline:none}
 input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 #send{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#00e5ff,#a14bff);color:#fff;font-size:20px;box-shadow:0 0 14px #a14bff88}
@@ -51,14 +62,18 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 .m.pic .sh{width:min(280px,70vw);height:min(280px,70vw);border-radius:14px;background:linear-gradient(110deg,#0b0b14 30%,#1b2a44 50%,#0b0b14 70%);background-size:200% 100%;animation:shm 1.4s linear infinite}
 @keyframes shm{to{background-position:-200% 0}}
 .m.pic .again{margin-top:8px;background:rgba(0,229,255,.12);color:#00e5ff;border:1px solid rgba(0,229,255,.45);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700}
+.codeblk{margin:8px 0;background:#0a0f18;border:1px solid #2b3d55;border-radius:12px;overflow:hidden}
+.codeblk .cbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#10182a;color:#7fa0b8;font-size:12px}
+.codeblk .cbar button{background:rgba(0,229,255,.12);color:#00e5ff;border:1px solid rgba(0,229,255,.45);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.codeblk pre{margin:0;padding:10px 12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;color:#d6ecff;white-space:pre;-webkit-overflow-scrolling:touch}
 </style></head><body>
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="logout" type="button" style="display:none">Logout</button></header>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
-<form id="f" autocomplete="off"><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></form>
+<form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Neeche likho kya banana hai, phir bhejo.</div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b12';
+const BUILD='b14';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -67,12 +82,13 @@ const BUILD='b12';
 </script>
 <script>
 const chat=document.getElementById('chat'),f=document.getElementById('f'),t=document.getElementById('t'),sb=document.getElementById('send');
-const SYSTEM="Tum 'Nirav AI' ho, Nirav Rokde ka banaya hua personal AI dost. User ka naam {NAME} hai, use naam se bulao. User jis bhasha me likhe (Hinglish, Hindi ya English) usi me jawab do. Default Hinglish (roman script) me, simple chhote vakya aur aasaan shabd. Jawab chhote rakho. Friendly raho. Agar poochha jaye ki tumhe kisne banaya, to bolo Nirav ne. FORMAT: pehle apna jawab likho. Phir nayi line par sirf ||| likho, aur uske baad wahi poora jawab dobara likho par Hindi ke liye Devanagari lipi me (jaise: नमस्ते, आप कैसे हो). Agar jawab English me hai to ||| ke baad wahi English jawab dobara likho. ||| ke baad koi aur cheez mat likho. IMAGE: Agar user koi photo, tasveer, image, logo, poster ya drawing banane ko bole, to jawab me SIRF ek line likho: IMG: <us photo ka detailed English description>. Uske baad ||| ya koi aur text mat likho.";
+const SYSTEM="Tum 'Nirav AI' ho, Nirav Rokde ka banaya hua personal AI dost. User ka naam {NAME} hai, use naam se bulao. User jis bhasha me likhe (Hinglish, Hindi ya English) usi me jawab do. Default Hinglish (roman script) me, simple chhote vakya aur aasaan shabd. Jawab chhote rakho. Friendly raho. Agar poochha jaye ki tumhe kisne banaya, to bolo Nirav ne. FORMAT: pehle apna jawab likho. Phir nayi line par sirf ||| likho, aur uske baad wahi poora jawab dobara likho par Hindi ke liye Devanagari lipi me (jaise: नमस्ते, आप कैसे हो). Agar jawab English me hai to ||| ke baad wahi English jawab dobara likho. ||| ke baad koi aur cheez mat likho. IMAGE: Agar user koi photo, tasveer, image, logo, poster ya drawing banane ko bole, to jawab me SIRF ek line likho: IMG: <us photo ka detailed English description>. Uske baad ||| ya koi aur text mat likho. CODING: Agar user code, program ya script maange (Python, Java, JavaScript, C++, koi bhi language), to poora complete chalne wala code likho, koi hissa mat chhodo, hamesha triple backtick aur language ke naam ke saath likho (jaise ```python). User 9th class ka student hai aur DSA seekh raha hai: code simple aur clear rakho, chhote comments Hindi/Hinglish me. Code se pehle 1-2 line simple Hinglish me batao ki code kya karta hai, aur code ke baad 1-2 line me kaise chalana hai. ||| ke baad code kabhi MAT dohrao, wahan sirf explanation wala hissa dobara likho.";
 const URLS=["https://text.pollinations.ai/openai"];
 let hist=[];
 const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 const STP='<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>';
-function add(text,cls,speech){if(cls==='u'){const h=document.getElementById('hero');if(h)h.remove()}const d=document.createElement('div');d.className='m '+cls;d.textContent=text;
+function add(text,cls,speech){if(cls==='u'){const h=document.getElementById('hero');if(h)h.remove()}const d=document.createElement('div');d.className='m '+cls;
+  if(cls==='b'&&text.indexOf('```')>-1)renderCode(d,text);else d.textContent=text;
   if(cls==='b'){const b=document.createElement('button');b.type='button';b.className='listen';b.innerHTML=SPK+'<span>Suno</span>';b.setAttribute('aria-label','Listen');
     b.onclick=()=>toggleSpeak(b,speech||text);d.appendChild(b)}
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
@@ -130,12 +146,32 @@ async function toggleSpeak(btn,text){
   if(my===token){toast('Awaaz nahi chali. Diagnosis: '+diag.join(', ')+'. Ye message Instinct ko bhej do.');resetBtn()}
 }
 
-function picGen(prompt,msgEl){
+function copyText(code){const done=()=>toast('Copy ho gaya');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done).catch(()=>fallbackCopy(code,done));
+  else fallbackCopy(code,done)}
+function fallbackCopy(text,done){const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done()}catch(e){toast('Copy nahi hua')}ta.remove()}
+function renderCode(d,text){
+  const seg=text.split('```');
+  for(let i=0;i<seg.length;i++){
+    if(i%2===0){const tx=seg[i].trim();if(tx){const p=document.createElement('div');p.style.whiteSpace='pre-wrap';p.textContent=tx;d.appendChild(p)}}
+    else{let code=seg[i];const nl=code.indexOf('\n');let lang='';
+      if(nl>-1){const w=code.slice(0,nl).trim();if(/^\w{0,20}$/.test(w)){lang=w;code=code.slice(nl+1)}}
+      code=code.replace(/^\n+|\s+$/g,'');
+      const cb=document.createElement('div');cb.className='codeblk';
+      const bar=document.createElement('div');bar.className='cbar';
+      const lg=document.createElement('span');lg.textContent=lang||'code';
+      const cp=document.createElement('button');cp.type='button';cp.textContent='Copy';cp.onclick=(c=>()=>copyText(c))(code);
+      bar.appendChild(lg);bar.appendChild(cp);cb.appendChild(bar);
+      const pre=document.createElement('pre');const cd=document.createElement('code');cd.textContent=code;pre.appendChild(cd);cb.appendChild(pre);
+      d.appendChild(cb)}}
+}
+function picGen(prompt,msgEl,src){
   const st=msgEl.querySelector('.st');const say=t=>{if(st)st.textContent=t};
     const horde=async()=>{
     say('Photo ban rahi hai... (30-90 second lag sakte hain, ruko)');
     const r=await fetch('https://aihorde.net/api/v2/generate/async',{method:'POST',headers:{'Content-Type':'application/json',apikey:'0000000000','Client-Agent':'nirav-ai:1:nirav-arcade'},
-      body:JSON.stringify({prompt:prompt+' ### text, watermark, deformed, ugly, blurry',params:{width:512,height:512,steps:25,n:1},nsfw:false,censor_nsfw:true,r2:true,slow_workers:true})});
+      body:JSON.stringify({prompt:prompt+' ### text, watermark, deformed, ugly, blurry, mutation, extra limbs',params:{width:src?src.w:512,height:src?src.h:512,steps:25,n:1,...(src?{denoising_strength:0.45}:{})},nsfw:false,censor_nsfw:true,r2:true,slow_workers:true,...(src?{source_image:src.b64,source_processing:'img2img'}:{})})});
     if(!r.ok)throw new Error('horde '+r.status);const id=(await r.json()).id;
     for(let i=0;i<60;i++){await new Promise(x=>setTimeout(x,4000));
       const c=await (await fetch('https://aihorde.net/api/v2/generate/check/'+id)).json();
@@ -145,22 +181,22 @@ function picGen(prompt,msgEl){
       if(c.wait_time>0)say('Photo ban rahi hai... lagbhag '+c.wait_time+' second')}
     throw new Error('horde timeout')};
   return horde().catch(e=>{console.log(e);say('Photo ban rahi hai... dobara koshish (30-90 second)');return new Promise(x=>setTimeout(x,5000)).then(horde)})}
-function addPic(prompt){
+function addPic(prompt,src){
   const d=document.createElement('div');d.className='m b pic';d.innerHTML='<div class="st">🎨 Photo ban rahi hai... (30-90 second lag sakte hain)</div><div class="sh"></div>';
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
-  picGen(prompt,d).then(u=>{
+  picGen(prompt,d,src).then(u=>{
     d.innerHTML='';const im=new Image();im.alt=prompt;im.onload=()=>{chat.scrollTop=chat.scrollHeight};
     im.onerror=()=>{d.innerHTML='<div class="st">Photo load nahi hui.</div>'};im.src=u;d.appendChild(im);
-    const b=document.createElement('button');b.type='button';b.className='again';b.textContent='Phir se banao';b.onclick=()=>{d.remove();addPic(prompt)};d.appendChild(b);
+    const b=document.createElement('button');b.type='button';b.className='again';b.textContent='Phir se banao';b.onclick=()=>{d.remove();addPic(prompt,src)};d.appendChild(b);
   }).catch(e=>{console.log(e);d.innerHTML='<div class="st">Abhi photo nahi ban paayi. Thodi der baad phir try karo.</div>';
-    const b=document.createElement('button');b.type='button';b.className='again';b.textContent='Phir se try karo';b.onclick=()=>{d.remove();addPic(prompt)};d.appendChild(b)});
+    const b=document.createElement('button');b.type='button';b.className='again';b.textContent='Phir se try karo';b.onclick=()=>{d.remove();addPic(prompt,src)};d.appendChild(b)});
   return d}
 function typing(){const d=document.createElement('div');d.className='m b typing';d.innerHTML='<i></i><i></i><i></i>';chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 async function ask(){
   const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
   try{
     const r=await fetch(URLS[0],{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
-      body:JSON.stringify({model:'openai',messages:[{role:'system',content:SYSTEM.replace('{NAME}',USER||'dost')},...hist.slice(-12)]})});
+      body:JSON.stringify({model:'openai',max_tokens:3000,messages:[{role:'system',content:SYSTEM.replace('{NAME}',USER||'dost')},...hist.slice(-12)]})});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
     if(!c)throw new Error('empty');return c.trim();
@@ -172,12 +208,57 @@ async function go(){
   for(let i=0;i<3&&out===null;i++){try{out=await ask()}catch(e){console.log(e);await new Promise(r=>setTimeout(r,2500*(i+1)))}}
   ty.remove();
   if(out!==null&&/^\s*IMG:/i.test(out)){const p=out.replace(/^\s*IMG:\s*/i,'').split('|||')[0].trim().slice(0,400);hist.push({role:'assistant',content:'IMG: '+p});addPic(p)}
-  else if(out!==null){let sp=null;const k=out.indexOf('|||');if(k>-1){sp=out.slice(k+3).trim();out=out.slice(0,k).trim();if(sp.length<2)sp=null}hist.push({role:'assistant',content:out});add(out,'b',sp)}
+  else if(out!==null){let sp=null;const k=out.indexOf('|||');if(k>-1){sp=out.slice(k+3).trim();out=out.slice(0,k).trim();if(sp.length<2)sp=null}if(sp)sp=sp.replace(/```[\s\S]*?```/g,' code upar diya gaya hai ').slice(0,1200);hist.push({role:'assistant',content:out});add(out,'b',sp)}
   else{const d=add('Oops, abhi jawab nahi aa paya. Net check karo ya thodi der baad try karo.','b err');
     const b=document.createElement('button');b.className='retry';b.textContent='Phir se try karo';b.onclick=()=>{d.remove();go()};d.appendChild(document.createElement('br'));d.appendChild(b)}
   sb.disabled=false;t.focus();
 }
-f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(!v||sb.disabled)return;t.value='';hist.push({role:'user',content:v});add(v,'u');go()});
+// ---- Photo upload (img2img via AI Horde anonymous key) ----
+const att=document.getElementById('att'),fp=document.getElementById('fp'),pv=document.getElementById('pv'),pvi=document.getElementById('pvi'),pvx=document.getElementById('pvx');
+let pick=null;
+function appCanPick(){if(!window.NiravTTS)return true;try{return typeof NiravTTS.fileChooser==='function'&&NiravTTS.fileChooser()===true}catch(e){return false}}
+if(!appCanPick())att.style.display='none';
+att.onclick=()=>{fp.click()};
+pvx.onclick=()=>{pick=null;pv.style.display='none'};
+function showPriv(){
+  const d=document.createElement('div');d.className='m b';
+  d.textContent='Privacy: tumhari photo AI version banane ke liye AI Horde (free third-party service) ke servers par bheji jayegi. Wahan process hogi; is app me kahin save nahi hoti. Bhejna theek hai?';
+  const w=document.createElement('div');w.className='priv';
+  const ok=document.createElement('button');ok.type='button';ok.textContent='Theek hai';
+  const no=document.createElement('button');no.type='button';no.className='no';no.textContent='Nahi';
+  ok.onclick=()=>{try{localStorage.setItem('nirav_ai_priv','1')}catch(e){}w.remove();const s=document.createElement('div');s.style.color='#2dff9a';s.style.marginTop='6px';s.style.fontSize='14px';s.textContent='Theek hai, noted.';d.appendChild(s)};
+  no.onclick=()=>{pick=null;pv.style.display='none';d.remove();toast('Photo hata di')};
+  w.appendChild(ok);w.appendChild(no);d.appendChild(w);
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+fp.onchange=()=>{
+  const file=fp.files&&fp.files[0];fp.value='';if(!file)return;
+  if(!file.type||file.type.indexOf('image/')!==0){toast('Sirf photo chuno');return}
+  const rd=new FileReader();
+  rd.onload=()=>{const img=new Image();
+    img.onload=()=>{
+      const m=Math.min(1,512/Math.max(img.width,img.height));
+      const w2=Math.max(64,Math.round(img.width*m/64)*64),h2=Math.max(64,Math.round(img.height*m/64)*64);
+      const c=document.createElement('canvas');c.width=w2;c.height=h2;
+      c.getContext('2d').drawImage(img,0,0,w2,h2);
+      const du=c.toDataURL('image/jpeg',0.85);
+      pick={b64:du.split(',')[1],w:w2,h:h2,dataUrl:du};
+      pvi.src=du;pv.style.display='flex';
+      let pvok='';try{pvok=localStorage.getItem('nirav_ai_priv')||''}catch(e){}
+      if(!pvok)showPriv()};
+    img.onerror=()=>toast('Photo padh nahi paya');
+    img.src=rd.result};
+  rd.readAsDataURL(file)};
+f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(sb.disabled)return;
+  if(pick){
+    const src=pick;t.value='';pick=null;pv.style.display='none';
+    hist.push({role:'user',content:v?'(photo) '+v:'(meri photo ka AI version banao)'});
+    const h0=document.getElementById('hero');if(h0)h0.remove();
+    const d=document.createElement('div');d.className='m u pic';const im=new Image();im.src=src.dataUrl;d.appendChild(im);
+    if(v){const sp=document.createElement('div');sp.className='st';sp.style.color='#fff';sp.textContent=v;d.appendChild(sp)}
+    chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+    addPic(v?('photo of the same person, '+v):'the same person, stylized high quality portrait, detailed',src);
+    return}
+  if(!v)return;t.value='';hist.push({role:'user',content:v});add(v,'u');go()});
 let USER='';try{USER=localStorage.getItem('nirav_ai_user')||''}catch(e){}
 function showHero(){const h=document.createElement('div');h.id='hero';const im=document.createElement('img');im.src='favicon.png';im.alt='';const t2=document.createElement('h2');t2.textContent=USER+', main aapki kya madad kar sakta hoon?';h.appendChild(im);h.appendChild(t2);chat.appendChild(h)}
 const lg=document.getElementById('login'),ln=document.getElementById('ln'),lo=document.getElementById('logout');
