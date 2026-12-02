@@ -30,6 +30,19 @@ h1{font-size:19px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,
 #att,#mic{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid #2b3d55;background:#0c1220;color:#9fdcff;font-size:20px}
 #mic.on{background:linear-gradient(135deg,#ff4d6d,#ff8a5c);color:#fff;border:0;animation:pl 1.2s ease-in-out infinite;box-shadow:0 0 16px #ff4d6d88}
 #talkbar{display:none;padding:7px 14px;background:#10182a;border-top:1px solid #1d2a3a;color:#7df3ff;font-size:14px;text-align:center}
+#vpick{background:none;border:1px solid #1d2a3a;color:#8fa3b8;border-radius:999px;padding:7px 12px;font-size:16px;margin-left:auto}
+#vpick+#logout{margin-left:8px}
+#vpanel{position:fixed;inset:0;z-index:30;background:rgba(0,0,10,.7);display:none;align-items:center;justify-content:center;padding:24px}
+#vpanel .card{background:#0c1220;border:1px solid #00e5ff55;border-radius:18px;padding:16px;width:100%;max-width:380px;max-height:70vh;display:flex;flex-direction:column;box-shadow:0 0 24px #00e5ff33}
+#vpanel .vh{display:flex;justify-content:space-between;align-items:center;color:#7df3ff;font-weight:800;font-size:17px;margin-bottom:10px}
+#vpanel .vh button{background:none;border:0;color:#8fa3b8;font-size:26px;line-height:1}
+#vlist{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.vrow{display:flex;align-items:center;gap:10px;background:#10182a;border:1px solid #2b3d55;border-radius:12px;padding:11px 13px;text-align:left;color:#e8f6ff;font-size:16px;width:100%}
+.vrow.sel{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
+.vrow .nm{flex:1}
+.vrow .lg{font-size:12px;color:#7fa0b8}
+.vrow .tick{color:#2dff9a;font-weight:800;font-size:18px}
+#vpanel .vnote{color:#7fa0b8;font-size:12px;margin-top:10px;text-align:center}
 #pv{display:none;align-items:center;gap:10px}
 #pv img{height:56px;width:56px;object-fit:cover;border-radius:10px;border:1px solid #2b3d55}
 #pv .cap{color:#7fa0b8;font-size:12px;flex:1}
@@ -60,7 +73,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 #login input{width:100%;max-width:320px;background:#0b0b14;border:1px solid #1d2a3a;border-radius:999px;color:#fff;font-size:17px;padding:14px 18px;text-align:center;outline:none}
 #login input:focus{border-color:#00e5ff;box-shadow:0 0 14px #00e5ff44}
 #login button{margin-top:16px;width:100%;max-width:320px;border:0;border-radius:999px;padding:14px;font-size:17px;font-weight:700;color:#001;background:linear-gradient(135deg,#00e5ff,#a14bff)}
-#logout{margin-left:auto;background:none;border:1px solid #1d2a3a;color:#8fa3b8;border-radius:999px;padding:7px 13px;font-size:13px}
+#logout{background:none;border:1px solid #1d2a3a;color:#8fa3b8;border-radius:999px;padding:7px 13px;font-size:13px}
 .m.pic{white-space:normal;padding:8px;max-width:88%}
 .m.pic img{display:block;width:100%;max-width:340px;border-radius:14px;background:#0b0b14}
 .m.pic .st{padding:6px 8px;color:#9fdcff;font-size:15px}
@@ -72,14 +85,15 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 .codeblk .cbar button{background:rgba(0,229,255,.12);color:#00e5ff;border:1px solid rgba(0,229,255,.45);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
 .codeblk pre{margin:0;padding:10px 12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;color:#d6ecff;white-space:pre;-webkit-overflow-scrolling:touch}
 </style></head><body>
-<header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="logout" type="button" style="display:none">Logout</button></header>
+<header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
+<div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi.</div></div></div>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo. (Photo AI Horde free service par process hogi)</div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b18';
+const BUILD='b19';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -118,13 +132,14 @@ function playUrl(u,tk){return new Promise((res,rej)=>{let started=false;
 const TTSURLS=[(l,c)=>'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl='+l+'&q='+encodeURIComponent(c),
   (l,c)=>'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+l+'&q='+encodeURIComponent(c)];
 let goodSrc=0;
-async function playChunk(c,my){let last;for(let k=0;k<TTSURLS.length;k++){const i=(goodSrc+k)%TTSURLS.length;if(my!==token)return;
+async function playChunk(c,my){if(preferWeb())throw new Error('voice-picked');let last;for(let k=0;k<TTSURLS.length;k++){const i=(goodSrc+k)%TTSURLS.length;if(my!==token)return;
   try{await playUrl(TTSURLS[i](lang(c),c),my);goodSrc=i;return}catch(e){last=e;console.log('tts src',i,e)}}throw last}
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:12px;right:12px;bottom:78px;background:#1a1a22;color:#fff;border:1px solid #00e5ff;border-radius:14px;padding:12px 14px;font-size:15px;z-index:9;text-align:center';document.body.appendChild(t)}
   t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',12000)}
 function webSpeak(list,tk){return new Promise((res,rej)=>{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return rej(new Error('no tts'));
   if(!ss.getVoices||ss.getVoices().length===0)return rej(new Error('no voices'));
   let i=0;const nx=()=>{if(tk!==token)return res();if(i>=list.length)return res();const u=new SpeechSynthesisUtterance(list[i++]);u.lang=lang(u.text)==='en'?'en-IN':'hi-IN';
+    const _sv=pickedWebVoice();if(_sv){u.voice=_sv;u.lang=_sv.lang}
     let st=false;const w=setTimeout(()=>{if(!st){ss.cancel();rej(new Error('tts timeout'))}},5000);u.onstart=()=>{st=true;clearTimeout(w)};u.onend=()=>{clearTimeout(w);nx()};u.onerror=()=>{clearTimeout(w);rej(new Error('tts'))};ss.speak(u)};nx()})}
 async function toggleSpeak(btn,text){
   if(curBtn===btn){stopSpeak();return}
@@ -221,6 +236,64 @@ async function go(){
     const b=document.createElement('button');b.className='retry';b.textContent='Phir se try karo';b.onclick=()=>{d.remove();go()};d.appendChild(document.createElement('br'));d.appendChild(b)}
   sb.disabled=false;t.focus();
 }
+// ---- Voice picker ----
+const vpick=document.getElementById('vpick'),vpanel=document.getElementById('vpanel'),vlist=document.getElementById('vlist');
+let voiceSel='';try{voiceSel=localStorage.getItem('nirav_ai_voice')||''}catch(e){}
+let vChoices=[];
+function guessGender(n){n=(n||'').toLowerCase();
+  if(/female|swara|neerja|aditi|raveena|heera|kalpana|lekha|हिन्दी/.test(n))return'f';
+  if(/x-...[ace]$/.test(n))return'f';
+  if(/male|prabhat|hemant|arjun/.test(n)||/x-...[bd]$/.test(n))return'm';
+  return''}
+function pickedWebVoice(){if(!voiceSel||!window.speechSynthesis)return null;
+  try{const vs=speechSynthesis.getVoices();for(const v of vs)if((v.voiceURI||v.name)===voiceSel)return v}catch(e){}
+  return null}
+function preferWeb(){return !!pickedWebVoice()}
+function loadVoices(cb){
+  vChoices=[];
+  if(typeof NiravTTS!=='undefined'&&typeof NiravTTS.listVoices==='function'){
+    let tries=0;
+    const poll=()=>{let r='notready';try{r=NiravTTS.ready()?'ready':'notready'}catch(e){}
+      if(r==='ready'){
+        let arr=[];try{arr=JSON.parse(NiravTTS.listVoices()||'[]')}catch(e){}
+        arr.forEach(v=>vChoices.push({id:v.id,lang:v.lang||'hi',gender:v.gender||guessGender(v.id),native:true}));
+        cb()}
+      else if(++tries<12)setTimeout(poll,1000);else cb()};
+    poll();
+  }else if(window.speechSynthesis){
+    const grab=()=>{const vs=speechSynthesis.getVoices().filter(v=>{const l=(v.lang||'').replace('_','-').toLowerCase();return l.indexOf('hi')===0||l==='en-in'});
+      vChoices=vs.map(v=>({id:v.voiceURI||v.name,lang:(v.lang||'').replace('_','-').toLowerCase().indexOf('hi')===0?'hi':'en',gender:guessGender(v.name),voice:v}));
+      if(vChoices.length)cb()};
+    grab();
+    if(!vChoices.length){try{speechSynthesis.onvoiceschanged=grab}catch(e){}}
+  }else cb()}
+function renderVoices(){
+  vlist.innerHTML='';
+  if(!vChoices.length){const d=document.createElement('div');d.style.cssText='color:#7fa0b8;text-align:center;padding:12px';d.textContent='Is device par koi Hindi / Indian English awaaz nahi mili.';vlist.appendChild(d);return}
+  vChoices.forEach((v,i)=>{
+    const g=v.gender==='f'?' (Ladki)':(v.gender==='m'?' (Ladka)':'');
+    const b=document.createElement('button');b.type='button';b.className='vrow'+(v.id===voiceSel?' sel':'');
+    const nm=document.createElement('span');nm.className='nm';nm.textContent='Awaaz '+(i+1)+g;
+    const lg=document.createElement('span');lg.className='lg';lg.textContent=v.lang==='hi'?'Hindi':'English (India)';
+    nm.appendChild(document.createElement('br'));nm.appendChild(lg);
+    b.appendChild(nm);
+    if(v.id===voiceSel){const tk=document.createElement('span');tk.className='tick';tk.textContent='\u2713';b.appendChild(tk)}
+    b.onclick=()=>pickVoice(v,'Awaaz '+(i+1)+g);
+    vlist.appendChild(b)})}
+function pickVoice(v,label){
+  voiceSel=v.id;try{localStorage.setItem('nirav_ai_voice',v.id)}catch(e){}
+  renderVoices();
+  const sample='Namaste! Main Nirav AI hoon, tumhari madad ke liye hazir hoon.';
+  stopSpeak();
+  if(v.native){try{NiravTTS.setVoice(v.id)}catch(e){}try{NiravTTS.speak(sample)}catch(e){}}
+  else if(v.voice){try{const u=new SpeechSynthesisUtterance(sample);u.voice=v.voice;u.lang=v.voice.lang;speechSynthesis.speak(u)}catch(e){}}
+  toast('Awaaz set: '+label)}
+vpick.onclick=()=>{vpanel.style.display='flex';if(vChoices.length)renderVoices();else loadVoices(()=>{renderVoices();vpick.style.display=vChoices.length?'':'none'})};
+document.getElementById('vclose').onclick=()=>{vpanel.style.display='none'};
+vpanel.onclick=e=>{if(e.target===vpanel)vpanel.style.display='none'};
+loadVoices(()=>{vpick.style.display=vChoices.length?'':'none';
+  if(voiceSel){const m=vChoices.find(v=>v.id===voiceSel);
+    if(m&&m.native){try{NiravTTS.setVoice(m.id)}catch(e){}}}});
 // ---- Hands-free voice mode (talk mode) ----
 const micBtn=document.getElementById('mic');
 let talkMode=false,speaking=false,rec=null,listenTs=0,instantFail=0;
@@ -324,15 +397,15 @@ f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(sb.
   if(!v)return;t.value='';hist.push({role:'user',content:v});add(v,'u');go()});
 // ---- old-APK update prompt: show only inside the app when the file-chooser bridge is missing (v1.3) ----
 (function(){try{
-  if(window.NiravTTS&&!(typeof NiravTTS.listen==='function')){
-    if(sessionStorage.getItem('apkup15'))return;
+  if(window.NiravTTS&&!(typeof NiravTTS.listVoices==='function')){
+    if(sessionStorage.getItem('apkup16'))return;
     const b=document.createElement('div');b.className='apkup';
-    const t1=document.createElement('div');t1.className='t1';t1.textContent='Nirav AI v1.5 aa gaya hai!';
-    const t2=document.createElement('div');t2.className='t2';t2.textContent='Photo upload aur bolkar baat (mic) ke liye app update karo.';
+    const t1=document.createElement('div');t1.className='t1';t1.textContent='Nirav AI v1.6 aa gaya hai!';
+    const t2=document.createElement('div');t2.className='t2';t2.textContent='Mic, photo upload aur apni pasand ki awaaz ke liye app update karo.';
     const r=document.createElement('div');r.className='r';
-    const a=document.createElement('a');a.className='dl';a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.5/NiravAI.apk';a.textContent='Download v1.5';
+    const a=document.createElement('a');a.className='dl';a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.6/NiravAI.apk';a.textContent='Download v1.6';
     const x=document.createElement('button');x.className='later';x.type='button';x.textContent='Baad mein';
-    x.onclick=()=>{try{sessionStorage.setItem('apkup15','1')}catch(e){}b.remove()};
+    x.onclick=()=>{try{sessionStorage.setItem('apkup16','1')}catch(e){}b.remove()};
     r.appendChild(a);r.appendChild(x);
     b.appendChild(t1);b.appendChild(t2);b.appendChild(r);
     chat.insertBefore(b,chat.firstChild)}
