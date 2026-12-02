@@ -34,9 +34,6 @@ h1{font-size:19px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,
 #pvx{background:none;border:0;color:#ff4d6d;font-size:24px;padding:2px 8px}
 .m.u.pic{padding:8px}
 .m.u.pic img{display:block;width:100%;max-width:280px;border-radius:14px}
-.priv{margin-top:8px;display:flex;gap:8px}
-.priv button{border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.12);color:#00e5ff}
-.priv button.no{border-color:#ff4d6d66;background:rgba(255,77,109,.1);color:#ff8296}
 .apkup{align-self:stretch;background:#0c1220;border:1px solid #00e5ff88;border-radius:16px;padding:12px 14px;box-shadow:0 0 14px #00e5ff33}
 .apkup .t1{font-weight:800;font-size:16px;color:#7df3ff}
 .apkup .t2{color:#9fb8cc;font-size:14px;margin-top:2px}
@@ -76,10 +73,10 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="logout" type="button" style="display:none">Logout</button></header>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
-<form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Neeche likho kya banana hai, phir bhejo.</div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
+<form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo. (Photo AI Horde free service par process hogi)</div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b15';
+const BUILD='b16';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -226,16 +223,6 @@ function appCanPick(){if(!window.NiravTTS)return true;try{return typeof NiravTTS
 if(!appCanPick())att.style.display='none';
 att.onclick=()=>{fp.click()};
 pvx.onclick=()=>{pick=null;pv.style.display='none'};
-function showPriv(){
-  const d=document.createElement('div');d.className='m b';
-  d.textContent='Privacy: tumhari photo AI version banane ke liye AI Horde (free third-party service) ke servers par bheji jayegi. Wahan process hogi; is app me kahin save nahi hoti. Bhejna theek hai?';
-  const w=document.createElement('div');w.className='priv';
-  const ok=document.createElement('button');ok.type='button';ok.textContent='Theek hai';
-  const no=document.createElement('button');no.type='button';no.className='no';no.textContent='Nahi';
-  ok.onclick=()=>{try{localStorage.setItem('nirav_ai_priv','1')}catch(e){}w.remove();const s=document.createElement('div');s.style.color='#2dff9a';s.style.marginTop='6px';s.style.fontSize='14px';s.textContent='Theek hai, noted.';d.appendChild(s)};
-  no.onclick=()=>{pick=null;pv.style.display='none';d.remove();toast('Photo hata di')};
-  w.appendChild(ok);w.appendChild(no);d.appendChild(w);
-  chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
 fp.onchange=()=>{
   const file=fp.files&&fp.files[0];fp.value='';if(!file)return;
   if(!file.type||file.type.indexOf('image/')!==0){toast('Sirf photo chuno');return}
@@ -249,8 +236,7 @@ fp.onchange=()=>{
       const du=c.toDataURL('image/jpeg',0.85);
       pick={b64:du.split(',')[1],w:w2,h:h2,dataUrl:du};
       pvi.src=du;pv.style.display='flex';
-      let pvok='';try{pvok=localStorage.getItem('nirav_ai_priv')||''}catch(e){}
-      if(!pvok)showPriv()};
+};
     img.onerror=()=>toast('Photo padh nahi paya');
     img.src=rd.result};
   rd.readAsDataURL(file)};
