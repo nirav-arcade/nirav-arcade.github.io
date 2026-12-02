@@ -92,14 +92,14 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
 <div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
 <div id="vorb"><div class="ring"></div><div class="ring r2"></div></div>
-<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b25</div>
+<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b26</div>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b25';
+const BUILD='b26';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -265,7 +265,9 @@ function loadVoices(cb){
     const poll=()=>{let r='notready';try{r=NiravTTS.ready()?'ready':'notready'}catch(e){}
       if(r==='ready'){
         let arr=[];try{arr=JSON.parse(NiravTTS.listVoices()||'[]')}catch(e){}
-        arr.forEach(v=>vChoices.push({id:v.id,lang:v.lang||'hi',gender:v.gender||guessGender(v.id),native:true}));
+        arr.forEach(v=>vChoices.push({id:v.id,name:'',net:!!v.net,ggl:v.engine==='google',lang:v.lang||'hi',gender:v.gender||guessGender(v.id),native:true}));
+        if(!voiceSel){const p2=vChoices.find(v=>v.ggl&&v.lang==='hi'&&v.net)||vChoices.find(v=>v.ggl&&v.lang==='hi');
+          if(p2){voiceSel=p2.id;try{localStorage.setItem('nirav_ai_voice',p2.id)}catch(e){};try{NiravTTS.setVoice(p2.id)}catch(e){}}}
         cb()}
       else if(++tries<12)setTimeout(poll,1000);else cb()};
     poll();
@@ -283,8 +285,8 @@ function renderVoices(){
   vChoices.forEach((v,i)=>{
     const g=v.gender==='f'?' (Ladki)':(v.gender==='m'?' (Ladka)':'');
     const b=document.createElement('button');b.type='button';b.className='vrow'+(v.id===voiceSel?' sel':'');
-    const nm=document.createElement('span');nm.className='nm';nm.textContent=(v.name||('Awaaz '+(i+1)))+g;
-    const lg=document.createElement('span');lg.className='lg';lg.textContent=(v.lang==='hi'?'Hindi':'English (India)')+(v.net?' · Online (natural)':(v.native?'':' · Offline'));
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=(v.name||((v.ggl?'Google ':'')+'Awaaz '+(i+1)))+g;
+    const lg=document.createElement('span');lg.className='lg';lg.textContent=(v.lang==='hi'?'Hindi':'English (India)')+(v.ggl?' · Google':'')+(v.net?' · Online (natural)':(v.native?'':' · Offline'));
     nm.appendChild(document.createElement('br'));nm.appendChild(lg);
     b.appendChild(nm);
     if(v.id===voiceSel){const tk=document.createElement('span');tk.className='tick';tk.textContent='\u2713';b.appendChild(tk)}
@@ -362,8 +364,8 @@ function enableWasm(){
   if(!talkMode)setTalk(true);else startListening()}
 function offerV17(){
   const d=document.createElement('div');d.className='m b';
-  d.textContent='Advanced mic ke liye app ka naya version v1.7 chahiye (mic permission fix). Isi par install karo - chat aur settings delete nahi hongi.';
-  const a=document.createElement('a');a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.7/NiravAI.apk';a.textContent='Download Nirav AI v1.7';
+  d.textContent='Advanced mic ke liye app ka naya version chahiye (mic permission fix). Isi par install karo - chat aur settings delete nahi hongi.';
+  const a=document.createElement('a');a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.8/NiravAI.apk';a.textContent='Download Nirav AI v1.8';
   a.style.cssText='display:inline-block;margin-top:8px;background:rgba(0,229,255,.12);color:#00e5ff;border:1px solid rgba(0,229,255,.45);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;text-decoration:none';
   d.appendChild(document.createElement('br'));d.appendChild(a);
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
@@ -617,14 +619,14 @@ f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(sb.
 // ---- old-APK update prompt: show only inside the app when the file-chooser bridge is missing (v1.3) ----
 (function(){try{
   if(window.NiravTTS&&!(typeof NiravTTS.listVoices==='function')){
-    if(sessionStorage.getItem('apkup17'))return;
+    if(sessionStorage.getItem('apkup18'))return;
     const b=document.createElement('div');b.className='apkup';
-    const t1=document.createElement('div');t1.className='t1';t1.textContent='Nirav AI v1.7 aa gaya hai!';
-    const t2=document.createElement('div');t2.className='t2';t2.textContent='Mic fix, photo upload aur apni pasand ki awaaz ke liye app update karo.';
+    const t1=document.createElement('div');t1.className='t1';t1.textContent='Nirav AI v1.8 aa gaya hai!';
+    const t2=document.createElement('div');t2.className='t2';t2.textContent='Mic fix, photo upload aur Google ki natural awaazein - app update karo.';
     const r=document.createElement('div');r.className='r';
-    const a=document.createElement('a');a.className='dl';a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.7/NiravAI.apk';a.textContent='Download v1.7';
+    const a=document.createElement('a');a.className='dl';a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.8/NiravAI.apk';a.textContent='Download v1.8';
     const x=document.createElement('button');x.className='later';x.type='button';x.textContent='Baad mein';
-    x.onclick=()=>{try{sessionStorage.setItem('apkup17','1')}catch(e){}b.remove()};
+    x.onclick=()=>{try{sessionStorage.setItem('apkup18','1')}catch(e){}b.remove()};
     r.appendChild(a);r.appendChild(x);
     b.appendChild(t1);b.appendChild(t2);b.appendChild(r);
     chat.insertBefore(b,chat.firstChild)}
