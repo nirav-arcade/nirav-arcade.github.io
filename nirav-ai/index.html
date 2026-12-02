@@ -37,6 +37,12 @@ h1{font-size:19px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,
 .priv{margin-top:8px;display:flex;gap:8px}
 .priv button{border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.12);color:#00e5ff}
 .priv button.no{border-color:#ff4d6d66;background:rgba(255,77,109,.1);color:#ff8296}
+.apkup{align-self:stretch;background:#0c1220;border:1px solid #00e5ff88;border-radius:16px;padding:12px 14px;box-shadow:0 0 14px #00e5ff33}
+.apkup .t1{font-weight:800;font-size:16px;color:#7df3ff}
+.apkup .t2{color:#9fb8cc;font-size:14px;margin-top:2px}
+.apkup .r{display:flex;gap:8px;margin-top:10px}
+.apkup .dl{flex:1;text-align:center;text-decoration:none;background:linear-gradient(135deg,#00e5ff,#a14bff);color:#fff;font-weight:700;border-radius:999px;padding:9px}
+.apkup .later{background:none;border:1px solid #2b3d55;color:#8fa3b8;border-radius:999px;padding:9px 14px;font-size:14px}
 input{flex:1;min-width:0;background:#0c1220;color:#fff;border:1px solid #2b3d55;border-radius:22px;padding:12px 16px;font-size:16px;outline:none}
 input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 #send{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#00e5ff,#a14bff);color:#fff;font-size:20px;box-shadow:0 0 14px #a14bff88}
@@ -73,7 +79,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Neeche likho kya banana hai, phir bhejo.</div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b14';
+const BUILD='b15';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -259,6 +265,21 @@ f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(sb.
     addPic(v?('photo of the same person, '+v):'the same person, stylized high quality portrait, detailed',src);
     return}
   if(!v)return;t.value='';hist.push({role:'user',content:v});add(v,'u');go()});
+// ---- old-APK update prompt: show only inside the app when the file-chooser bridge is missing (v1.3) ----
+(function(){try{
+  if(window.NiravTTS&&!(typeof NiravTTS.fileChooser==='function'&&NiravTTS.fileChooser()===true)){
+    if(sessionStorage.getItem('apkup'))return;
+    const b=document.createElement('div');b.className='apkup';
+    const t1=document.createElement('div');t1.className='t1';t1.textContent='Nirav AI v1.4 aa gaya hai!';
+    const t2=document.createElement('div');t2.className='t2';t2.textContent='Photo bhej kar AI version banane ke liye app update karo.';
+    const r=document.createElement('div');r.className='r';
+    const a=document.createElement('a');a.className='dl';a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.4/NiravAI.apk';a.textContent='Download v1.4';
+    const x=document.createElement('button');x.className='later';x.type='button';x.textContent='Baad mein';
+    x.onclick=()=>{try{sessionStorage.setItem('apkup','1')}catch(e){}b.remove()};
+    r.appendChild(a);r.appendChild(x);
+    b.appendChild(t1);b.appendChild(t2);b.appendChild(r);
+    chat.insertBefore(b,chat.firstChild)}
+}catch(e){}})();
 let USER='';try{USER=localStorage.getItem('nirav_ai_user')||''}catch(e){}
 function showHero(){const h=document.createElement('div');h.id='hero';const im=document.createElement('img');im.src='favicon.png';im.alt='';const t2=document.createElement('h2');t2.textContent=USER+', main aapki kya madad kar sakta hoon?';h.appendChild(im);h.appendChild(t2);chat.appendChild(h)}
 const lg=document.getElementById('login'),ln=document.getElementById('ln'),lo=document.getElementById('logout');
