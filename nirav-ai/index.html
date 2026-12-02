@@ -87,14 +87,15 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 .codeblk pre{margin:0;padding:10px 12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;color:#d6ecff;white-space:pre;-webkit-overflow-scrolling:touch}
 </style></head><body>
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
-<div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi.</div></div></div>
+<div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi.</div></div></div>
+<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b22</div>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b21';
+const BUILD='b22';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -289,16 +290,17 @@ function pickVoice(v,label){
   if(v.native){try{NiravTTS.setVoice(v.id)}catch(e){}try{NiravTTS.speak(sample)}catch(e){}}
   else if(v.voice){try{const u=new SpeechSynthesisUtterance(sample);u.voice=v.voice;u.lang=v.voice.lang;speechSynthesis.speak(u)}catch(e){}}
   toast('Awaaz set: '+label)}
-vpick.onclick=()=>{vpanel.style.display='flex';if(vChoices.length)renderVoices();else loadVoices(()=>{renderVoices();vpick.style.display=vChoices.length?'':'none'})};
+vpick.onclick=()=>{vpanel.style.display='flex';if(vChoices.length)renderVoices();else loadVoices(()=>{renderVoices()})};
 document.getElementById('vclose').onclick=()=>{vpanel.style.display='none'};
 vpanel.onclick=e=>{if(e.target===vpanel)vpanel.style.display='none'};
-loadVoices(()=>{vpick.style.display=vChoices.length?'':'none';
+loadVoices(()=>{vpick.style.display='';
   if(voiceSel){const m=vChoices.find(v=>v.id===voiceSel);
     if(m&&m.native){try{NiravTTS.setVoice(m.id)}catch(e){}}}});
+vpick.style.display='';
 // ---- Hands-free voice mode (talk mode) ----
 const micBtn=document.getElementById('mic');
 let talkMode=false,speaking=false,rec=null,listenTs=0,instantFail=0;
-let wasmMode=false,asrPipe=null,asrLoading=null,mediaRec=null;
+let wasmMode=false,asrPipe=null,asrLoading=null,mediaRec=null,sttWatch=0;
 try{wasmMode=localStorage.getItem('nirav_ai_wasm')==='1'}catch(e){}
 const tb=document.getElementById('talkbar');
 function talkbar(m){if(!talkMode){tb.style.display='none';return}tb.textContent=m;tb.style.display='block'}
@@ -307,6 +309,7 @@ function sttFail(){
   if(instantFail>=2){setTalk(false,'Mic chal nahi raha. Ye try karo: 1) Settings > Apps > Nirav AI > Permissions > Microphone = Allow. 2) Google app update karo (speech service ke liye). 3) Phir bhi na chale to Chrome browser me nirav-arcade.github.io/ai kholo - wahan mic kaam karta hai.');offerWasm();return true}
   return false}
 function sttEnded(){
+  clearTimeout(sttWatch);
   if(!talkMode||speaking)return;
   if(sb.disabled)return;
   if(Date.now()-listenTs<2500)instantFail++;else instantFail=0;
@@ -422,6 +425,11 @@ function startListening(){
   if(!talkMode||speaking||sb.disabled)return;
   if(wasmMode){startWasm();return}
   talkbar('Sun raha hoon... bolo');t.placeholder='Bolo, sun raha hoon...';listenTs=Date.now();
+  sttWatch=setTimeout(()=>{if(!talkMode||speaking)return;
+    try{rec&&rec.abort()}catch(e){}
+    try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}
+    toast('Mic atak gaya tha, phir se koshish kar raha hoon. Behtar kaam ke liye Advanced mic try karo.');
+    offerWasm();sttEnded()},15000);
   if(window.SpeechRecognition||window.webkitSpeechRecognition){
     try{rec&&rec.abort()}catch(e){}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -436,9 +444,9 @@ function startListening(){
     try{NiravTTS.listen()}catch(e){setTalk(false,'Mic start nahi hua (app error). Chrome me nirav-arcade.github.io/ai kholo.')}
   }else{setTalk(false)}
 }
-window.__sttResult=txt=>{try{if(txt){instantFail=0;talkbar('Suna: '+txt);t.value=txt;f.dispatchEvent(new Event('submit',{cancelable:true}))}}catch(e){}};
+window.__sttResult=txt=>{clearTimeout(sttWatch);try{if(txt){instantFail=0;talkbar('Suna: '+txt);t.value=txt;f.dispatchEvent(new Event('submit',{cancelable:true}))}}catch(e){}};
 window.__sttEnd=()=>sttEnded();
-window.__sttError=code=>{const m=STTERR[String(code)]||('Mic error code '+code);
+window.__sttError=code=>{clearTimeout(sttWatch);const m=STTERR[String(code)]||('Mic error code '+code);
   talkbar(m);
   if(code===9||code===5){setTalk(false,m);if(code===5)offerWasm();return}
   sttEnded()};
@@ -457,6 +465,19 @@ function setTalk(on,reason){
     toast(reason||'Hands-free band')}
 }
 micBtn.onclick=()=>setTalk(!talkMode);
+const advmicBtn=document.getElementById('advmic'),advmicSt=document.getElementById('advmicst');
+function advmicUI(){advmicSt.textContent=wasmMode?'chalu':'band';advmicSt.style.color=wasmMode?'#00e5ff':'#7fa0b8'}
+advmicBtn.onclick=()=>{
+  if(wasmMode){wasmMode=false;try{localStorage.removeItem('nirav_ai_wasm')}catch(e){};advmicUI();toast('Advanced mic band');if(talkMode){setTalk(false);setTalk(true)}}
+  else{advmicUI();enableWasm()}};
+advmicUI();
+// long-press mic button toggles Advanced mic
+let lpT=0,lpFired=false;
+micBtn.addEventListener('touchstart',()=>{lpFired=false;lpT=setTimeout(()=>{lpFired=true;advmicBtn.click()},600)},{passive:true});
+micBtn.addEventListener('touchend',()=>{clearTimeout(lpT);if(lpFired){setTimeout(()=>{lpFired=false},400)}});
+micBtn.addEventListener('click',e=>{if(lpFired){e.stopImmediatePropagation();lpFired=false}},true);
+// enableWasm also refreshes the panel label
+const _enableWasm=enableWasm;enableWasm=function(){_enableWasm();advmicUI()};
 // ---- Photo upload (img2img via AI Horde anonymous key) ----
 const att=document.getElementById('att'),fp=document.getElementById('fp'),pv=document.getElementById('pv'),pvi=document.getElementById('pvi'),pvx=document.getElementById('pvx');
 let pick=null;
