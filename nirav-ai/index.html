@@ -94,7 +94,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b20';
+const BUILD='b21';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -298,11 +298,13 @@ loadVoices(()=>{vpick.style.display=vChoices.length?'':'none';
 // ---- Hands-free voice mode (talk mode) ----
 const micBtn=document.getElementById('mic');
 let talkMode=false,speaking=false,rec=null,listenTs=0,instantFail=0;
+let wasmMode=false,asrPipe=null,asrLoading=null,mediaRec=null;
+try{wasmMode=localStorage.getItem('nirav_ai_wasm')==='1'}catch(e){}
 const tb=document.getElementById('talkbar');
 function talkbar(m){if(!talkMode){tb.style.display='none';return}tb.textContent=m;tb.style.display='block'}
 const STTERR={'1':'Net bahut slow hai','2':'Internet ka problem hai','3':'Mic recording error','4':'Speech server error','5':'Is phone me Google speech service nahi hai - Google app update karo','6':'Kuch sunai nahi diya, phir bolo','7':'Samajh nahi aaya, phir se bolo','8':'Mic busy hai, thodi der ruko','9':'Mic ki permission nahi hai - Settings > Apps > Nirav AI > Permissions > Microphone = Allow karo','11':'Recognizer busy hai'};
 function sttFail(){
-  if(instantFail>=2){setTalk(false,'Mic chal nahi raha. Ye try karo: 1) Settings > Apps > Nirav AI > Permissions > Microphone = Allow. 2) Google app update karo (speech service ke liye). 3) Phir bhi na chale to Chrome browser me nirav-arcade.github.io/ai kholo - wahan mic kaam karta hai.');return true}
+  if(instantFail>=2){setTalk(false,'Mic chal nahi raha. Ye try karo: 1) Settings > Apps > Nirav AI > Permissions > Microphone = Allow. 2) Google app update karo (speech service ke liye). 3) Phir bhi na chale to Chrome browser me nirav-arcade.github.io/ai kholo - wahan mic kaam karta hai.');offerWasm();return true}
   return false}
 function sttEnded(){
   if(!talkMode||speaking)return;
@@ -323,9 +325,102 @@ function speakAndWait(text){
       try{for(const c of list){if(my!==token)return res();await playChunk(c,my)}fin()}
       catch(e){try{await webSpeak(list,my)}catch(e2){}fin()}
     })()})}
-function sttAvailable(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition)||(typeof NiravTTS!=='undefined'&&typeof NiravTTS.listen==='function')}
+// ---- Advanced mic: on-device Whisper (WASM), free, no key, audio never leaves the phone ----
+function loadAsr(){
+  if(asrPipe)return Promise.resolve(asrPipe);
+  if(asrLoading)return asrLoading;
+  asrLoading=import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/+esm').then(async M=>{
+    M.env.allowLocalModels=false;
+    asrPipe=await M.pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{quantized:true});
+    return asrPipe});
+  return asrLoading}
+function offerWasm(){
+  if(wasmMode)return;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
+  if(document.getElementById('wasmoffer'))return;
+  const d=document.createElement('div');d.className='m b';d.id='wasmoffer';
+  d.textContent='Mic ka doosra tareeqa (Advanced mic): awaaz tumhare phone par hi process hogi, kisi server par nahi bhegi jayegi. Pehli baar ~40MB model download hoga (ek baar, phir save rahega).';
+  const b=document.createElement('button');b.type='button';b.textContent='Advanced mic chalu karo';
+  b.style.cssText='margin-top:8px;background:rgba(0,229,255,.12);color:#00e5ff;border:1px solid rgba(0,229,255,.45);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700';
+  b.onclick=()=>{d.remove();enableWasm()};
+  d.appendChild(document.createElement('br'));d.appendChild(b);
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function enableWasm(){
+  wasmMode=true;try{localStorage.setItem('nirav_ai_wasm','1')}catch(e){}
+  toast('Advanced mic on');
+  if(!talkMode)setTalk(true);else startListening()}
+function offerV17(){
+  const d=document.createElement('div');d.className='m b';
+  d.textContent='Advanced mic ke liye app ka naya version v1.7 chahiye (mic permission fix). Isi par install karo - chat aur settings delete nahi hongi.';
+  const a=document.createElement('a');a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.7/NiravAI.apk';a.textContent='Download Nirav AI v1.7';
+  a.style.cssText='display:inline-block;margin-top:8px;background:rgba(0,229,255,.12);color:#00e5ff;border:1px solid rgba(0,229,255,.45);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;text-decoration:none';
+  d.appendChild(document.createElement('br'));d.appendChild(a);
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+async function startWasm(){
+  if(!talkMode)return;
+  talkbar('Advanced mic: model load ho raha hai (pehli baar ~40MB)...');
+  try{await loadAsr()}catch(e){setTalk(false,'Advanced mic load nahi hua. Net check karke phir mic dabao.');return}
+  if(!talkMode)return;
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){
+    if(typeof NiravTTS!=='undefined'){setTalk(false,'Is app version me advanced mic nahi chalega. v1.7 install karo ya Chrome me site kholo.');offerV17()}
+    else setTalk(false,'Mic ki permission nahi mili - browser settings me allow karo.');
+    return}
+  talkbar('Sun raha hoon... bolo');t.placeholder='Bolo, sun raha hoon...';listenTs=Date.now();
+  let actx=null;
+  try{
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    const srcN=actx.createMediaStreamSource(stream);
+    const an=actx.createAnalyser();an.fftSize=512;srcN.connect(an);
+    const rec2=new MediaRecorder(stream,{audioBitsPerSecond:16000});
+    const parts=[];rec2.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+    rec2.onstop=async()=>{
+      try{stream.getTracks().forEach(tr=>tr.stop())}catch(e){}
+      try{actx.close()}catch(e){}
+      if(!talkMode)return;
+      talkbar('Samajh raha hoon...');
+      try{
+        const blob=new Blob(parts,{type:rec2.mimeType||'audio/webm'});
+        const buf=await blob.arrayBuffer();
+        const dctx=new (window.AudioContext||window.webkitAudioContext)();
+        const audio=await dctx.decodeAudioData(buf);
+        const pcm=audio.getChannelData(0);
+        const ratio=audio.sampleRate/16000;
+        const out=new Float32Array(Math.floor(pcm.length/ratio));
+        for(let i=0;i<out.length;i++)out[i]=pcm[Math.floor(i*ratio)];
+        try{dctx.close()}catch(e){}
+        const res=await asrPipe(out,{task:'transcribe',language:'hi'});
+        const txt=(res&&res.text||'').trim();
+        if(txt){instantFail=0;talkbar('Suna: '+txt);t.value=txt;f.dispatchEvent(new Event('submit',{cancelable:true}))}
+        else{talkbar('Kuch sunai nahi diya, phir bolo');startListening()}
+      }catch(e){talkbar('Samajh nahi aaya, phir bolo');startListening()}
+    };
+    const data=new Uint8Array(an.frequencyBinCount);
+    let started=false,silStart=0;const t0=Date.now();
+    rec2.start(250);
+    const iv=setInterval(()=>{
+      if(!mediaRec||mediaRec.iv!==iv){clearInterval(iv);return}
+      an.getByteTimeDomainData(data);
+      let sum=0;for(let i=0;i<data.length;i++){const dv=(data[i]-128)/128;sum+=dv*dv}
+      const rms=Math.sqrt(sum/data.length);
+      if(rms>0.02){started=true;silStart=0}
+      else if(started&&!silStart)silStart=Date.now();
+      if((started&&silStart&&Date.now()-silStart>1300)||Date.now()-t0>9000){
+        clearInterval(iv);mediaRec=null;
+        try{rec2.stop()}catch(e){}
+      }
+    },200);
+    mediaRec={iv:iv,stop:()=>{clearInterval(iv);mediaRec=null;try{rec2.stop()}catch(e){}}};
+  }catch(e){
+    try{stream.getTracks().forEach(tr=>tr.stop())}catch(e2){}
+    try{actx&&actx.close()}catch(e2){}
+    setTalk(false,'Advanced mic start nahi hua. Chrome me site try karo.')}
+}
+function sttAvailable(){return !!((wasmMode&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||window.SpeechRecognition||window.webkitSpeechRecognition||(typeof NiravTTS!=='undefined'&&typeof NiravTTS.listen==='function'))}
 function startListening(){
   if(!talkMode||speaking||sb.disabled)return;
+  if(wasmMode){startWasm();return}
   talkbar('Sun raha hoon... bolo');t.placeholder='Bolo, sun raha hoon...';listenTs=Date.now();
   if(window.SpeechRecognition||window.webkitSpeechRecognition){
     try{rec&&rec.abort()}catch(e){}
@@ -345,7 +440,7 @@ window.__sttResult=txt=>{try{if(txt){instantFail=0;talkbar('Suna: '+txt);t.value
 window.__sttEnd=()=>sttEnded();
 window.__sttError=code=>{const m=STTERR[String(code)]||('Mic error code '+code);
   talkbar(m);
-  if(code===9||code===5){setTalk(false,m);return}
+  if(code===9||code===5){setTalk(false,m);if(code===5)offerWasm();return}
   sttEnded()};
 function setTalk(on,reason){
   talkMode=on;micBtn.classList.toggle('on',on);
@@ -357,6 +452,7 @@ function setTalk(on,reason){
     startListening();
   }else{t.placeholder='Kuch bhi poocho...';tb.style.display='none';stopSpeak();speaking=false;
     try{rec&&rec.abort()}catch(e){}
+    try{mediaRec&&mediaRec.stop()}catch(e){}
     try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}
     toast(reason||'Hands-free band')}
 }
@@ -399,14 +495,14 @@ f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(sb.
 // ---- old-APK update prompt: show only inside the app when the file-chooser bridge is missing (v1.3) ----
 (function(){try{
   if(window.NiravTTS&&!(typeof NiravTTS.listVoices==='function')){
-    if(sessionStorage.getItem('apkup16'))return;
+    if(sessionStorage.getItem('apkup17'))return;
     const b=document.createElement('div');b.className='apkup';
-    const t1=document.createElement('div');t1.className='t1';t1.textContent='Nirav AI v1.6 aa gaya hai!';
-    const t2=document.createElement('div');t2.className='t2';t2.textContent='Mic, photo upload aur apni pasand ki awaaz ke liye app update karo.';
+    const t1=document.createElement('div');t1.className='t1';t1.textContent='Nirav AI v1.7 aa gaya hai!';
+    const t2=document.createElement('div');t2.className='t2';t2.textContent='Mic fix, photo upload aur apni pasand ki awaaz ke liye app update karo.';
     const r=document.createElement('div');r.className='r';
-    const a=document.createElement('a');a.className='dl';a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.6/NiravAI.apk';a.textContent='Download v1.6';
+    const a=document.createElement('a');a.className='dl';a.href='https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v1.7/NiravAI.apk';a.textContent='Download v1.7';
     const x=document.createElement('button');x.className='later';x.type='button';x.textContent='Baad mein';
-    x.onclick=()=>{try{sessionStorage.setItem('apkup16','1')}catch(e){}b.remove()};
+    x.onclick=()=>{try{sessionStorage.setItem('apkup17','1')}catch(e){}b.remove()};
     r.appendChild(a);r.appendChild(x);
     b.appendChild(t1);b.appendChild(t2);b.appendChild(r);
     chat.insertBefore(b,chat.firstChild)}
