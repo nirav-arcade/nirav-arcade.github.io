@@ -30,6 +30,9 @@ h1{font-size:19px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,
 #att,#mic{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid #2b3d55;background:#0c1220;color:#9fdcff;font-size:20px}
 #mic.on{background:linear-gradient(135deg,#ff4d6d,#ff8a5c);color:#fff;border:0;animation:pl 1.2s ease-in-out infinite;box-shadow:0 0 16px #ff4d6d88}
 #talkbar{display:none;padding:7px 14px;background:#10182a;border-top:1px solid #1d2a3a;color:#7df3ff;font-size:14px;text-align:center}
+#vorb{position:fixed;left:50%;top:36%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8ef6ff,#00e5ff 45%,#7c4dff 100%);opacity:0;transition:opacity .25s;pointer-events:none;z-index:40}
+#vorb .ring{position:absolute;inset:-14px;border:2px solid rgba(0,229,255,.35);border-radius:50%}
+#vorb .ring.r2{inset:-28px;border-color:rgba(124,77,255,.22)}
 #vpick{background:none;border:1px solid #1d2a3a;color:#8fa3b8;border-radius:999px;padding:7px 12px;font-size:16px;margin-left:auto}
 #vpick+#logout{margin-left:8px}
 #vpanel{position:fixed;inset:0;z-index:30;background:rgba(0,0,10,.7);display:none;align-items:center;justify-content:center;padding:24px}
@@ -88,14 +91,15 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 </style></head><body>
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
 <div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi.</div></div></div>
-<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b23</div>
+<div id="vorb"><div class="ring"></div><div class="ring r2"></div></div>
+<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b24</div>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b23';
+const BUILD='b24';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -300,7 +304,7 @@ vpick.style.display='';
 // ---- Hands-free voice mode (talk mode) ----
 const micBtn=document.getElementById('mic');
 let talkMode=false,speaking=false,rec=null,listenTs=0,instantFail=0;
-let wasmMode=false,asrPipe=null,asrLoading=null,mediaRec=null,sttWatch=0,listening=false,biStream=null,biCtx=null,stuckN=0;
+let wasmMode=false,asrPipe=null,asrLoading=null,mediaRec=null,sttWatch=0,listening=false,biStream=null,biCtx=null,stuckN=0,vizStream=null,vizCtx=null,vizAn=null,vizData=null,vizRAF=0,vizPhase=0,vizMic=0,biAn=null;
 try{wasmMode=localStorage.getItem('nirav_ai_wasm')==='1'}catch(e){}
 const tb=document.getElementById('talkbar');
 function talkbar(m){if(!talkMode){tb.style.display='none';return}tb.textContent=m;tb.style.display='block'}
@@ -409,6 +413,7 @@ async function startWasm(){
       an.getByteTimeDomainData(data);
       let sum=0;for(let i=0;i<data.length;i++){const dv=(data[i]-128)/128;sum+=dv*dv}
       const rms=Math.sqrt(sum/data.length);
+      vizMic=rms;
       if(rms>0.02){started=true;silStart=0}
       else if(started&&!silStart)silStart=Date.now();
       if((started&&silStart&&Date.now()-silStart>1100)||Date.now()-t0>9000){
@@ -422,6 +427,49 @@ async function startWasm(){
     try{actx&&actx.close()}catch(e2){}
     setTalk(false,'Advanced mic start nahi hua. Chrome me site try karo.')}
 }
+// ---- Voice orb visualizer (Gemini Live style) ----
+const vorb=document.getElementById('vorb');
+async function vizStart(){
+  if(vizRAF)return;
+  vorb.style.opacity='1';
+  if(!wasmMode&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!vizStream){
+    try{
+      vizStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+      vizCtx=new (window.AudioContext||window.webkitAudioContext)();
+      vizAn=vizCtx.createAnalyser();vizAn.fftSize=256;
+      vizCtx.createMediaStreamSource(vizStream).connect(vizAn);
+    }catch(e){vizStream=null;vizCtx=null;vizAn=null}
+  }
+  vizLoop();
+}
+function vizStop(){
+  cancelAnimationFrame(vizRAF);vizRAF=0;
+  vorb.style.opacity='0';
+  try{vizStream&&vizStream.getTracks().forEach(tr=>tr.stop())}catch(e){}
+  try{vizCtx&&vizCtx.close()}catch(e){}
+  vizStream=null;vizCtx=null;vizAn=null;vizMic=0;
+}
+function rmsOf(an,data){
+  an.getByteTimeDomainData(data);
+  let sum=0;for(let i=0;i<data.length;i++){const d=(data[i]-128)/128;sum+=d*d}
+  return Math.sqrt(sum/data.length);
+}
+function vizLoop(){
+  vizRAF=requestAnimationFrame(vizLoop);
+  vizPhase+=0.06;
+  let level=0;
+  if(listening){
+    if(vizAn){if(!vizData)vizData=new Uint8Array(vizAn.frequencyBinCount);level=Math.min(1,rmsOf(vizAn,vizData)*4)}
+    else level=Math.min(1,vizMic*4);
+  }else if(speaking){
+    if(biAn){if(!vizData)vizData=new Uint8Array(biAn.frequencyBinCount);level=Math.min(1,rmsOf(biAn,vizData)*2.5)}
+    else level=0.35+0.25*Math.sin(vizPhase*1.7)+0.12*Math.sin(vizPhase*3.1);
+  }else level=0.12+0.06*Math.sin(vizPhase);
+  const sc=1+level*0.55;
+  const dx=Math.sin(vizPhase*2.3)*3*(0.3+level),dy=Math.cos(vizPhase*1.9)*3*(0.3+level);
+  vorb.style.transform='translate('+dx+'px,'+dy+'px) scale('+sc+')';
+  vorb.style.boxShadow='0 0 '+(30+level*60)+'px rgba(0,229,255,'+(0.4+level*0.4)+'),0 0 '+(70+level*110)+'px rgba(124,77,255,'+(0.25+level*0.3)+')';
+}
 // ---- barge-in: interrupt the AI while it speaks (Gemini Live style) ----
 async function bargeInStart(){
   if(biStream||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
@@ -432,6 +480,7 @@ async function bargeInStart(){
     biCtx=new (window.AudioContext||window.webkitAudioContext)();
     const src=biCtx.createMediaStreamSource(st);
     const an=biCtx.createAnalyser();an.fftSize=512;src.connect(an);
+    biAn=an;
     const data=new Uint8Array(an.frequencyBinCount);
     let hot=0;
     const iv=setInterval(()=>{
@@ -459,7 +508,7 @@ function bargeInStop(){
   try{biStream&&biStream.iv&&clearInterval(biStream.iv)}catch(e){}
   try{biStream&&biStream.getTracks().forEach(tr=>tr.stop())}catch(e){}
   try{biCtx&&biCtx.close()}catch(e){}
-  biStream=null;biCtx=null;
+  biStream=null;biCtx=null;biAn=null;
 }
 function sttAvailable(){return !!((wasmMode&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||window.SpeechRecognition||window.webkitSpeechRecognition||(typeof NiravTTS!=='undefined'&&typeof NiravTTS.listen==='function'))}
 function startListening(){
@@ -504,8 +553,9 @@ function setTalk(on,reason){
     if(!sttAvailable()){talkMode=false;micBtn.classList.remove('on');
       toast('Is app me mic abhi nahi chalega. Chrome browser me site kholo, ya naya app version ka intezaar karo.');return}
     toast('Hands-free ON: bolo, main jawab bolkar sunaunga. Beech me bol kar rok bhi sakte ho. Band karne ke liye mic dabao.');
+    vizStart();
     startListening();
-  }else{t.placeholder='Kuch bhi poocho...';tb.style.display='none';stopSpeak();bargeInStop();speaking=false;listening=false;
+  }else{t.placeholder='Kuch bhi poocho...';tb.style.display='none';stopSpeak();bargeInStop();vizStop();speaking=false;listening=false;
     try{rec&&rec.abort()}catch(e){}
     try{mediaRec&&mediaRec.stop()}catch(e){}
     try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}
