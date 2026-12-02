@@ -88,14 +88,14 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 </style></head><body>
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
 <div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi.</div></div></div>
-<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b22</div>
+<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b23</div>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
 <form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo">&#127908;</button><button id="att" type="button" aria-label="Photo bhejo">&#128247;</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b22';
+const BUILD='b23';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -232,8 +232,8 @@ async function go(){
   ty.remove();
   if(out!==null&&/^\s*IMG:/i.test(out)){const p=out.replace(/^\s*IMG:\s*/i,'').split('|||')[0].trim().slice(0,400);hist.push({role:'assistant',content:'IMG: '+p});addPic(p)}
   else if(out!==null){let sp=null;const k=out.indexOf('|||');if(k>-1){sp=out.slice(k+3).trim();out=out.slice(0,k).trim();if(sp.length<2)sp=null}if(sp)sp=sp.replace(/```[\s\S]*?```/g,' code upar diya gaya hai ').slice(0,1200);hist.push({role:'assistant',content:out});add(out,'b',sp);
-    if(talkMode){speaking=true;try{rec&&rec.abort()}catch(e){}talkbar('Jawab bol raha hoon...');
-      speakAndWait(sp||out).then(()=>{speaking=false;if(talkMode)startListening()})}}
+    if(talkMode){speaking=true;listening=false;try{rec&&rec.abort()}catch(e){}try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}talkbar('Jawab bol raha hoon...');
+      speakAndWait(sp||out).then(()=>{speaking=false;if(talkMode&&!listening)startListening()})}}
   else{const d=add('Oops, abhi jawab nahi aa paya. Net check karo ya thodi der baad try karo.','b err');
     const b=document.createElement('button');b.className='retry';b.textContent='Phir se try karo';b.onclick=()=>{d.remove();go()};d.appendChild(document.createElement('br'));d.appendChild(b)}
   sb.disabled=false;t.focus();
@@ -300,7 +300,7 @@ vpick.style.display='';
 // ---- Hands-free voice mode (talk mode) ----
 const micBtn=document.getElementById('mic');
 let talkMode=false,speaking=false,rec=null,listenTs=0,instantFail=0;
-let wasmMode=false,asrPipe=null,asrLoading=null,mediaRec=null,sttWatch=0;
+let wasmMode=false,asrPipe=null,asrLoading=null,mediaRec=null,sttWatch=0,listening=false,biStream=null,biCtx=null,stuckN=0;
 try{wasmMode=localStorage.getItem('nirav_ai_wasm')==='1'}catch(e){}
 const tb=document.getElementById('talkbar');
 function talkbar(m){if(!talkMode){tb.style.display='none';return}tb.textContent=m;tb.style.display='block'}
@@ -309,7 +309,7 @@ function sttFail(){
   if(instantFail>=2){setTalk(false,'Mic chal nahi raha. Ye try karo: 1) Settings > Apps > Nirav AI > Permissions > Microphone = Allow. 2) Google app update karo (speech service ke liye). 3) Phir bhi na chale to Chrome browser me nirav-arcade.github.io/ai kholo - wahan mic kaam karta hai.');offerWasm();return true}
   return false}
 function sttEnded(){
-  clearTimeout(sttWatch);
+  clearTimeout(sttWatch);listening=false;
   if(!talkMode||speaking)return;
   if(sb.disabled)return;
   if(Date.now()-listenTs<2500)instantFail++;else instantFail=0;
@@ -317,7 +317,7 @@ function sttEnded(){
   startListening()}
 function speakAndWait(text){
   return new Promise(res=>{
-    const my=token;const fin=()=>{window.__ttsDone=null;res()};
+    const my=token;const fin=()=>{window.__ttsDone=null;bargeInStop();res()};if(talkMode)bargeInStart();
     let br='absent';try{if(typeof NiravTTS!=='undefined')br=NiravTTS.ready()?'ready':'notready'}catch(e){}
     if(br==='ready'){
       window.__ttsDone=()=>{if(my===token)fin()};
@@ -370,6 +370,7 @@ async function startWasm(){
     if(typeof NiravTTS!=='undefined'){setTalk(false,'Is app version me advanced mic nahi chalega. v1.7 install karo ya Chrome me site kholo.');offerV17()}
     else setTalk(false,'Mic ki permission nahi mili - browser settings me allow karo.');
     return}
+  listening=true;
   talkbar('Sun raha hoon... bolo');t.placeholder='Bolo, sun raha hoon...';listenTs=Date.now();
   let actx=null;
   try{
@@ -379,6 +380,7 @@ async function startWasm(){
     const rec2=new MediaRecorder(stream,{audioBitsPerSecond:16000});
     const parts=[];rec2.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
     rec2.onstop=async()=>{
+      listening=false;
       try{stream.getTracks().forEach(tr=>tr.stop())}catch(e){}
       try{actx.close()}catch(e){}
       if(!talkMode)return;
@@ -409,7 +411,7 @@ async function startWasm(){
       const rms=Math.sqrt(sum/data.length);
       if(rms>0.02){started=true;silStart=0}
       else if(started&&!silStart)silStart=Date.now();
-      if((started&&silStart&&Date.now()-silStart>1300)||Date.now()-t0>9000){
+      if((started&&silStart&&Date.now()-silStart>1100)||Date.now()-t0>9000){
         clearInterval(iv);mediaRec=null;
         try{rec2.stop()}catch(e){}
       }
@@ -420,21 +422,66 @@ async function startWasm(){
     try{actx&&actx.close()}catch(e2){}
     setTalk(false,'Advanced mic start nahi hua. Chrome me site try karo.')}
 }
+// ---- barge-in: interrupt the AI while it speaks (Gemini Live style) ----
+async function bargeInStart(){
+  if(biStream||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return;
+  let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return}
+  biStream=st;
+  try{
+    biCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=biCtx.createMediaStreamSource(st);
+    const an=biCtx.createAnalyser();an.fftSize=512;src.connect(an);
+    const data=new Uint8Array(an.frequencyBinCount);
+    let hot=0;
+    const iv=setInterval(()=>{
+      if(!biStream){clearInterval(iv);return}
+      an.getByteTimeDomainData(data);
+      let sum=0;for(let i=0;i<data.length;i++){const d=(data[i]-128)/128;sum+=d*d}
+      const rms=Math.sqrt(sum/data.length);
+      if(rms>0.09){if(!hot)hot=Date.now();else if(Date.now()-hot>350){clearInterval(iv);bargeInFire()}}
+      else hot=0;
+    },100);
+    biStream.iv=iv;
+  }catch(e){bargeInStop()}
+}
+function bargeInFire(){
+  if(!speaking)return;
+  bargeInStop();
+  try{rec&&rec.abort()}catch(e){}
+  try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}
+  listening=false;
+  stopSpeak();
+  talkbar('Tumne roka - bolo');
+  setTimeout(()=>{speaking=false;if(talkMode&&!listening)startListening()},500);
+}
+function bargeInStop(){
+  try{biStream&&biStream.iv&&clearInterval(biStream.iv)}catch(e){}
+  try{biStream&&biStream.getTracks().forEach(tr=>tr.stop())}catch(e){}
+  try{biCtx&&biCtx.close()}catch(e){}
+  biStream=null;biCtx=null;
+}
 function sttAvailable(){return !!((wasmMode&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||window.SpeechRecognition||window.webkitSpeechRecognition||(typeof NiravTTS!=='undefined'&&typeof NiravTTS.listen==='function'))}
 function startListening(){
-  if(!talkMode||speaking||sb.disabled)return;
+  if(!talkMode||speaking||sb.disabled||listening)return;
   if(wasmMode){startWasm();return}
+  listening=true;
   talkbar('Sun raha hoon... bolo');t.placeholder='Bolo, sun raha hoon...';listenTs=Date.now();
   sttWatch=setTimeout(()=>{if(!talkMode||speaking)return;
     try{rec&&rec.abort()}catch(e){}
     try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}
-    toast('Mic atak gaya tha, phir se koshish kar raha hoon. Behtar kaam ke liye Advanced mic try karo.');
-    offerWasm();sttEnded()},15000);
+    if(!stuckN){toast('Mic atak gaya tha, phir se koshish kar raha hoon. Behtar kaam ke liye Advanced mic try karo.');offerWasm()}
+    stuckN++;sttEnded()},15000);
   if(window.SpeechRecognition||window.webkitSpeechRecognition){
     try{rec&&rec.abort()}catch(e){}
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    rec=new SR();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;
-    rec.onresult=e=>{try{const txt=e.results[0][0].transcript;if(txt){talkbar('Suna: '+txt);t.value=txt;f.dispatchEvent(new Event('submit',{cancelable:true}))}}catch(e){}};
+    rec=new SR();rec.lang='hi-IN';rec.interimResults=true;rec.maxAlternatives=1;
+    rec.onresult=e=>{try{
+      let fin2='',inter='';
+      for(let i=0;i<e.results.length;i++){const r2=e.results[i];if(r2.isFinal)fin2+=r2[0].transcript;else inter+=r2[0].transcript}
+      if(inter&&!fin2)talkbar('Suna: '+inter+'...');
+      if(fin2){clearTimeout(sttWatch);listening=false;talkbar('Suna: '+fin2);t.value=fin2;f.dispatchEvent(new Event('submit',{cancelable:true}))}
+    }catch(e){}};
     rec.onend=()=>sttEnded();
     rec.onerror=e=>{const m={'not-allowed':'Mic ki permission nahi mili - browser settings me allow karo','service-not-allowed':'Mic ki permission nahi mili','audio-capture':'Mic hardware kaam nahi kar raha','network':'Internet ka problem hai','no-speech':'Kuch sunai nahi diya, phir bolo','aborted':''}[e&&e.error]||'Mic error: '+(e&&e.error||'unknown');
       if(m)talkbar(m);
@@ -444,21 +491,21 @@ function startListening(){
     try{NiravTTS.listen()}catch(e){setTalk(false,'Mic start nahi hua (app error). Chrome me nirav-arcade.github.io/ai kholo.')}
   }else{setTalk(false)}
 }
-window.__sttResult=txt=>{clearTimeout(sttWatch);try{if(txt){instantFail=0;talkbar('Suna: '+txt);t.value=txt;f.dispatchEvent(new Event('submit',{cancelable:true}))}}catch(e){}};
+window.__sttResult=txt=>{clearTimeout(sttWatch);listening=false;stuckN=0;try{if(txt){instantFail=0;talkbar('Suna: '+txt);t.value=txt;f.dispatchEvent(new Event('submit',{cancelable:true}))}}catch(e){}};
 window.__sttEnd=()=>sttEnded();
-window.__sttError=code=>{clearTimeout(sttWatch);const m=STTERR[String(code)]||('Mic error code '+code);
+window.__sttError=code=>{clearTimeout(sttWatch);listening=false;const m=STTERR[String(code)]||('Mic error code '+code);
   talkbar(m);
   if(code===9||code===5){setTalk(false,m);if(code===5)offerWasm();return}
   sttEnded()};
 function setTalk(on,reason){
   talkMode=on;micBtn.classList.toggle('on',on);
   if(on){
-    instantFail=0;
+    instantFail=0;stuckN=0;
     if(!sttAvailable()){talkMode=false;micBtn.classList.remove('on');
       toast('Is app me mic abhi nahi chalega. Chrome browser me site kholo, ya naya app version ka intezaar karo.');return}
-    toast('Hands-free ON: bolo, main jawab bolkar sunaunga. Rokne ke liye mic dabao.');
+    toast('Hands-free ON: bolo, main jawab bolkar sunaunga. Beech me bol kar rok bhi sakte ho. Band karne ke liye mic dabao.');
     startListening();
-  }else{t.placeholder='Kuch bhi poocho...';tb.style.display='none';stopSpeak();speaking=false;
+  }else{t.placeholder='Kuch bhi poocho...';tb.style.display='none';stopSpeak();bargeInStop();speaking=false;listening=false;
     try{rec&&rec.abort()}catch(e){}
     try{mediaRec&&mediaRec.stop()}catch(e){}
     try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}
