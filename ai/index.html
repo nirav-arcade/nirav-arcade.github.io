@@ -37,13 +37,22 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 #hero{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 8vh;animation:in .5s ease}
 #hero img{width:88px;height:88px;border-radius:50%;margin-bottom:22px;box-shadow:0 0 40px #00b7ff55}
 #hero h2{margin:0;font-size:28px;line-height:1.3;font-weight:600;background:linear-gradient(135deg,#7df3ff,#5b9bff 60%,#a98bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#login{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at top,#1a0d33 0%,#05050a 60%);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+#login img{width:96px;height:96px;border-radius:50%;margin-bottom:20px;box-shadow:0 0 44px #00b7ff66}
+#login h2{margin:0 0 6px;font-size:26px;background:linear-gradient(135deg,#7df3ff,#5b9bff 60%,#a98bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#login p{margin:0 0 22px;color:#8fa3b8;font-size:15px}
+#login input{width:100%;max-width:320px;background:#0b0b14;border:1px solid #1d2a3a;border-radius:999px;color:#fff;font-size:17px;padding:14px 18px;text-align:center;outline:none}
+#login input:focus{border-color:#00e5ff;box-shadow:0 0 14px #00e5ff44}
+#login button{margin-top:16px;width:100%;max-width:320px;border:0;border-radius:999px;padding:14px;font-size:17px;font-weight:700;color:#001;background:linear-gradient(135deg,#00e5ff,#a14bff)}
+#logout{margin-left:auto;background:none;border:1px solid #1d2a3a;color:#8fa3b8;border-radius:999px;padding:7px 13px;font-size:13px}
 </style></head><body>
-<header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div></header>
+<header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="logout" type="button" style="display:none">Logout</button></header>
+<div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <form id="f" autocomplete="off"><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b9';
+const BUILD='b10';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -52,7 +61,7 @@ const BUILD='b9';
 </script>
 <script>
 const chat=document.getElementById('chat'),f=document.getElementById('f'),t=document.getElementById('t'),sb=document.getElementById('send');
-const SYSTEM="Tum 'Nirav AI' ho, Nirav Rokde ka banaya hua personal AI dost. Tum Nirav ke liye bane ho, woh 9th class ka student hai aur coding seekh raha hai. User jis bhasha me likhe (Hinglish, Hindi ya English) usi me jawab do. Default Hinglish (roman script) me, simple chhote vakya aur aasaan shabd. Jawab chhote rakho. Friendly raho. Agar poochha jaye ki tumhe kisne banaya, to bolo Nirav ne. FORMAT: pehle apna jawab likho. Phir nayi line par sirf ||| likho, aur uske baad wahi poora jawab dobara likho par Hindi ke liye Devanagari lipi me (jaise: नमस्ते, आप कैसे हो). Agar jawab English me hai to ||| ke baad wahi English jawab dobara likho. ||| ke baad koi aur cheez mat likho.";
+const SYSTEM="Tum 'Nirav AI' ho, Nirav Rokde ka banaya hua personal AI dost. User ka naam {NAME} hai, use naam se bulao. User jis bhasha me likhe (Hinglish, Hindi ya English) usi me jawab do. Default Hinglish (roman script) me, simple chhote vakya aur aasaan shabd. Jawab chhote rakho. Friendly raho. Agar poochha jaye ki tumhe kisne banaya, to bolo Nirav ne. FORMAT: pehle apna jawab likho. Phir nayi line par sirf ||| likho, aur uske baad wahi poora jawab dobara likho par Hindi ke liye Devanagari lipi me (jaise: नमस्ते, आप कैसे हो). Agar jawab English me hai to ||| ke baad wahi English jawab dobara likho. ||| ke baad koi aur cheez mat likho.";
 const URLS=["https://text.pollinations.ai/openai"];
 let hist=[];
 const SPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -119,7 +128,7 @@ async function ask(){
   const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
   try{
     const r=await fetch(URLS[0],{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
-      body:JSON.stringify({model:'openai',messages:[{role:'system',content:SYSTEM},...hist.slice(-12)]})});
+      body:JSON.stringify({model:'openai',messages:[{role:'system',content:SYSTEM.replace('{NAME}',USER||'dost')},...hist.slice(-12)]})});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
     if(!c)throw new Error('empty');return c.trim();
@@ -136,5 +145,11 @@ async function go(){
   sb.disabled=false;t.focus();
 }
 f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(!v||sb.disabled)return;t.value='';hist.push({role:'user',content:v});add(v,'u');go()});
-(function(){const h=document.createElement('div');h.id='hero';h.innerHTML='<img src="favicon.png" alt=""><h2>Nirav, main aapki kya madad kar sakta hoon?</h2>';chat.appendChild(h)})();
+let USER='';try{USER=localStorage.getItem('nirav_ai_user')||''}catch(e){}
+function showHero(){const h=document.createElement('div');h.id='hero';const im=document.createElement('img');im.src='favicon.png';im.alt='';const t2=document.createElement('h2');t2.textContent=USER+', main aapki kya madad kar sakta hoon?';h.appendChild(im);h.appendChild(t2);chat.appendChild(h)}
+const lg=document.getElementById('login'),ln=document.getElementById('ln'),lo=document.getElementById('logout');
+function enter(){lg.style.display='none';lo.style.display='block';showHero()}
+if(USER){enter()}else{lg.style.display='flex'}
+document.getElementById('lf').addEventListener('submit',e=>{e.preventDefault();const v=ln.value.replace(/\s+/g,' ').trim().slice(0,30);if(!v){ln.focus();return}USER=v;try{localStorage.setItem('nirav_ai_user',v)}catch(e){}enter()});
+let lot=null;lo.onclick=()=>{if(lot===null){lo.textContent='Pakka logout?';lot=setTimeout(()=>{lot=null;lo.textContent='Logout'},3500);return}try{localStorage.removeItem('nirav_ai_user')}catch(e){}stopSpeak();location.reload()};
 </script></body></html>
