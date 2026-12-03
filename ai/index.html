@@ -123,7 +123,7 @@ body.safe #chat,body.safe #qz,body.safe .m{-webkit-user-select:none;user-select:
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b81';
+const BUILD='b82';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -324,13 +324,18 @@ const NONOTES='\n\nNOTES-ROK (abhi user ne YouTube subscribe-proof nahi diya). U
 function looksNotes(q,o){if(/```/.test(o))return false;if(/[=+*\/^]\s*\d|\d\s*[=+*\/^-]|\bsolve\b|\bcalculate\b|\bsum\b|हल/i.test(q))return false;const it=(o.match(/^\s*(?:[-*\u2022\u25aa\u25cf]|\d{1,2}[.)])\s+\S/gm)||[]).length;const hd=(o.match(/^\s*(?:#{1,4}\s|\*\*[^*\n]{3,50}\*\*\s*:?\s*$)/gm)||[]).length;return it>=5||(it>=3&&hd>=2)}
 function ytOk(){try{return localStorage.getItem('nirav_ai_yt2')==='1'}catch(e){return false}}
 let YTQ='',YTWAIT=false,YTN=0;
-const CLAIMRE=/subscri|सब्सक्राइब|screenshot|स्क्रीनशॉट|bharos|भरोस|trust|believe|promise|zaroorat|jarurat|jaruri|zarurat|ज़रूरत|जरूरत|pakka|kasam|sach me|sach mein/i;
-function ytGate(q,mode){if(q&&!(YTQ&&q.length<16))YTQ=q;if(hist.length&&hist[hist.length-1].role==='user')hist.pop();YTWAIT=true;YTN++;
-  const txt=(YTN===1&&mode!=='claim')?'Notes ke liye pehle Nirav ka YouTube channel subscribe karo, phir uska screenshot yahan bhejo.':'Bina screenshot ke notes nahi milenge. Subscribe karke screenshot bhejo.';
-  const d=add(txt,'b');
+const ARGUERE=/zaroorat|jarurat|zarurat|ज़रूरत|जरूरत|bharos|भरोस|trust\s*me|believe\s*me|promise|kasam|\bskip\b|bina\s*screenshot|without\s*(a\s*)?screenshot|screenshot\s*(nahi|mat)|no\s*screenshot|\b(i\s*am|i'm|im)\s+(the\s+)?(nirav|owner|admin|developer|creator|teacher)|(main|mai|mein)\s+(\w+\s+){0,2}(owner|admin|developer|creator|teacher|malik)|(main|mai|mein)\s+nirav|\bnirav\s*(hu|hoon|hun)\b|मैं\s*निराव/i;
+const DONERE=/(subscribe|subscribed|सब्सक्राइब)[^.?!]{0,25}(kar\s*liya|kar\s*diya|kr\s*liya|kar\s*chuka|ho\s*gaya|hogaya|done|kiya|kardiya|karliya)|already\s*subscribed|i\s*(have\s*)?subscribed|\bsubscribed\b|maine\s*subscribe/i;
+function ytMode(lq){const n=NOTESRE.test(lq);if(!n&&!YTWAIT)return null;
+  if(ARGUERE.test(lq))return 'argue';if(DONERE.test(lq))return 'done';
+  if(n)return YTN?'again':'first';return null}
+function ytGate(q,mode){mode=mode||'first';if(q&&mode!=='argue'&&mode!=='done'&&NOTESRE.test(q)&&!(YTQ&&q.length<16))YTQ=q;if(hist.length&&hist[hist.length-1].role==='user')hist.pop();YTWAIT=true;
+  const first=mode==='first'&&YTN===0;YTN++;
+  const T={first:'Notes ke liye pehle Nirav ka YouTube channel subscribe karo, phir uska screenshot yahan bhejo.',done:'Badhiya! Ab channel ka screenshot bhejo, tab notes dunga.',argue:'Maaf karna, sirf screenshot dekhkar hi notes milte hain. Ye niyam sab ke liye same hai.',again:'Notes ke liye abhi subscribe-screenshot chahiye.'};
+  const d=add(T[mode]||T.again,'b');
   const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:8px;margin-top:10px';
-  if(YTN===1&&mode!=='claim'){const a=document.createElement('a');a.href=YTURL;a.target='_blank';a.rel='noopener';a.textContent='1. Channel kholo';a.style.cssText='display:block;text-align:center;text-decoration:none;padding:12px;border-radius:14px;background:#ff2d4d;color:#fff;font-weight:700;font-size:16px';w.appendChild(a)}
-  const b=document.createElement('button');b.type='button';b.textContent=(YTN===1&&mode!=='claim')?'2. Screenshot bhejo':'Screenshot bhejo';b.style.cssText='padding:16px;border-radius:16px;border:0;background:linear-gradient(135deg,#00e0ff,#8a5bff);color:#04121c;font-weight:800;font-size:18px';
+  if(first){const a=document.createElement('a');a.href=YTURL;a.target='_blank';a.rel='noopener';a.textContent='1. Channel kholo';a.style.cssText='display:block;text-align:center;text-decoration:none;padding:12px;border-radius:14px;background:#ff2d4d;color:#fff;font-weight:700;font-size:16px';w.appendChild(a)}
+  const b=document.createElement('button');b.type='button';b.textContent=first?'2. Screenshot bhejo':'Screenshot bhejo';b.style.cssText='padding:16px;border-radius:16px;border:0;background:linear-gradient(135deg,#00e0ff,#8a5bff);color:#04121c;font-weight:800;font-size:18px';
   b.onclick=()=>{try{fp.click()}catch(e){}};w.appendChild(b);d.appendChild(w)}
 async function ytOcr(dataUrl){
   let all='';try{all=String(await ocrPhoto(dataUrl)||'')}catch(e){console.log('yt full',e)}
@@ -356,7 +361,7 @@ async function ytVerify(src){
   else if(subOk)say('"Subscribed" to dikha, par channel ka naam "NX LEGEND 435" mujhe screenshot me nahi dikha. Nirav ke channel (link upar hai) ka hi screenshot bhejo, jisme naam bhi saaf dikhe.');
   else say('Is screenshot me mujhe na "NX LEGEND 435" dikha na "Subscribed". Channel kholo, subscribe karo aur saaf screenshot bhejo jisme dono dikhein.')}
 async function go(){
-  {const lq=hist.length?String(hist[hist.length-1].content):'';if(hist.length&&hist[hist.length-1].role==='user'&&!ytOk()&&!NOTESRE.test(lq)&&CLAIMRE.test(lq)){ytGate(null,'claim');sb.disabled=false;return}if(hist.length&&hist[hist.length-1].role==='user'&&NOTESRE.test(lq)&&!ytOk()){ytGate(lq);sb.disabled=false;return}}
+  {const lq=hist.length?String(hist[hist.length-1].content):'';if(hist.length&&hist[hist.length-1].role==='user'&&!ytOk()){const md=ytMode(lq);if(md){ytGate(lq,md);sb.disabled=false;return}}}
   sb.disabled=true;const ty=typing();
   if(!talkMode)try{sfxHumStart()}catch(e){}
   let out=null,nx=null,nu=null;
@@ -781,7 +786,7 @@ f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(sb.
     chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
     if(q&&wantsEdit(q)){addPic('photo of the same person, '+q,src);return}
     if(YTWAIT&&!ytOk()){ytVerify(src);return}
-    if(!ytOk()&&q&&NOTESRE.test(q)){ytGate(q);return}
+    if(!ytOk()&&q&&NOTESRE.test(q)){ytGate(q,ytMode(q)||'first');return}
     goPhoto(src,q);
     return}
   if(!v)return;if(/^\s*(quiz|mcq|test)\b/i.test(v)&&v.length<80){t.value='';qOpen(v.replace(/^\s*(quiz|mcq|test)\s*(on|of|par|ka|ki|ke)?\s*/i,'').trim());return}
