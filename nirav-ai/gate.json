@@ -1,7 +1,7 @@
 {
  "salt": "nai-gate-v1:",
  "hashes": [
-  "ca2ef5e11e14fc6f1f74d1066ac720a739bd5d8b5263a0f42c8173d8f373de6f"
+  "b4f9206b0db7b8105308bbe0b6af06fd8625fd97d89692eb5eba730a1ceee5f0"
  ],
  "hint": {
   "title": "",
@@ -9,5 +9,9 @@
   "when": "",
   "extra": ""
  },
- "_note": "hint: fill title, thumb (look and colours), when (upload time), extra. Empty fields are skipped."
+ "_note": "hint: fill title, thumb, when, extra. valid: password works from 'from' until 'to' (IST), i.e. 4 and 5 Dec. To rotate: new hash of salt+password, new dates.",
+ "valid": {
+  "from": "2026-12-04T00:00:00+05:30",
+  "to": "2026-12-06T00:00:00+05:30"
+ }
 }
