@@ -123,7 +123,7 @@ body.safe #chat,body.safe #qz,body.safe .m{-webkit-user-select:none;user-select:
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b80';
+const BUILD='b81';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -325,7 +325,7 @@ function looksNotes(q,o){if(/```/.test(o))return false;if(/[=+*\/^]\s*\d|\d\s*[=
 function ytOk(){try{return localStorage.getItem('nirav_ai_yt2')==='1'}catch(e){return false}}
 let YTQ='',YTWAIT=false,YTN=0;
 const CLAIMRE=/subscri|सब्सक्राइब|screenshot|स्क्रीनशॉट|bharos|भरोस|trust|believe|promise|zaroorat|jarurat|jaruri|zarurat|ज़रूरत|जरूरत|pakka|kasam|sach me|sach mein/i;
-function ytGate(q,mode){if(q)YTQ=q;YTWAIT=true;YTN++;
+function ytGate(q,mode){if(q&&!(YTQ&&q.length<16))YTQ=q;if(hist.length&&hist[hist.length-1].role==='user')hist.pop();YTWAIT=true;YTN++;
   const txt=(YTN===1&&mode!=='claim')?'Notes ke liye pehle Nirav ka YouTube channel subscribe karo, phir uska screenshot yahan bhejo.':'Bina screenshot ke notes nahi milenge. Subscribe karke screenshot bhejo.';
   const d=add(txt,'b');
   const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:8px;margin-top:10px';
