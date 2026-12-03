@@ -111,7 +111,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 #qz .qr b{color:#fff}#qz .qr .ex{color:#9fb8cc;margin-top:4px}
 #qz .qmsg{color:#9fdcff;text-align:center;padding:30px 10px;font-size:16px}
 </style></head><body>
-<header><div class="logo">N</div><div><h1>Nirav AI</h1></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button><button id="more" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button><div id="mm" role="menu" style="display:none"><button type="button" id="mpers" role="menuitem">Andaaz (Mode)</button><button type="button" id="mquiz" role="menuitem">Quiz</button><button type="button" id="mmem" role="menuitem">Meri yaad</button><button type="button" id="mmemtog" role="menuitem"><span id="mmemt">Yaad: ON</span></button><button type="button" id="mvoice" role="menuitem">Awaaz chuno</button><button type="button" id="mlogout" role="menuitem">Logout</button></div></header>
+<header><div class="logo">N</div><div><h1>Nirav AI</h1></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button><button id="more" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button><div id="mm" role="menu" style="display:none"><button type="button" id="mpers" role="menuitem">Andaaz (Mode)</button><button type="button" id="mquiz" role="menuitem">Quiz</button><button type="button" id="mhist" role="menuitem">History</button><button type="button" id="mmem" role="menuitem">Meri yaad</button><button type="button" id="mmemtog" role="menuitem"><span id="mmemt">Yaad: ON</span></button><button type="button" id="mvoice" role="menuitem">Awaaz chuno</button><button type="button" id="mlogout" role="menuitem">Logout</button></div></header>
 <div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><div id="vstat" style="color:#7fa0b8;font-size:12px;padding:2px 4px 8px"></div><div id="vhint" style="display:none;color:#9db4c6;font-size:12px;padding:0 4px 8px;line-height:1.45"></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
 <div id="vblack"></div><button id="vend" aria-label="band"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#cfd6e4" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="vorb"><div class="ring"></div><div class="ring r2"></div></div>
 
@@ -122,7 +122,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b60';
+const BUILD='b61';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -145,6 +145,7 @@ function add(text,cls,speech){if(cls==='u'){const h=document.getElementById('her
   if(cls==='b'&&text.indexOf('```')>-1)renderCode(d,text);else linkText(d,text);
   if(cls==='b'){const b=document.createElement('button');b.type='button';b.className='listen';b.innerHTML=SPK+'<span>Suno</span>';b.setAttribute('aria-label','Listen');
     b.onclick=()=>toggleSpeak(b,speech||text);d.appendChild(b)}
+  if(cls==='u'||cls==='b'){try{hLog(cls,text)}catch(e){}}
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 // ---- Listen (TTS) ----
 const aud=new Audio();aud.preload='auto';let curBtn=null,token=0;
@@ -853,6 +854,27 @@ function qResult(){
   document.getElementById('qagain').onclick=()=>{QZ.topic='';qSetup()}}
 document.getElementById('qclose').onclick=qClose;
 document.getElementById('mquiz').onclick=()=>{mmClose();qOpen('')};
+// ---- History (purani baat-cheet, sirf is device par) ----
+function hKey(){return 'nirav_ai_hist_'+String(USER||'').toLowerCase()}
+function hLoad(){try{const a=JSON.parse(localStorage.getItem(hKey())||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function hSave(a){for(let n=0;n<4;n++){try{localStorage.setItem(hKey(),JSON.stringify(a));return}catch(e){a=a.slice(Math.ceil(a.length/3))}}}
+const HSID=Date.now();
+function hLog(r,text){if(!USER)return;text=String(text||'').trim();if(!text)return;
+  const a=hLoad();let s=a.find(x=>x.id===HSID);if(!s){s={id:HSID,m:[]};a.push(s)}
+  s.m.push({r:r,t:text.slice(0,4000),ts:Date.now()});if(s.m.length>300)s.m.shift();
+  hSave(a.slice(-60))}
+function hTime(ts){try{return new Date(ts).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})}catch(e){return''}}
+function hOpen(){document.getElementById('qtitle').textContent='History';qz.classList.add('on');hList()}
+function hList(){const a=hLoad().filter(s=>s.m&&s.m.length).reverse();let clr=0;
+  qb.innerHTML=(a.length?a.map(s=>{const f=s.m.find(x=>x.r==='u')||s.m[0];return '<button type="button" class="qopt hs" data-id="'+s.id+'"><b>'+qEsc(f.t.slice(0,70))+'</b><div style="font-size:12px;color:#9fb8cc;margin-top:3px">'+qEsc(hTime(s.m[0].ts))+' &middot; '+s.m.length+' messages</div></button>'}).join(''):'<div class="qmsg">Abhi koi purani baat-cheet nahi hai. Ab se jo bhi baat hogi yahan dikhegi.</div>')+(a.length?'<button class="qgo" id="hclr" type="button" style="background:#1a1a22;color:#ff9aa6;border:1px solid #ff5a6e88">Poori history mitao</button>':'')+'<div class="qp" style="text-align:center">History sirf is phone ke app/browser me save hoti hai.</div>';
+  qb.querySelectorAll('.hs').forEach(b=>b.onclick=()=>hView(+b.dataset.id));
+  const c=document.getElementById('hclr');if(c)c.onclick=()=>{if(!clr){clr=1;c.textContent='Pakka sab mitana hai?';return}hSave([]);hList()}}
+function hView(id){const s=hLoad().find(x=>x.id===id);if(!s){hList();return}
+  qb.innerHTML='<button type="button" id="hback" class="qopt" style="padding:8px 14px;align-self:flex-start">&larr; Wapas</button><div class="qp">'+qEsc(hTime(s.m[0].ts))+'</div>'+s.m.map(x=>'<div style="max-width:88%;align-self:'+(x.r==='u'?'flex-end':'flex-start')+';background:'+(x.r==='u'?'#1b2a44':'#0c1220')+';border:1px solid #2b3d55;border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;color:#e8f6ff">'+qEsc(x.t.replace(/\*\*/g,''))+'<div style="font-size:11px;color:#7fa0b8;margin-top:4px">'+qEsc(hTime(x.ts))+'</div></div>').join('')+'<button class="qgo" id="hdel" type="button" style="background:#1a1a22;color:#ff9aa6;border:1px solid #ff5a6e88">Ye baat-cheet mitao</button>';
+  document.getElementById('hback').onclick=hList;
+  let c2=0;const d=document.getElementById('hdel');d.onclick=()=>{if(!c2){c2=1;d.textContent='Pakka mitana hai?';return}hSave(hLoad().filter(x=>x.id!==id));hList()}}
+document.getElementById('mhist').onclick=()=>{mmClose();hOpen()};
+
 // ---- Personality modes (andaaz) ----
 const PERS=[
  {id:'',n:'Normal dost',d:'Jaise abhi hai'},
