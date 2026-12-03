@@ -122,7 +122,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b66';
+const BUILD='b67';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -917,6 +917,7 @@ function toolWeather(){document.getElementById('qtitle').textContent='Mausam';
         d.time.map((t,i)=>'<div class="qr"><b>'+qEsc(wxDay(t))+'</b>: '+qEsc(wxName(d.weather_code[i]))+'<div class="ex">'+Math.round(d.temperature_2m_min[i])+'&deg; - '+Math.round(d.temperature_2m_max[i])+'&deg;C &middot; Baarish ka chance: '+(d.precipitation_probability_max[i]==null?'-':d.precipitation_probability_max[i]+'%')+'</div></div>').join('')+
         '<div class="qp" style="text-align:center;margin-top:6px">Data: Open-Meteo (free). Ye forecast hai, thoda upar-neeche ho sakta hai.</div>'}
     catch(e){console.log(e);go.disabled=false;out.innerHTML='<div class="qmsg">Abhi mausam nahi la paya (net ya service ki dikkat). Thodi der baad try karo. Main andaaza nahi lagaunga.</div>'}}}
+function hdec(x){return String(x==null?'':x).replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}
 function toolCricket(){document.getElementById('qtitle').textContent='Cricket';
   qb.innerHTML='<button type="button" id="tback" class="qopt" style="padding:8px 14px;align-self:flex-start">&larr; Tools</button><button class="qgo" id="cgo" type="button">Latest cricket khabrein</button><div id="tout"></div>';
   document.getElementById('tback').onclick=()=>{document.getElementById('qtitle').textContent='Tools';toolsList()};
@@ -926,7 +927,7 @@ function toolCricket(){document.getElementById('qtitle').textContent='Cricket';
     if(!items){out.innerHTML='<div class="qmsg">Abhi live cricket khabrein nahi la paya (net ya news service ki dikkat). Main purani yaad se score nahi banaunga.</div>';return}
     const cr=items.filter(i=>/cricket|ipl|\bodi\b|t20|test match|wicket|innings|runs|\bvs\b|series|bcci|kohli|rohit|dhoni|bumrah/i.test(i.t)).slice(0,8);
     if(!cr.length){out.innerHTML='<div class="qmsg">Abhi in feeds me koi cricket headline nahi mili. Shayad off-season hai.</div>';return}
-    out.innerHTML=cr.map(i=>'<div class="qr"><b>'+qEsc(i.t)+'</b><div class="ex">'+qEsc(i.d.split('|')[0])+' &middot; '+qEsc(i.src)+'</div></div>').join('')+'<div class="qp" style="text-align:center;margin-top:6px">Ye ball-by-ball live score nahi hai. Ye 4-6 news feeds ki taaza headlines hain, score tabhi dikhega jab headline me likha ho.</div>'}}
+    out.innerHTML=cr.map(i=>'<div class="qr"><b>'+qEsc(hdec(i.t))+'</b><div class="ex">'+qEsc(i.d.split('|')[0])+' &middot; '+qEsc(hdec(i.src).split(':')[0].slice(0,40))+'</div></div>').join('')+'<div class="qp" style="text-align:center;margin-top:6px">Ye ball-by-ball live score nahi hai. Ye 4-6 news feeds ki taaza headlines hain, score tabhi dikhega jab headline me likha ho.</div>'}}
 function toolsOpen(){document.getElementById('qtitle').textContent='Tools';qz.classList.add('on');toolsList()}
 function toolsList(){qb.innerHTML=TOOLS.map(x=>'<button type="button" class="qopt tl" data-id="'+x.id+'"><b>'+qEsc(x.n)+'</b><div style="font-size:13px;color:#9fb8cc;margin-top:2px">'+qEsc(x.d)+'</div></button>').join('');
   qb.querySelectorAll('.tl').forEach(b=>b.onclick=()=>{const d=TOOLS.find(x=>x.id===b.dataset.id);d.open?d.open():toolRun(d)})}
