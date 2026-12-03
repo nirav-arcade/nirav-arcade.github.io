@@ -95,7 +95,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 #qz .qh button{background:none;border:0;color:#8fa3b8;font-size:28px;line-height:1;padding:0 4px}
 #qz .qb{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
 #qz label{color:#9fb8cc;font-size:14px}
-#qz input.qi{width:100%;box-sizing:border-box;margin-top:6px}
+#qz input.qi{flex:none;height:48px;width:100%;box-sizing:border-box;margin-top:6px}
 #qz .qn{display:flex;gap:10px;margin-top:6px}
 #qz .qn button,#qz .qopt{background:#10182a;border:1px solid #2b3d55;color:#e8f6ff;border-radius:14px;padding:12px 14px;font-size:16px;text-align:left}
 #qz .qn button{flex:1;text-align:center}
@@ -122,7 +122,7 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b57';
+const BUILD='b58';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
