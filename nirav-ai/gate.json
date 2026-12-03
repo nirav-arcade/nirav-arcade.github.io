@@ -2,5 +2,12 @@
  "salt": "nai-gate-v1:",
  "hashes": [
   "ca2ef5e11e14fc6f1f74d1066ac720a739bd5d8b5263a0f42c8173d8f373de6f"
- ]
+ ],
+ "hint": {
+  "title": "",
+  "thumb": "",
+  "when": "",
+  "extra": ""
+ },
+ "_note": "hint: fill title, thumb (look and colours), when (upload time), extra. Empty fields are skipped."
 }
