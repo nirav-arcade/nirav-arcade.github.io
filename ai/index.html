@@ -34,7 +34,7 @@ h1{font-size:19px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,
 #vorb .ring{position:absolute;inset:-14px;border:2px solid rgba(0,229,255,.35);border-radius:50%}
 #vorb .ring.r2{inset:-28px;border-color:rgba(124,77,255,.22)}
 #vpick{background:none;border:1px solid #1d2a3a;color:#8fa3b8;border-radius:999px;padding:7px 12px;font-size:16px;margin-left:auto}
-#vpick+#logout{margin-left:8px}
+#vpick+#logout{margin-left:8px}#vpick,#logout{display:none!important}header{position:relative}#more{margin-left:auto;background:none;border:0;color:#bcd0e2;padding:8px;border-radius:50%;line-height:0;display:flex;align-items:center;justify-content:center}#mm{position:absolute;right:10px;top:calc(100% - 4px);background:#0c1220;border:1px solid #2b3d55;border-radius:14px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.6);z-index:70;min-width:150px}#mm button{display:block;width:100%;text-align:left;background:none;border:0;color:#e8f6ff;font-size:16px;padding:12px 14px;border-radius:10px}#mm button:active{background:#16233a}
 #vpanel{position:fixed;inset:0;z-index:30;background:rgba(0,0,10,.7);display:none;align-items:center;justify-content:center;padding:24px}
 #vpanel .card{background:#0c1220;border:1px solid #00e5ff55;border-radius:18px;padding:16px;width:100%;max-width:380px;max-height:70vh;display:flex;flex-direction:column;box-shadow:0 0 24px #00e5ff33}
 #vpanel .vh{display:flex;justify-content:space-between;align-items:center;color:#7df3ff;font-weight:800;font-size:17px;margin-bottom:10px}
@@ -89,17 +89,17 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 .codeblk .cbar button{background:rgba(0,229,255,.12);color:#00e5ff;border:1px solid rgba(0,229,255,.45);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
 .codeblk pre{margin:0;padding:10px 12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;color:#d6ecff;white-space:pre;-webkit-overflow-scrolling:touch}
 </style></head><body>
-<header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
+<header><div class="logo">N</div><div><h1>Nirav AI</h1></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button><button id="more" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button><div id="mm" role="menu" style="display:none"><button type="button" id="mvoice" role="menuitem">Awaaz chuno</button><button type="button" id="mlogout" role="menuitem">Logout</button></div></header>
 <div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><div id="vstat" style="color:#7fa0b8;font-size:12px;padding:2px 4px 8px"></div><div id="vhint" style="display:none;color:#9db4c6;font-size:12px;padding:0 4px 8px;line-height:1.45"></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
 <div id="vorb"><div class="ring"></div><div class="ring r2"></div></div>
-<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b41</div>
+
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b53';
+const BUILD='b54';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -339,10 +339,10 @@ function loadVoices(cb){
 function renderVoices(){
   vlist.innerHTML='';
   const st=document.getElementById('vstat');
-  if(typeof NiravTTS==='undefined')st.textContent='Browser (Chrome) · build '+BUILD;
-  else if(vChoices.some(v=>v.ggl))st.textContent='App v1.8+ · Google awaazein mili · build '+BUILD;
-  else if(typeof NiravTTS.listVoices==='function')st.textContent='App v1.6/1.7 · Google awaaz ke liye v1.8 install karo · build '+BUILD;
-  else st.textContent='App v1.5 ya purana · v1.8 install karo · build '+BUILD;
+  if(typeof NiravTTS==='undefined')st.textContent='Browser (Chrome)';
+  else if(vChoices.some(v=>v.ggl))st.textContent='App v1.8+ · Google awaazein mili';
+  else if(typeof NiravTTS.listVoices==='function')st.textContent='App v1.6/1.7 · Google awaaz ke liye v1.8 install karo';
+  else st.textContent='App v1.5 ya purana · v1.8 install karo';
   const cur=vChoices.find(v=>v.id===voiceSel);
   if(cur)st.textContent+=' | Abhi: '+(cur.ggl?'Google ':'')+(cur.name||'Awaaz')+(cur.net?' (online)':'');
   const vh=document.getElementById('vhint');
@@ -769,5 +769,11 @@ const lg=document.getElementById('login'),ln=document.getElementById('ln'),lo=do
 function enter(){lg.style.display='none';lo.style.display='block';showHero()}
 if(USER){enter()}else{lg.style.display='flex'}
 document.getElementById('lf').addEventListener('submit',e=>{e.preventDefault();const v=ln.value.replace(/\s+/g,' ').trim().slice(0,30);if(!v){ln.focus();return}USER=v;try{localStorage.setItem('nirav_ai_user',v)}catch(e){}enter()});
+const more=document.getElementById('more'),mm=document.getElementById('mm');
+function mmClose(){mm.style.display='none';more.setAttribute('aria-expanded','false');const ml=document.getElementById('mlogout');ml.textContent='Logout';ml.dataset.arm=''}
+more.onclick=e=>{e.stopPropagation();const o=mm.style.display!=='none';if(o)mmClose();else{mm.style.display='block';more.setAttribute('aria-expanded','true')}};
+document.addEventListener('click',e=>{if(mm.style.display!=='none'&&!mm.contains(e.target))mmClose()});
+document.getElementById('mvoice').onclick=()=>{mmClose();vpick.onclick()};
+document.getElementById('mlogout').onclick=e=>{const b=e.currentTarget;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Pakka logout?';return}lo.onclick();lo.onclick()};
 let lot=null;lo.onclick=()=>{if(lot===null){lo.textContent='Pakka logout?';lot=setTimeout(()=>{lot=null;lo.textContent='Logout'},3500);return}try{localStorage.removeItem('nirav_ai_user')}catch(e){}stopSpeak();location.reload()};
 </script></body></html>
