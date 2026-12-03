@@ -92,14 +92,14 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 <header><div class="logo">N</div><div><h1>Nirav AI</h1><div class="sub"><span class="dot"></span>Online &middot; Hindi, Hinglish, English</div></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button></header>
 <div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><div id="vstat" style="color:#7fa0b8;font-size:12px;padding:2px 4px 8px"></div><div id="vhint" style="display:none;color:#9db4c6;font-size:12px;padding:0 4px 8px;line-height:1.45"></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
 <div id="vorb"><div class="ring"></div><div class="ring r2"></div></div>
-<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b39</div>
+<div id="buildtag" style="position:fixed;right:8px;bottom:3px;font-size:10px;color:#5a6b7d;opacity:.55;z-index:60;pointer-events:none">b40</div>
 <div id="login"><img src="favicon.png" alt=""><h2>Nirav AI</h2><p>Apna naam likho</p><form id="lf" autocomplete="off" style="width:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0"><input id="ln" maxlength="30" placeholder="Tumhara naam" autocapitalize="words" enterkeyhint="go"><button type="submit">Shuru karo</button></form></div>
 <div id="chat"></div>
 <div id="talkbar"></div>
-<form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo + prompt AI Horde (free third-party service, volunteer computers) par bheje jayenge. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
+<form id="f" autocomplete="off"><div id="pv"><img id="pvi" alt=""><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Photo samajhne ya edit karne ke liye AI Horde (free third-party service, volunteer computers) par bheja jayega; likha hua text phone par hi padha jata hai. Private ya sensitive photo mat bhejo.</span></div><button id="pvx" type="button" aria-label="Photo hatao">&times;</button></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b39';
+const BUILD='b40';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -223,11 +223,11 @@ function addPic(prompt,src){
     const b=document.createElement('button');b.type='button';b.className='again';b.textContent='Phir se try karo';b.onclick=()=>{d.remove();addPic(prompt,src)};d.appendChild(b)});
   return d}
 function typing(){const d=document.createElement('div');d.className='m b typing';d.innerHTML='<i></i><i></i><i></i>';chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
-async function ask(){
+async function ask(xtra){
   const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
   try{
     const r=await fetch(URLS[0],{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
-      body:JSON.stringify({model:'openai',max_tokens:3000,messages:[{role:'system',content:SYSTEM.replace('{NAME}',USER||'dost')},...hist.slice(-20)]})});
+      body:JSON.stringify({model:'openai',max_tokens:3000,messages:[{role:'system',content:SYSTEM.replace('{NAME}',USER||'dost')+(xtra||'')},...hist.slice(-20)]})});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
     if(!c)throw new Error('empty');return c.trim();
@@ -638,15 +638,55 @@ function onPick(inp){
 fp.onchange=()=>onPick(fp);fpc.onchange=()=>onPick(fpc);
 f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(sb.disabled)return;
   if(pick){
-    const src=pick;t.value='';pick=null;pv.style.display='none';
-    hist.push({role:'user',content:v?'(photo) '+v:'(meri photo ka AI version banao)'});
+    const src=pick;const q=v;t.value='';pick=null;pv.style.display='none';
+    hist.push({role:'user',content:q?'(photo) '+q:'(photo bheji hai, dekh kar batao)'});
     const h0=document.getElementById('hero');if(h0)h0.remove();
     const d=document.createElement('div');d.className='m u pic';const im=new Image();im.src=src.dataUrl;d.appendChild(im);
-    if(v){const sp=document.createElement('div');sp.className='st';sp.style.color='#fff';sp.textContent=v;d.appendChild(sp)}
+    if(q){const sp=document.createElement('div');sp.className='st';sp.style.color='#fff';sp.textContent=q;d.appendChild(sp)}
     chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
-    addPic(v?('photo of the same person, '+v):'the same person, stylized high quality portrait, detailed',src);
+    if(q&&EDITRE.test(q)){addPic('photo of the same person, '+q,src);return}
+    goPhoto(src,q);
     return}
   if(!v)return;t.value='';hist.push({role:'user',content:v});add(v,'u');go()});
+// ---- Photo analysis: bheji hui photo + sawaal -> photo ko DEKH kar jawab (kabhi generate nahi) ----
+const EDITRE=/(banao|bana\s*do|banado|banana|banaa|bana\s*ke|banake|edit|badal|badlo|badal\s*do|generate|draw|cartoon|sketch|painting|avatar|poster|filter)/i;
+function loadTess(){return new Promise((res,rej)=>{if(window.Tesseract)return res();
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  s.onload=()=>res();s.onerror=()=>rej(new Error('tess load'));document.head.appendChild(s)})}
+async function ocrPhoto(dataUrl){
+  await loadTess();
+  const w=await Tesseract.createWorker(['eng','hin']);
+  try{const r=await w.recognize(dataUrl);return ((r&&r.data&&r.data.text)||'').trim()}
+  finally{try{await w.terminate()}catch(e){}}}
+async function captionPhoto(src){
+  const r=await fetch('https://aihorde.net/api/v2/interrogate/async',{method:'POST',headers:{'Content-Type':'application/json',apikey:'0000000000','Client-Agent':'nirav-ai:1:nirav-arcade'},
+    body:JSON.stringify({source_image:src.b64,forms:[{name:'caption'}]})});
+  if(!r.ok)throw new Error('horde '+r.status);const id=(await r.json()).id;
+  for(let i=0;i<15;i++){await new Promise(x=>setTimeout(x,4000));
+    const c=await (await fetch('https://aihorde.net/api/v2/interrogate/status/'+id)).json();
+    if(c.state==='done'){const f=(c.forms||[])[0];const cap=f&&f.result&&(f.result.caption||f.result.interrogation);if(cap)return cap;throw new Error('no caption')}
+    if(c.state==='faulted')throw new Error('horde fault')}
+  throw new Error('horde timeout')}
+async function goPhoto(src,q){
+  sb.disabled=true;const ty=typing();
+  let cap='',ocr='';
+  const jobs=[];
+  jobs.push(captionPhoto(src).then(c=>{cap=c}).catch(e=>{console.log('cap',e)}));
+  jobs.push(Promise.race([ocrPhoto(src.dataUrl),new Promise((y,n)=>setTimeout(()=>n(new Error('ocr timeout')),60000))]).then(t2=>{const letters=(t2.match(/[A-Za-z\u0900-\u097F]/g)||[]).length;if(letters>=15)ocr=t2.replace(/\s+/g,' ').trim().slice(0,1500)}).catch(e=>{console.log('ocr',e)}));
+  await Promise.all(jobs);
+  let out=null;
+  const ctx='\n\nUSER NE EK PHOTO BHEJI HAI (sabse naya message usi photo ke baare me hai). Photo ka analysis:'
+    +(cap?'\n- AI image description: "'+cap+'"':'')
+    +(ocr?'\n- Photo me likha hua text (OCR se): "'+ocr+'"':'')
+    +'\nIs analysis ke basis par uske sawaal ka jawab de. Kabhi mat bolna "main photo nahi dekh sakta" - upar diya analysis hi photo ka content hai. Agar description aur likha text ek dusre se alag lagein to OCR wale text par zyada bharosa kar. Agar analysis se jawab na nikle to seedha bol "photo me ye saaf nahi dikh raha, thodi clear photo bhejo". Photo MAT bana, sirf jawab de.';
+  for(let i=0;i<3&&out===null;i++){try{out=await ask(ctx)}catch(e){console.log(e);await new Promise(r=>setTimeout(r,2500*(i+1)))}}
+  ty.remove();
+  if(out!==null){let sp=null;const k=out.indexOf('|||');if(k>-1){sp=out.slice(k+3).trim();out=out.slice(0,k).trim();if(sp.length<2)sp=null}if(sp)sp=sp.replace(/```[\s\S]*?```/g,' code upar diya gaya hai ').slice(0,1200);hist.push({role:'assistant',content:out});add(out,'b',sp);
+    if(talkMode){speaking=true;listening=false;try{rec&&rec.abort()}catch(e){}try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}talkbar('Jawab bol raha hoon...');
+      speakAndWait(sp||out).then(()=>{speaking=false;if(talkMode&&!listening)startListening()})}}
+  else{add('Photo padh nahi paya abhi. Net check karke phir bhejo.','b err')}
+  sb.disabled=false;t.focus();
+}
 // ---- old-APK update prompt: show only inside the app when the file-chooser bridge is missing (v1.3) ----
 (function(){try{
   if(window.NiravTTS&&!(typeof NiravTTS.listVoices==='function')){
