@@ -123,7 +123,7 @@ body.safe #chat,body.safe #qz,body.safe .m{-webkit-user-select:none;user-select:
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b100';
+const BUILD='b101';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -889,7 +889,8 @@ const lg=document.getElementById('login'),ln=document.getElementById('ln'),lo=do
 function introPlay(done){let fin=false;const end=()=>{if(fin)return;fin=true;try{v.pause()}catch(e){}o.remove();done()};
 const o=document.createElement('div');o.id='intro';o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center';
 const v=document.createElement('video');v.src='intro.mp4?v=2';v.muted=false;v.volume=1;v.playsInline=true;v.setAttribute('playsinline','');v.style.cssText='max-width:100%;max-height:100%;width:100%;height:100%;object-fit:cover';
-o.appendChild(v);document.body.appendChild(o);
+const sk=document.createElement('button');sk.textContent='Skip';sk.style.cssText='position:absolute;bottom:28px;right:18px;padding:12px 22px;border-radius:22px;border:1px solid #fff6;background:#000a;color:#fff;font-weight:700;font-size:16px;display:none';sk.onclick=end;setTimeout(()=>{sk.style.display='block'},3000);
+o.appendChild(v);o.appendChild(sk);document.body.appendChild(o);
 v.onended=end;v.onerror=end;setTimeout(end,30000);
 const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});const un=()=>{v.muted=false;o.removeEventListener('click',un);o.removeEventListener('touchstart',un)};o.addEventListener('click',un);o.addEventListener('touchstart',un)})}
 function enter(){lg.style.display='none';lo.style.display='block';showHero();try{introPlay(()=>{})}catch(e){}}
