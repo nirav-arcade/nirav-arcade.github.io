@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="hi" style="background:#05050a;color-scheme:dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05050a">
+<title>NX LEGEND 435 - YouTube</title>
+<meta property="og:title" content="NX LEGEND 435 - YouTube channel"><meta property="og:description" content="Nirav AI aur aur bahut kuch. Channel dekho aur subscribe karo.">
+<meta name="referrer" content="no-referrer">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#05050a;color:#e8f6ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center;background:radial-gradient(circle at 15% 0%,#1a0b3a 0,transparent 45%),radial-gradient(circle at 90% 100%,#04243a 0,transparent 45%),#05050a}
+h1{font-size:26px;margin:0 0 6px}p{color:#9fb8cc;margin:0 0 26px;font-size:16px}
+a.btn{display:block;width:100%;max-width:340px;padding:18px;border-radius:20px;background:#ff2d4d;color:#fff;font-weight:800;font-size:20px;text-decoration:none}
+a.alt{display:block;margin-top:18px;color:#8fd8ff;font-size:15px}
+#hint{display:none;margin-top:22px;max-width:340px;font-size:15px;line-height:1.5;color:#cfe3f2;background:#101722;border:1px solid #243246;border-radius:16px;padding:14px}
+</style></head><body>
+<h1>NX LEGEND 435</h1><p id="msg">YouTube khul raha hai...</p>
+<a class="btn" id="go" href="https://youtube.com/@nx_legend_435">YouTube mein kholo</a>
+<a class="alt" id="web" href="https://youtube.com/@nx_legend_435">Ya browser me kholo</a>
+<div id="hint"></div>
+<script>
+(function(){
+var WEB='https://youtube.com/@nx_legend_435';
+var ua=navigator.userAgent||'';
+var isAnd=/Android/i.test(ua),isIos=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var inApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|musical_ly|TikTok/i.test(ua);
+var APP=WEB;
+if(isAnd)APP='intent://www.youtube.com/@nx_legend_435#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(WEB)+';end';
+else if(isIos)APP='youtube://www.youtube.com/@nx_legend_435';
+var go=document.getElementById('go'),hint=document.getElementById('hint'),msg=document.getElementById('msg');
+go.href=APP;
+function showHint(){msg.textContent='Neeche wala button dabao';hint.style.display='block';
+ hint.textContent=inApp?'Agar YouTube nahi khula: upar kone me teen dots (...) dabao aur "Browser me kholo" ya "Open in Chrome/Safari" chuno, phir ye link dobara kholo.':'Agar YouTube nahi khula to "Ya browser me kholo" dabao.'}
+if(!isAnd&&!isIos){location.replace(WEB);return}
+var t0=Date.now();
+function away(){return document.hidden}
+document.addEventListener('visibilitychange',function(){if(document.hidden)t0=0});
+setTimeout(function(){try{location.href=APP}catch(e){}},inApp?400:50);
+setTimeout(function(){if(away()||t0===0)return;showHint()},inApp?1800:1500);
+setTimeout(function(){if(!away()&&t0!==0&&!isAnd&&!inApp)location.href=WEB},2600);
+})();
+</script></body></html>
