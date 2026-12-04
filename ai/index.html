@@ -112,8 +112,15 @@ input:focus{border-color:#00e5ff;box-shadow:0 0 10px #00e5ff55}
 #qz .qmsg{color:#9fdcff;text-align:center;padding:30px 10px;font-size:16px}
 body.safe #chat,body.safe #qz,body.safe .m{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.safe.away #chat,body.safe.away #qz{filter:blur(22px)}#wm{display:none;position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.07;background-repeat:repeat}
 #intro video::-webkit-media-controls,#intro video::-webkit-media-controls-panel,#intro video::-webkit-media-controls-start-playback-button,#intro video::-webkit-media-controls-overlay-play-button,#intro video::-webkit-media-controls-enclosure{display:none!important;-webkit-appearance:none;opacity:0}
+#modeP{position:fixed;top:64px;left:10px;width:min(330px,calc(100vw - 20px));background:#161619;border:1px solid #2a2a33;border-radius:22px;padding:8px 0;z-index:60;box-shadow:0 12px 40px #000c;color:#f2f2f5}
+#modeP .mi{display:flex;align-items:center;gap:12px;padding:12px 18px 12px 16px;cursor:pointer}
+#modeP .mi .ck{width:22px;color:#fff;font-size:18px;flex:none}
+#modeP .mi b{display:block;font-size:17px;font-weight:600;line-height:1.3}
+#modeP .mi small{display:block;font-size:14px;color:#b9b9c4;margin-top:2px}
+#modeP hr{border:0;border-top:1px solid #2e2e38;margin:6px 16px}
+#modeP .rl{padding:6px 0 0}
 </style></head><body>
-<header><div class="logo">N</div><div><h1>Nirav AI</h1></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button><button id="more" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button><div id="mm" role="menu" style="display:none"><button type="button" id="mpers" role="menuitem">Andaaz (Mode)</button><button type="button" id="mquiz" role="menuitem">Quiz</button><button type="button" id="mtools" role="menuitem">Tools</button><button type="button" id="mhist" role="menuitem">History</button><button type="button" id="mmem" role="menuitem">Meri yaad</button><button type="button" id="mbak" role="menuitem">Backup / Restore</button><button type="button" id="mmemtog" role="menuitem"><span id="mmemt">Yaad: ON</span></button><button type="button" id="msfx" role="menuitem"><span id="msfxt">Sound effects: ON</span></button><button type="button" id="msafe" role="menuitem"><span id="msafet">Notes safe mode: OFF</span></button><button type="button" id="mrem" role="menuitem"><span id="mremt">Reminder 5 AM/5 PM</span></button><button type="button" id="mvl" role="menuitem">Bolne ki bhasha</button><button type="button" id="mcred" role="menuitem">Credits / About</button><button type="button" id="mremtest" role="menuitem" style="display:none">Khabar notification abhi test karo</button><button type="button" id="mvoice" role="menuitem">Awaaz chuno</button><button type="button" id="mlogout" role="menuitem">Logout</button></div></header>
+<header><div class="logo">N</div><div id="modeBtn" role="button" tabindex="0" aria-haspopup="true" style="cursor:pointer"><h1 style="display:flex;align-items:center;gap:6px">Nirav AI <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8fd8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></h1><div id="modeSub" style="font-size:12px;color:#8fd8ff;margin-top:1px">Auto</div></div><div id="modeP" style="display:none"></div><button id="vpick" type="button" aria-label="Awaaz chuno" style="display:none">&#127908;</button><button id="logout" type="button" style="display:none">Logout</button><button id="more" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button><div id="mm" role="menu" style="display:none"><button type="button" id="mpers" role="menuitem">Andaaz (Mode)</button><button type="button" id="mquiz" role="menuitem">Quiz</button><button type="button" id="mtools" role="menuitem">Tools</button><button type="button" id="mhist" role="menuitem">History</button><button type="button" id="mmem" role="menuitem">Meri yaad</button><button type="button" id="mbak" role="menuitem">Backup / Restore</button><button type="button" id="mmemtog" role="menuitem"><span id="mmemt">Yaad: ON</span></button><button type="button" id="msfx" role="menuitem"><span id="msfxt">Sound effects: ON</span></button><button type="button" id="msafe" role="menuitem"><span id="msafet">Notes safe mode: OFF</span></button><button type="button" id="mrem" role="menuitem"><span id="mremt">Reminder 5 AM/5 PM</span></button><button type="button" id="mvl" role="menuitem">Bolne ki bhasha</button><button type="button" id="mcred" role="menuitem">Credits / About</button><button type="button" id="mremtest" role="menuitem" style="display:none">Khabar notification abhi test karo</button><button type="button" id="mvoice" role="menuitem">Awaaz chuno</button><button type="button" id="mlogout" role="menuitem">Logout</button></div></header>
 <div id="vpanel"><div class="card"><div class="vh"><span>Awaaz chuno</span><button id="vclose" type="button" aria-label="Band karo">&times;</button></div><div id="vstat" style="color:#7fa0b8;font-size:12px;padding:2px 4px 8px"></div><div id="vhint" style="display:none;color:#9db4c6;font-size:12px;padding:0 4px 8px;line-height:1.45"></div><button id="advmic" type="button" class="vrow" style="border-bottom:1px solid #1d2a3a">Advanced mic <span style="color:#7fa0b8;font-size:12px">(mic ka doosra tareeqa - awaaz phone par hi process hoti hai)</span><span id="advmicst" style="margin-left:auto;font-size:12px;color:#7fa0b8">band</span></button><div id="vlist"></div><div class="vnote">Kisi bhi awaaz ko dabao - sunai degi aur select bhi ho jayegi. Online awaaz zyada natural hoti hai (net chahiye).</div></div></div>
 <div id="vblack"></div><button id="vend" aria-label="band"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#cfd6e4" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="vorb"><div class="ring"></div><div class="ring r2"></div></div>
 
@@ -124,7 +131,7 @@ body.safe #chat,body.safe #qz,body.safe .m{-webkit-user-select:none;user-select:
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><button type="button" id="attg" role="menuitem"><span>&#128444;&#65039;</span> Gallery</button><button type="button" id="attc" role="menuitem"><span>&#128247;</span> Camera</button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b105';
+const BUILD='b106';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -267,8 +274,8 @@ async function ask(xtra,extraUser){
   const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),120000);
   try{
     const last=hist.length?String(hist[hist.length-1].content):'';
-    const temp=STUDYRE.test(last)?0.3:0.8;
-    const mkBody=m=>JSON.stringify({model:m,max_tokens:3000,temperature:temp,messages:[{role:'system',content:SYSTEM.replace('{NAME}',USER||'dost')+nowCtx()+memCtx()+persCtx()+(xtra||'')+(ytOk()?'':NONOTES)},...hist.slice(-20),...(extraUser?[{role:'user',content:extraUser}]:[])]});
+    const temp=STUDYRE.test(last)?0.3:0.8;const mtn=modeTune(last);
+    const mkBody=m=>JSON.stringify({model:m,max_tokens:mtn.max,temperature:temp,messages:[{role:'system',content:SYSTEM.replace('{NAME}',USER||'dost')+nowCtx()+memCtx()+persCtx()+modeCtx(last)+(xtra||'')+(ytOk()?'':NONOTES)},...hist.slice(-20),...(extraUser?[{role:'user',content:extraUser}]:[])]});
     const attempt=async m=>{
       let r=await fetch(URLS[0],{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:mkBody(m)});
       if(r.status===402){let sec=35;try{const tx=await r.text();const mm=tx.match(/Retry after (\d+)s/);if(mm)sec=+mm[1]}catch(e){}
@@ -278,7 +285,7 @@ async function ask(xtra,extraUser){
       const j=await r.json();const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
       if(!c)throw new Error('empty');return c.trim()};
     let lastErr=null;
-    for(const m of MODELS){try{return await attempt(m)}catch(e){lastErr=e;console.log('model',m,e)}}
+    for(const m of mtn.pref){try{return await attempt(m)}catch(e){lastErr=e;console.log('model',m,e)}}
     throw lastErr||new Error('all models failed');
   }finally{clearTimeout(to)}
 }
@@ -899,6 +906,31 @@ const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;v.play().catch(()=>
 function enter(){lg.style.display='none';lo.style.display='block';showHero();if(INTRO_ON)try{introPlay(()=>{})}catch(e){}}
 if(USER){enter();setTimeout(()=>{try{memGreet()}catch(e){}},1500)}else{lg.style.display='flex'}
 document.getElementById('lf').addEventListener('submit',e=>{e.preventDefault();const v=ln.value.replace(/\s+/g,' ').trim().slice(0,30);if(!v){ln.focus();return}USER=v;try{localStorage.setItem('nirav_ai_user',v)}catch(e){}enter()});
+
+const MODES={auto:['Auto','Aapki zaroorat ke mutabik kaam karta hai',''],
+daily:['Roz ke kaamon me madad','Nirav 1','MODE: Roz ke kaam. Chhota, seedha aur dostana jawab do. Zyada lamba mat khicho.'],
+deep:['Bareeki se vishleshan','Nirav 2','MODE: Bareeki se vishleshan. Topic ko parat-dar-parat samjhao: pehle seedha nichod, phir wajah, fayde-nuksaan, example aur ant me ek line ka summary. Jahan ho wahan dono taraf ki baat batao.'],
+code:['Code aur mushkil kaam','Nirav 3','MODE: Code aur mushkil kaam. Pehle problem ko chhote hisso me todo, phir sahi aur poora hal do. Code ho to ek hi code block me, chalne layak, aur kuch line me batao ki kaise kaam karta hai. Maths/logic me har step likho aur ant me jawab khud ek baar check karo.']};
+const RLV={low:['Kam','Seedha jawab, kam sochna.'],mid:['Medium','Thoda soch kar jawab do.'],high:['Zyada','Jawab dene se pehle poori tarah soch-vichar karo, steps check karo aur tabhi final jawab do.']};
+let MODE='auto',RL='high';try{MODE=localStorage.getItem('nirav_ai_mode')||'auto';RL=localStorage.getItem('nirav_ai_rl')||'high'}catch(e){}
+if(!MODES[MODE])MODE='auto';if(!RLV[RL])RL='high';
+const CODERE=/(```|<\/?[a-z]+>|\bcode\b|function|javascript|python|html|css|java\b|c\+\+|error|bug|debug|algorithm|program|script|sql|\bapp banao|website banao|solve|equation|prove|theorem|integral|derivative|puzzle|hard|mushkil|logic)/i;
+const DEEPRE=/(vishleshan|analy[sz]e|analysis|compare|comparison|difference|antar|fayde|nuksan|pros|cons|kyun|why|explain|samjhao|vistar|detail|essay|nibandh|report|research)/i;
+function effMode(last){if(MODE!=='auto')return MODE;if(CODERE.test(last))return 'code';if(DEEPRE.test(last)||last.length>220)return 'deep';return 'daily'}
+function modeCtx(last){const m=effMode(last);return '\n\n'+(MODES[m][2]?MODES[m][2]+' ':'')+'SOCH KA LEVEL: '+RLV[RL][1]}
+function modeTune(last){const m=effMode(last);const mt={low:900,mid:1800,high:3000}[RL];return{m,max:m==='daily'?Math.min(mt,1800):mt,pref:(m==='daily'&&RL==='low')?['openai-fast','openai']:['openai','openai-fast']}}
+function modeRender(){const sub=document.getElementById('modeSub');sub.textContent=MODE==='auto'?'Auto':MODES[MODE][0]}
+function modeOpen(){const P=document.getElementById('modeP');if(P.style.display!=='none'){P.style.display='none';return}
+ let h='';for(const k of ['auto','daily','deep','code']){h+='<div class="mi" data-k="'+k+'"><span class="ck">'+(MODE===k?'&#10003;':'')+'</span><div><b>'+MODES[k][0]+'</b><small>'+MODES[k][1]+'</small></div></div>'}
+ h+='<hr><div class="mi" id="rlh"><span class="ck"></span><div style="flex:1"><b>Reasoning ka level</b><small>'+RLV[RL][0]+'</small></div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div><div class="rl" id="rlo" style="display:none"></div>';
+ P.innerHTML=h;P.style.display='block';
+ P.querySelectorAll('.mi[data-k]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();MODE=e.dataset.k;try{localStorage.setItem('nirav_ai_mode',MODE)}catch(x){}modeRender();P.style.display='none'});
+ document.getElementById('rlh').onclick=ev=>{ev.stopPropagation();const o=document.getElementById('rlo');if(o.style.display!=='none'){o.style.display='none';return}o.style.display='block';
+  o.innerHTML=['low','mid','high'].map(k=>'<div class="mi" data-r="'+k+'"><span class="ck">'+(RL===k?'&#10003;':'')+'</span><div><b>'+RLV[k][0]+'</b></div></div>').join('');
+  o.querySelectorAll('.mi').forEach(e=>e.onclick=ev2=>{ev2.stopPropagation();RL=e.dataset.r;try{localStorage.setItem('nirav_ai_rl',RL)}catch(x){}P.style.display='none'})}}
+document.getElementById('modeBtn').onclick=e=>{e.stopPropagation();modeOpen()};
+document.addEventListener('click',e=>{const P=document.getElementById('modeP');if(P.style.display!=='none'&&!P.contains(e.target))P.style.display='none'});
+modeRender();
 const more=document.getElementById('more'),mm=document.getElementById('mm');
 function mmClose(){mm.style.display='none';more.setAttribute('aria-expanded','false');const ml=document.getElementById('mlogout');ml.textContent='Logout';ml.dataset.arm=''}
 more.onclick=e=>{e.stopPropagation();const o=mm.style.display!=='none';if(o)mmClose();else{mm.style.display='block';more.setAttribute('aria-expanded','true')}};
