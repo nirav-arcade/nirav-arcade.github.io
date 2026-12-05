@@ -138,7 +138,7 @@ body.safe #chat,body.safe #qz,body.safe .m{-webkit-user-select:none;user-select:
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><div class="atiles"><button type="button" id="attg" role="menuitem"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/><path d="M19 2v4M17 4h4"/></svg><span>Photo</span></button><button type="button" id="attc" role="menuitem"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Camera</span></button></div><button type="button" class="arow" role="menuitem" data-pm="img"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg><span><b>Image banao</b><small>Kisi bhi idea ki photo banao</small></span></button><button type="button" class="arow" role="menuitem" data-pm="hw"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span><b>Handwriting padho</b><small>Ganda likha bhi, padh kar dikhata hoon</small></span></button><button type="button" class="arow" role="menuitem" data-pm="canvas"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span><b>Canvas</b><small>Code, content ya slides banao</small></span></button><button type="button" class="arow" role="menuitem" data-pm="research"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span><b>Deep Research</b><small>Detailed report banao</small></span></button><button type="button" class="arow" role="menuitem" data-pm="guided"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7a3 3 0 013 3v11a2 2 0 00-2-2H4z"/><path d="M20 5h-3a3 3 0 00-3 3"/></svg><span><b>Guided learning</b><small>Step by step seekho</small></span></button><button type="button" class="arow" role="menuitem" data-pm="yt"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10 9.5v5l4.2-2.5z"/></svg><span><b>YouTube connect</b><small>Apna channel jodo, stats aur comments dekho</small></span></button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b118';
+const BUILD='b119';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -985,6 +985,9 @@ function effMode(last){if(MODE!=='auto')return MODE;if(CODERE.test(last))return 
 
 const YT_CLIENT_ID='27561466853-8bi1nmem1g31qi0iab6vem5pm7arjqsa.apps.googleusercontent.com';
 let YTTOK='',YTCTX='';
+function ytSave(t,sec){try{localStorage.setItem('nirav_yt',JSON.stringify({t:t,exp:Date.now()+(Number(sec)||3600)*1000-60000}))}catch(e){}}
+function ytClear(){try{localStorage.removeItem('nirav_yt')}catch(e){}}
+function ytWas(){try{return !!localStorage.getItem('nirav_yt')}catch(e){return false}}
 function ytLoad(){return new Promise((y,n)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return y();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=()=>y();sc.onerror=()=>n(new Error('gsi'));document.head.appendChild(sc)})}
 async function ytApi(path){const r=await fetch('https://www.googleapis.com/youtube/v3/'+path,{headers:{Authorization:'Bearer '+YTTOK}});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error&&j.error.message)||('HTTP '+r.status));e.code=r.status;throw e}return j}
 function ytCard(){const d=document.createElement('div');d.className='m b';chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
@@ -993,16 +996,18 @@ function ytOpen(){
   const d=ytCard();
   if(!YT_CLIENT_ID){d.textContent='YouTube connect abhi setup ho raha hai. Thodi der me chalu hoga.';return}
   if(YTTOK){ytStats(d);return}
+  if(ytWas()){d.textContent='Wapas connect ho raha hai...';ytAuth(d,true);return}
   const h=document.createElement('div');h.style.cssText='font-weight:700;margin-bottom:6px';h.textContent='YouTube connect';d.appendChild(h);
   const p=document.createElement('div');p.style.cssText='font-size:14px;line-height:1.5;color:#b8c7d6';p.textContent='Google ke official sign-in se jodte hain. Tumhara password mujhe kabhi nahi milta. Main sirf padhunga (stats aur comments). Koi reply ya badlav nahi karunga.';d.appendChild(p);
   d.appendChild(ytBtn('Google se connect karo',()=>ytAuth(d)));
 }
-async function ytAuth(d){
+async function ytAuth(d,quiet){
   try{await ytLoad()}catch(e){toast('Google ka sign-in load nahi hua. Internet check karo.');return}
-  const tc=google.accounts.oauth2.initTokenClient({client_id:YT_CLIENT_ID,scope:'https://www.googleapis.com/auth/youtube.readonly',callback:r=>{if(r&&r.access_token){YTTOK=r.access_token;d.innerHTML='';ytStats(d)}else{toast('Connect nahi hua'+(r&&r.error?': '+r.error:''))}},error_callback:e=>toast('Connect nahi hua'+(e&&e.type?': '+e.type:''))});
-  tc.requestAccessToken();
+  const tc=google.accounts.oauth2.initTokenClient({client_id:YT_CLIENT_ID,scope:'https://www.googleapis.com/auth/youtube.readonly',callback:r=>{if(r&&r.access_token){YTTOK=r.access_token;ytSave(r.access_token,r.expires_in);d.innerHTML='';ytStats(d)}else{ytFail(d,quiet,r&&r.error)}},error_callback:e=>ytFail(d,quiet,e&&e.type)});
+  tc.requestAccessToken(quiet?{prompt:''}:{});
 }
-function ytOut(d){YTTOK='';YTCTX='';d.innerHTML='Disconnect ho gaya. Mere paas ab tumhara YouTube data nahi hai.'}
+function ytFail(d,quiet,why){if(quiet){d.innerHTML='';const p=document.createElement('div');p.textContent='Dobara allow karna padega. Neeche button dabao.';d.appendChild(p);d.appendChild(ytBtn('Google se connect karo',()=>ytAuth(d)))}else toast('Connect nahi hua'+(why?': '+why:''))}
+function ytOut(d){try{if(YTTOK&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(YTTOK,()=>{})}catch(e){}ytClear();YTTOK='';YTCTX='';d.innerHTML='Disconnect ho gaya. Mere paas ab tumhara YouTube data nahi hai.'}
 async function ytStats(d){
   d.innerHTML='';const w=document.createElement('div');w.textContent='Channel ka data la raha hoon...';d.appendChild(w);
   try{
@@ -1019,7 +1024,7 @@ async function ytStats(d){
     d.appendChild(ytBtn('Disconnect',()=>ytOut(d)));
   }catch(e){
     w.textContent=e.code===401||e.code===403?'YouTube ne access nahi diya ('+e.message+'). Dobara connect karke dekho.':'Data nahi aa paya: '+e.message;
-    if(e.code===401){YTTOK=''}
+    if(e.code===401){YTTOK='';ytClear()}
     d.appendChild(ytBtn('Dobara try karo',()=>{d.innerHTML='';ytOpen2(d)}));
   }
 }
@@ -1036,6 +1041,8 @@ async function ytComments(d,cid){
     const nn=document.createElement('div');nn.style.cssText='font-size:13px;color:#7f93a6;margin-top:6px';nn.textContent='Abhi main sirf padh sakta hoon. Reply bhejna baad me aayega, wo bhi tumhare approve karne par hi.';box.appendChild(nn);
   }catch(e){box.textContent='Comments nahi aa paye: '+e.message}
 }
+
+(async function ytRestore(){try{const o=JSON.parse(localStorage.getItem('nirav_yt')||'null');if(!o||!o.t||o.exp<=Date.now())return;YTTOK=o.t;const j=await ytApi('channels?part=snippet,statistics&mine=true');const c=j.items&&j.items[0];if(!c)return;const st=c.statistics||{};YTCTX='Channel "'+c.snippet.title+'": subscribers '+(st.hiddenSubscriberCount?'chhupa hua':st.subscriberCount)+', videos '+st.videoCount+', total views '+st.viewCount+'.'}catch(e){if(e.code===401){YTTOK='';ytClear()}}})();
 function modeCtx(last){const m=effMode(last);const pm=PMODE&&PMS[PMODE]&&PMS[PMODE].sys?'\n\n'+PMS[PMODE].sys:'';return pm+(YTCTX?'\n\nUSER KA YOUTUBE DATA (asli, abhi YouTube API se): '+YTCTX+' Sirf isi data ke basis par jawab do, kuch invent mat karo. Jo data yaha nahi hai uske liye saaf bolo ki nahi pata. Koi action (reply, delete) khud mat karo, pehle user se poocho.':'')+'\n\n'+(MODES[m][2]?MODES[m][2]+' ':'')+'SOCH KA LEVEL: '+RLV[RL][1]}
 function modeTune(last){const m=effMode(last);const mt={low:900,mid:1800,high:3000}[RL];return{m,max:m==='daily'?Math.min(mt,1800):mt,pref:(m==='daily'&&RL==='low')?['openai-fast','openai']:['openai','openai-fast']}}
 function modeRender(){const sub=document.getElementById('modeSub');sub.textContent=MODE==='auto'?'Auto':MODES[MODE][0]}
