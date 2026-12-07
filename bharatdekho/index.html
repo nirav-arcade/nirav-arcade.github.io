@@ -214,5 +214,5 @@ $('#lang').value=lang;$('#lang').onchange=e=>{lang=e.target.value;localStorage.s
   if(lastQ){skel();doSearch(lastQ,false)}else if(cur.cat)openCat(cur.cat)};
 const cb=$('#chips');CATS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.dataset.id=c.id;b.textContent=c.n;b.onclick=()=>openCat(c.id);cb.appendChild(b)});
 const qs=new URLSearchParams(location.search);
-if(qs.get('q')){$('#q').value=qs.get('q');$('#sf').requestSubmit()}else openCat('trend');
+if(qs.get('v')){openCat('trend');api('videos',{part:'snippet',id:qs.get('v')}).then(d=>{const v=norm((d.items||[])[0]);play(v)})}else if(qs.get('q')){$('#q').value=qs.get('q');$('#sf').requestSubmit()}else openCat('trend');
 </script></body></html>
