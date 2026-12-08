@@ -14,6 +14,7 @@ header{position:sticky;top:0;z-index:20;background:#0f1220;padding:10px 12px 6px
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:.2px;white-space:nowrap}
 .logo svg{width:30px;height:30px}
 .logo b{background:linear-gradient(90deg,#ff9933,#fff 50%,#2fb560);-webkit-background-clip:text;background-clip:text;color:transparent}
+.by{font-size:10px;font-weight:500;color:#7f88b0;letter-spacing:.3px;align-self:flex-end;padding-bottom:3px}
 .sp{flex:1}
 select{background:#1a1f36;color:#f2f3f8;border:1px solid #2a3150;border-radius:18px;padding:7px 8px;font-size:13px}
 form{display:flex;gap:8px;margin-top:9px}
@@ -55,7 +56,7 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
 </style></head><body>
 <header>
  <div class="top">
-  <div class="logo"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0f1220" stroke="#ff9933" stroke-width="5"/><path d="M32 3a29 29 0 0 1 0 58" fill="none" stroke="#2fb560" stroke-width="5"/><path d="M25 20v24l21-12z" fill="#fff"/></svg><b>Bharat Dekho</b></div>
+  <div class="logo"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0f1220" stroke="#ff9933" stroke-width="5"/><path d="M32 3a29 29 0 0 1 0 58" fill="none" stroke="#2fb560" stroke-width="5"/><path d="M25 20v24l21-12z" fill="#fff"/></svg><b>Bharat Dekho</b><span class="by">Made by Nirav</span></div>
  </div>
  <form id="sf"><input id="q" type="search" placeholder="Kuch bhi search karo..." enterkeyhint="search" autocomplete="off"><button class="go" type="submit">Search</button></form>
  <div class="chips" id="chips"></div>
@@ -68,7 +69,7 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
 </div>
 <script>
 
-const BUILD='20261208a';
+const BUILD='20261208b';
 (function(){ // always pick up the newest site: re-fetch this page past the cache, reload once if the build changed
   try{
     fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{
