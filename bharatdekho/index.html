@@ -56,12 +56,6 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
 <header>
  <div class="top">
   <div class="logo"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0f1220" stroke="#ff9933" stroke-width="5"/><path d="M32 3a29 29 0 0 1 0 58" fill="none" stroke="#2fb560" stroke-width="5"/><path d="M25 20v24l21-12z" fill="#fff"/></svg><b>Bharat Dekho</b></div>
-  <div class="sp"></div>
-  <select id="lang" aria-label="Bhasha">
-   <option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="en">English</option>
-   <option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="bn">বাংলা</option>
-   <option value="gu">ગુજરાતી</option><option value="pa">ਪੰਜਾਬੀ</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option>
-  </select>
  </div>
  <form id="sf"><input id="q" type="search" placeholder="Kuch bhi search karo..." enterkeyhint="search" autocomplete="off"><button class="go" type="submit">Search</button></form>
  <div class="chips" id="chips"></div>
@@ -165,7 +159,7 @@ async function openCat(id){
 }
 async function doSearch(q,append,quiet){
   lastQ=q;
-  const p={part:'snippet',type:'video',maxResults:20,regionCode:'IN',relevanceLanguage:lang,videoEmbeddable:'true',safeSearch:'moderate',q};
+  const p={part:'snippet',type:'video',maxResults:20,regionCode:'IN',videoEmbeddable:'true',safeSearch:'moderate',q};
   if(append&&nextTok)p.pageToken=nextTok;
   try{const d=await api('search',p,append?TTL:TTL);
     if(!append)skel();
@@ -191,7 +185,7 @@ async function openChannel(id,name,append){
 let curV=null;
 function play(v){
   curV=v;
-  $('#frame').innerHTML=`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(v.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1&hl=${lang}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('#frame').innerHTML=`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(v.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   $('#ptitle').textContent=v.title;$('#pch').textContent=v.ch+' ›';$('#pch').onclick=()=>{if(v.chId)openChannel(v.chId,v.ch)};
   $('#pdesc').textContent=v.desc;
   const r=$('#rel');r.innerHTML='';list.filter(x=>x.id!==v.id).slice(0,12).forEach((x,i)=>{
@@ -210,8 +204,6 @@ window.addEventListener('popstate',()=>{ if($('#player').classList.contains('on'
 $('#back').onclick=()=>closePlayer();
 $('#sf').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;document.activeElement.blur();
   cur={};document.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));$('#ttl').textContent='"'+q+'"';skel();doSearch(q,false)};
-$('#lang').value=lang;$('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('bd_lang',lang);
-  if(lastQ){skel();doSearch(lastQ,false)}else if(cur.cat)openCat(cur.cat)};
 const cb=$('#chips');CATS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.dataset.id=c.id;b.textContent=c.n;b.onclick=()=>openCat(c.id);cb.appendChild(b)});
 const qs=new URLSearchParams(location.search);
 if(qs.get('v')){openCat('trend');api('videos',{part:'snippet',id:qs.get('v')}).then(d=>{const v=norm((d.items||[])[0]);play(v)})}else if(qs.get('q')){$('#q').value=qs.get('q');$('#sf').requestSubmit()}else openCat('trend');
