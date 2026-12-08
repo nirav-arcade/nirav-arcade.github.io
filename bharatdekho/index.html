@@ -69,7 +69,7 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
 </div>
 <script>
 
-const BUILD='20261208b';
+const BUILD='20261208c';
 (function(){ // always pick up the newest site: re-fetch this page past the cache, reload once if the build changed
   try{
     fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{
@@ -153,6 +153,24 @@ async function load(c,append){
     }
   }catch(e){showErr(e)}
 }
+
+// Trending = YouTube's own India most-popular chart (+ sports chart), newest and fastest-growing first, live on top. Costs 2 quota units per 15 min.
+async function trending(){
+  const base={part:'snippet,statistics',chart:'mostPopular',regionCode:'IN',maxResults:50};
+  const [a,b]=await Promise.all([api('videos',base,15*60e3),api('videos',{...base,videoCategoryId:17},15*60e3).catch(()=>({items:[]}))]);
+  const seen={},now=Date.now(),hot=/cricket|\bipl\b|\bt20\b|\bodi\b|\btest match\b|highlights|\blive\b|\bmatch\b|\bind vs\b|india vs|\bvs\b/i;
+  const all=[...(a.items||[]),...(b.items||[])].filter(i=>i.id&&!seen[i.id]&&(seen[i.id]=1)).map(i=>{
+    const v=norm(i),h=Math.max(1,(now-new Date(i.snippet.publishedAt))/36e5),views=+(i.statistics&&i.statistics.viewCount)||0;
+    const live=i.snippet.liveBroadcastContent==='live';
+    let sc=views/(h+2);
+    if(h>72)sc*=0.15;
+    if(live)sc*=50;
+    if(hot.test(v.title)&&/cricket|ipl|t20|odi|test|india|ind\b|match|highlights|live/i.test(v.title+' '+v.ch)&&h<48)sc*=3;
+    return {v,sc};
+  });
+  all.sort((x,y)=>y.sc-x.sc);
+  return all.slice(0,30).map(x=>x.v);
+}
 async function openCat(id){
   const c=CATS.find(x=>x.id===id);cur={cat:id,c};lastQ='';
   document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
@@ -161,6 +179,7 @@ async function openCat(id){
     if(id==='trend'||c.cat){
       const p={part:'snippet',chart:'mostPopular',regionCode:'IN',maxResults:24};
       if(c.cat)p.videoCategoryId=c.cat;
+      if(id==='trend'){render(await trending());nextTok=null;more(false);return}
       const d=await api('videos',p);render((d.items||[]).map(norm));nextTok=null;more(false);
       if(!list.length&&c.cat){return doSearch(c.n.replace(/^\S+\s/,''),false)}
     }else await doSearch(c.q,false,true);
