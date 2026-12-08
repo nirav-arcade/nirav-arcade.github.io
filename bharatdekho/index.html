@@ -77,7 +77,7 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
 </div>
 <script>
 
-const BUILD='20261208m';
+const BUILD='20261208n';
 (function(){ // always pick up the newest site: re-fetch this page past the cache, reload once if the build changed
   try{
     fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{
@@ -250,6 +250,7 @@ async function openCat(id){
 }
 async function doSearch(q,append,quiet){
   lastQ=q;
+  $('#shorts').style.display='none';
   const p={part:'snippet',type:'video',maxResults:50,regionCode:'IN',relevanceLanguage:'hi',videoEmbeddable:'true',safeSearch:'moderate',q};
   if(append&&nextTok)p.pageToken=nextTok;
   try{const d=await api('search',p,append?TTL:TTL);
@@ -264,6 +265,7 @@ async function loadMore(){
 }
 async function openChannel(id,name,append){
   cur.ch=id;cur.chn=name;
+  $('#shorts').style.display='none';
   if(!append){$('#ttl').textContent='Channel: '+name;skel();closePlayer(true);window.scrollTo(0,0)}
   try{
     const p={part:'snippet',playlistId:'UU'+id.slice(2),maxResults:20};
