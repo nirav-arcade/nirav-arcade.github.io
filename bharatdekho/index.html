@@ -69,7 +69,7 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
 </div>
 <script>
 
-const BUILD='20261208j';
+const BUILD='20261208k';
 (function(){ // always pick up the newest site: re-fetch this page past the cache, reload once if the build changed
   try{
     fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{
@@ -154,7 +154,7 @@ async function load(c,append){
   }catch(e){showErr(e)}
 }
 
-// Indian only, everywhere: keep a video only if its channel's country is set to IN. No country = dropped. Language must be Hindi (no English, no other languages); if no language is set, Indian-script or Hinglish-word titles stay. Costs 1 quota unit per 50 channels (cached 24 h).
+// Indian only, everywhere: keep a video only if its channel's country is set to IN. No country = dropped. Language must be Indian (any Indian language, no English/foreign); if no language is set, Indian-script or Hinglish-word titles stay. Costs 1 quota unit per 50 channels (cached 24 h).
 async function indianOnly(items){
   const cids=[...new Set(items.map(i=>i.snippet&&i.snippet.channelId).filter(Boolean))],cc={};
   for(let k=0;k<cids.length;k+=50){
@@ -168,7 +168,7 @@ async function indianOnly(items){
       (d.items||[]).forEach(v=>{lg[v.id]=(v.snippet.defaultAudioLanguage||v.snippet.defaultLanguage||'')})}catch(e){}
   }
   const hing=/\b(hindi|hind|bollywood|desi|bhojpuri|haryanvi|gaana|gaane|gana|geet|bhajan|aarti|katha|kahani|kahaniya|natak|filmein|film|nayi|naya|naye|nai|hai|hain|ka|ki|ke|ko|se|mein|me|par|pe|aur|aap|apna|apni|tum|tumhare|mera|meri|mere|hum|humare|kya|kaise|kyun|kab|kaun|kuch|sab|bahut|dil|pyar|ishq|pyaar|mohabbat|zindagi|ghar|desh|bharat|india|indian|jeet|haar|vs|dhamaka|dhamakedar|khabar|samachar|aaj|kal|abhi|wala|wali|wale|karo|kare|karna|banaye|banane|recipe|rasoi|khana|sabzi|paneer|chai|yatra|sasur|bahu|saas|bhabhi|chacha|bhai|beta|babu|jawan|kisan|sarkar|modi|dhoni|kohli|rohit|ipl|ind|pak|jaayega|jayega|sunao|dekho|dekhiye|jaldi|hindustani)\b/i;
-  const indic=/[\u0900-\u097F]/,ilang=/^hi(\b|-|_|$)/i;
+  const indic=/[\u0900-\u0D7F]/,ilang=/^(hi|mr|ta|te|bn|gu|kn|ml|pa|bho|or|as|ur|sa|ne)(\b|-|_|$)/i;
   return items.filter(i=>{const sn=i.snippet||{},c=cc[sn.channelId];
     if(!c||c.c!=='IN')return false;
     const vid=typeof i.id==='string'?i.id:(i.id&&i.id.videoId);
