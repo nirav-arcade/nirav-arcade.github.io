@@ -53,6 +53,14 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
 .sk{height:200px;border-radius:12px;background:linear-gradient(90deg,#1a1f36,#232a47,#1a1f36);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 .more{display:block;margin:18px auto;background:#1a1f36;color:#fff;border:1px solid #2a3150;border-radius:20px;padding:10px 26px;font-size:15px}
+.sg{grid-template-columns:1fr 1fr!important;gap:10px}
+.sg .th,.sgrid .th{aspect-ratio:9/16;border-radius:12px}
+.sg .info,.sgrid .info{padding:6px 2px 0}.sg .av,.sgrid .av{display:none}.sg .tt,.sgrid .tt{font-size:13px}.sg .ch,.sgrid .ch{font-size:11px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shh{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}.shh h2{margin:0;font-size:20px;color:#fff;font-weight:800}
+.shh button{background:none;border:0;color:#ff9933;font-size:14px;font-weight:600}
+#shorts{display:none;margin-bottom:14px;padding-bottom:6px;border-bottom:1px solid #1d2238}
+.frame.v{aspect-ratio:9/16;max-height:78vh;width:auto;margin:0 auto;min-height:0;height:78vh}
 </style></head><body>
 <header>
  <div class="top">
@@ -61,7 +69,7 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
  <form id="sf"><input id="q" type="search" placeholder="Kuch bhi search karo..." enterkeyhint="search" autocomplete="off"><button class="go" type="submit">Search</button></form>
  <div class="chips" id="chips"></div>
 </header>
-<main><h2 id="ttl"></h2><div class="grid" id="grid"></div><div id="more"></div></main>
+<main><div id="shorts"><div class="shh"><h2>Shorts</h2><button id="moreSh">Aur Shorts ›</button></div><div class="sgrid" id="sgrid"></div></div><h2 id="ttl"></h2><div class="grid" id="grid"></div><div id="more"></div></main>
 <div id="player"><div class="pbar"><button class="back" id="back">← Wapas</button></div>
  <div class="frame" id="frame"></div>
  <div class="pinfo"><h1 id="ptitle"></h1><button class="ch" id="pch"></button><div class="pdesc" id="pdesc"></div></div>
@@ -69,7 +77,7 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
 </div>
 <script>
 
-const BUILD='20261208l';
+const BUILD='20261208m';
 (function(){ // always pick up the newest site: re-fetch this page past the cache, reload once if the build changed
   try{
     fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{
@@ -82,6 +90,7 @@ const KEY='AIzaSyDaDcSoFSmnDfRCuQRbyx_jhSFjuAj-cxA';
 const API='https://www.googleapis.com/youtube/v3/';
 const CATS=[
  {id:'trend',n:'🔥 Trending'},
+ {id:'shorts',n:'⚡ Shorts'},
  {id:'music',n:'🎵 Gaane',cat:10},
  {id:'film',n:'🎬 Filmein',q:'full movie hindi'},
  {id:'trailer',n:'🎞️ Trailer',q:'official trailer new movie'},
@@ -135,7 +144,7 @@ function render(items,append){
   const g=$('#grid'); if(!append){g.innerHTML='';list=[]}
   items.filter(v=>v.id&&v.img).forEach(v=>{list.push(v);card(v,list.length-1,g)});
 }
-function skel(){ $('#grid').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';$('#more').innerHTML=''}
+function skel(){ $('#grid').classList.remove('sg');$('#grid').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';$('#more').innerHTML=''}
 function showErr(e){
   $('#grid').innerHTML='';$('#more').innerHTML='';
   const m=e.kind==='quota'?'<b>Aaj ki free search limit khatam ho gayi.</b><br>Kal phir chalegi. Tab tak purane dekhe hue results aur Trending chal jayenge.':
@@ -196,7 +205,34 @@ async function trending(){
   all.sort((x,y)=>y.sc-x.sc);
   return all.slice(0,30).map(x=>x.v);
 }
+async function shortsList(){
+  const d=await api('search',{part:'snippet',type:'video',videoDuration:'short',maxResults:50,regionCode:'IN',relevanceLanguage:'hi',videoEmbeddable:'true',safeSearch:'moderate',q:'shorts'},12*3600e3);
+  return (await indianOnly(d.items||[])).map(norm).filter(v=>v.id&&v.img).map(v=>({...v,sh:1}));
+}
+function shCard(v,target,i){
+  const d=document.createElement('div');
+  d.innerHTML=`<button class="card"><div class="th"><img loading="lazy" src="${esc(v.img)}" alt=""></div></button><div class="info"><div><div class="tt">${esc(v.title)}</div><div class="ch">${esc(v.ch)}</div></div></div>`;
+  d.querySelector('.card').onclick=()=>{list=shortsCache.slice();play(v)};
+  d.querySelector('.tt').onclick=()=>{list=shortsCache.slice();play(v)};
+  target.appendChild(d);
+}
+let shortsCache=[];
+async function showShortsSection(){
+  const box=$('#shorts');
+  try{shortsCache=await shortsList()}catch(e){box.style.display='none';return}
+  if(cur.cat!=='trend'||shortsCache.length<2){box.style.display='none';return}
+  const g=$('#sgrid');g.innerHTML='';shortsCache.slice(0,4).forEach(v=>shCard(v,g));
+  box.style.display='block';
+}
+$('#moreSh').onclick=()=>openCat('shorts');
 async function openCat(id){
+  $('#shorts').style.display='none';
+  if(id==='shorts'){
+    cur={cat:'shorts'};lastQ='';
+    document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+    $('#q').value='';$('#ttl').textContent='Shorts';skel();$('#grid').classList.add('sg');
+    try{shortsCache=await shortsList();$('#grid').innerHTML='';list=shortsCache.slice(0,30);list.forEach(v=>shCard(v,$('#grid')));nextTok=null;more(false)}catch(e){showErr(e)}
+    return}
   const c=CATS.find(x=>x.id===id);cur={cat:id,c};lastQ='';
   document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
   $('#q').value='';$('#ttl').textContent=c.n.replace(/^\S+\s/,'')+(id==='trend'?' (India)':'');skel();
@@ -204,7 +240,7 @@ async function openCat(id){
     if(id==='trend'||c.cat){
       const p={part:'snippet',chart:'mostPopular',regionCode:'IN',maxResults:50};
       if(c.cat)p.videoCategoryId=c.cat;
-      if(id==='trend'){render(await trending());nextTok=null;more(false);return}
+      if(id==='trend'){render(await trending());nextTok=null;more(false);showShortsSection();return}
       const d=await api('videos',p);const f=(await indianOnly(d.items||[])).slice(0,30);render(f.map(norm));nextTok=null;more(false);
       if(list.length<6&&c.cat){return doSearch(c.n.replace(/^\S+\s/,''),false)}
     }else await doSearch(c.q,false,true);
@@ -239,7 +275,7 @@ async function openChannel(id,name,append){
 }
 let curV=null;
 function play(v){
-  curV=v;
+  curV=v;$('#frame').classList.toggle('v',!!v.sh);
   $('#frame').innerHTML=`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(v.id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   $('#ptitle').textContent=v.title;$('#pch').textContent=v.ch+' ›';$('#pch').onclick=()=>{if(v.chId)openChannel(v.chId,v.ch)};
   $('#pdesc').textContent=v.desc;
