@@ -69,7 +69,7 @@ h2{font-size:15px;margin:6px 2px 10px;color:#aab1d4;font-weight:600}
 </div>
 <script>
 
-const BUILD='20261208e';
+const BUILD='20261208f';
 (function(){ // always pick up the newest site: re-fetch this page past the cache, reload once if the build changed
   try{
     fetch(location.pathname,{cache:'reload'}).then(r=>r.text()).then(t=>{
@@ -154,23 +154,28 @@ async function load(c,append){
   }catch(e){showErr(e)}
 }
 
+// Indian only, everywhere: keep a video only if its channel's country is IN. If the channel shows no country,
+// accept an Indian-script title/channel name or an Indian language. Costs 1 quota unit per 50 channels (cached 24 h).
+async function indianOnly(items){
+  const cids=[...new Set(items.map(i=>i.snippet&&i.snippet.channelId).filter(Boolean))],cc={};
+  for(let k=0;k<cids.length;k+=50){
+    try{const d=await api('channels',{part:'snippet',id:cids.slice(k,k+50).join(','),maxResults:50},24*3600e3);
+      (d.items||[]).forEach(c=>{cc[c.id]={c:c.snippet.country||'',l:c.snippet.defaultLanguage||''}})}catch(e){}
+  }
+  const indic=/[\u0900-\u0D7F]/,ilang=/^(hi|mr|ta|te|bn|gu|kn|ml|pa|bho|or|as|ur)/i;
+  return items.filter(i=>{const sn=i.snippet||{},c=cc[sn.channelId]||{};
+    if(c.c)return c.c==='IN';
+    return indic.test(sn.title||'')||indic.test(sn.channelTitle||'')||ilang.test(sn.defaultAudioLanguage||'')||ilang.test(sn.defaultLanguage||'')||ilang.test(c.l||'')});
+}
+
 // Trending = YouTube's own India most-popular chart (+ sports chart), newest and fastest-growing first, live on top. Costs 2 quota units per 15 min.
 async function trending(){
   const base={part:'snippet,statistics',chart:'mostPopular',regionCode:'IN',maxResults:50};
   const [a,b]=await Promise.all([api('videos',base,15*60e3),api('videos',{...base,videoCategoryId:17},15*60e3).catch(()=>({items:[]}))]);
   const seen={},now=Date.now(),hot=/cricket|\bipl\b|\bt20\b|\bodi\b|\btest match\b|highlights|\blive\b|\bmatch\b|\bind vs\b|india vs|\bvs\b/i;
-  // Indian only: channel country IN; if the channel shows no country, accept Indian-language title/audio. (channels lookup = 1 unit per 50 channels)
-  const items=[...(a.items||[]),...(b.items||[])].filter(i=>i.id&&!seen[i.id]&&(seen[i.id]=1));
-  const cids=[...new Set(items.map(i=>i.snippet.channelId))],cc={};
-  for(let k=0;k<cids.length;k+=50){
-    try{const d=await api('channels',{part:'snippet',id:cids.slice(k,k+50).join(','),maxResults:50},24*3600e3);
-      (d.items||[]).forEach(c=>{cc[c.id]=c.snippet.country||''})}catch(e){}
-  }
-  const indic=/[\u0900-\u0D7F]/,ilang=/^(hi|mr|ta|te|bn|gu|kn|ml|pa|bho|or|as|ur)/i;
-  const indian=i=>{const c=cc[i.snippet.channelId];
-    if(c)return c==='IN';
-    const sn=i.snippet;return indic.test(sn.title||'')||ilang.test(sn.defaultAudioLanguage||'')||ilang.test(sn.defaultLanguage||'')};
-  const all=items.filter(indian).map(i=>{
+  const items0=[...(a.items||[]),...(b.items||[])].filter(i=>i.id&&!seen[i.id]&&(seen[i.id]=1));
+  const items=await indianOnly(items0);
+  const all=items.map(i=>{
     const v=norm(i),h=Math.max(1,(now-new Date(i.snippet.publishedAt))/36e5),views=+(i.statistics&&i.statistics.viewCount)||0;
     const live=i.snippet.liveBroadcastContent==='live';
     let sc=views/(h+2);
@@ -188,11 +193,11 @@ async function openCat(id){
   $('#q').value='';$('#ttl').textContent=c.n.replace(/^\S+\s/,'')+(id==='trend'?' (India)':'');skel();
   try{
     if(id==='trend'||c.cat){
-      const p={part:'snippet',chart:'mostPopular',regionCode:'IN',maxResults:24};
+      const p={part:'snippet',chart:'mostPopular',regionCode:'IN',maxResults:50};
       if(c.cat)p.videoCategoryId=c.cat;
       if(id==='trend'){render(await trending());nextTok=null;more(false);return}
-      const d=await api('videos',p);render((d.items||[]).map(norm));nextTok=null;more(false);
-      if(!list.length&&c.cat){return doSearch(c.n.replace(/^\S+\s/,''),false)}
+      const d=await api('videos',p);const f=(await indianOnly(d.items||[])).slice(0,30);render(f.map(norm));nextTok=null;more(false);
+      if(list.length<6&&c.cat){return doSearch(c.n.replace(/^\S+\s/,''),false)}
     }else await doSearch(c.q,false,true);
   }catch(e){
     if(c.cat&&e.kind==='err')return doSearch(c.n.replace(/^\S+\s/,''),false,true);
@@ -200,11 +205,11 @@ async function openCat(id){
 }
 async function doSearch(q,append,quiet){
   lastQ=q;
-  const p={part:'snippet',type:'video',maxResults:20,regionCode:'IN',videoEmbeddable:'true',safeSearch:'moderate',q};
+  const p={part:'snippet',type:'video',maxResults:50,regionCode:'IN',videoEmbeddable:'true',safeSearch:'moderate',q};
   if(append&&nextTok)p.pageToken=nextTok;
   try{const d=await api('search',p,append?TTL:TTL);
     if(!append)skel();
-    render((d.items||[]).map(norm),append);nextTok=d.nextPageToken||null;more(!!nextTok);
+    render((await indianOnly(d.items||[])).slice(0,30).map(norm),append);nextTok=d.nextPageToken||null;more(!!nextTok);
     if(!list.length)$('#grid').innerHTML='<div class="msg" style="grid-column:1/-1">Kuch nahi mila. Dusra shabd try karo.</div>';
   }catch(e){showErr(e)}
 }
@@ -247,5 +252,5 @@ $('#sf').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)retu
   cur={};document.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));$('#ttl').textContent='"'+q+'"';skel();doSearch(q,false)};
 const cb=$('#chips');CATS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.dataset.id=c.id;b.textContent=c.n;b.onclick=()=>openCat(c.id);cb.appendChild(b)});
 const qs=new URLSearchParams(location.search);
-if(qs.get('v')){openCat('trend');api('videos',{part:'snippet',id:qs.get('v')}).then(d=>{const v=norm((d.items||[])[0]);play(v)})}else if(qs.get('q')){$('#q').value=qs.get('q');$('#sf').requestSubmit()}else openCat('trend');
+if(qs.get('v')){openCat('trend');api('videos',{part:'snippet',id:qs.get('v')}).then(d=>{const v=norm((d.items||[])[0]);play(v)})}else if(qs.get('c')){openCat(qs.get('c'))}else if(qs.get('q')){$('#q').value=qs.get('q');$('#sf').requestSubmit()}else openCat('trend');
 </script></body></html>
