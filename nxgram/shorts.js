@@ -353,6 +353,7 @@
   observe();
 })();
 
+
 /* ---- Instagram-style caption block, three-dot menu, share/save ---- */
 (function () {
   var root = document.getElementById("reelsFeedContainer");
@@ -379,7 +380,7 @@
     ".nx-desc{font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.8);margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}" +
     "#nxSheet{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.55);display:none;align-items:flex-end}" +
     "#nxSheet.on{display:flex}" +
-    "#nxSheet .nx-box{background:#161616;color:#fff;width:100%;max-height:74vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
+    "#nxSheet .nx-box{position:relative;background:#161616;color:#fff;width:100%;max-height:74vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
     "#nxSheet .nx-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}" +
     "#nxSheet .nx-hd img{width:38px;height:38px;border-radius:50%;object-fit:cover}" +
     "#nxSheet .nx-hd b{font-size:15px}" +
@@ -422,7 +423,10 @@
     s.querySelector(".nx-hd b").textContent = name ? name.textContent : "";
     s.querySelector(".nx-hd span").textContent = views ? views.textContent : "";
     s.querySelector(".nx-t").textContent = title ? title.textContent : "";
-    s.querySelector(".nx-d").textContent = desc[id] || "No description.";
+    var dEl = s.querySelector(".nx-d");
+    var dTxt = (desc[id] || "").trim();
+    dEl.textContent = dTxt;
+    dEl.style.display = dTxt ? "block" : "none";
     s.classList.add("on");
   }
 
