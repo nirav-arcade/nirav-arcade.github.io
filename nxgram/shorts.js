@@ -352,3 +352,168 @@
   new MutationObserver(function () { observe(); }).observe(root, { childList: true });
   observe();
 })();
+
+/* ---- Instagram-style caption block, three-dot menu, share/save ---- */
+(function () {
+  var root = document.getElementById("reelsFeedContainer");
+  if (!root || root.__nxDeco) return;
+  root.__nxDeco = 1;
+  var KEY = "AIzaSyDaDcSoFSmnDfRCuQRbyx_jhSFjuAj-cxA";
+  var DESC_CACHE = "nx_short_desc_v1";
+  var desc = {};
+  try { desc = JSON.parse(localStorage.getItem(DESC_CACHE) || "{}") || {}; } catch (e) { desc = {}; }
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("nx_short_saved") || "{}") || {}; } catch (e) { saved = {}; }
+
+  var st = document.createElement("style");
+  st.textContent =
+    ".reel-card[data-nxshort]{display:flex;flex-direction:column;justify-content:flex-end}" +
+    ".reel-card[data-nxshort] .reel-bottom-info{position:relative;z-index:5;padding:0 64px 20px 14px;margin:0}" +
+    ".nx-name-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}" +
+    ".nx-name-row img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.35)}" +
+    ".nx-name{font-weight:700;font-size:14px;color:#fff}" +
+    ".nx-dot,.nx-views{font-size:12px;color:rgba(255,255,255,.82)}" +
+    ".nx-caption{display:flex;align-items:flex-start;gap:8px}" +
+    ".nx-title{flex:1;font-size:13.5px;line-height:1.35;color:#fff;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}" +
+    ".nx-more{flex:0 0 auto;background:transparent;border:0;color:#fff;font-size:20px;line-height:1;padding:0 2px;margin-top:-4px;cursor:pointer}" +
+    ".nx-desc{font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.8);margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}" +
+    "#nxSheet{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.55);display:none;align-items:flex-end}" +
+    "#nxSheet.on{display:flex}" +
+    "#nxSheet .nx-box{background:#161616;color:#fff;width:100%;max-height:74vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
+    "#nxSheet .nx-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}" +
+    "#nxSheet .nx-hd img{width:38px;height:38px;border-radius:50%;object-fit:cover}" +
+    "#nxSheet .nx-hd b{font-size:15px}" +
+    "#nxSheet .nx-hd span{display:block;font-size:12px;color:#9a9a9a}" +
+    "#nxSheet .nx-t{font-size:14px;line-height:1.45;margin:0 0 8px;font-weight:600}" +
+    "#nxSheet .nx-d{font-size:13px;line-height:1.5;color:#cfcfcf;white-space:pre-wrap;margin:0}" +
+    "#nxSheet .nx-x{position:absolute;top:10px;right:14px;background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer}";
+  document.head.appendChild(st);
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function sheet() {
+    var s = document.getElementById("nxSheet");
+    if (s) return s;
+    s = el("div", "");
+    s.id = "nxSheet";
+    s.innerHTML = '<div class="nx-box"><button class="nx-x" aria-label="Close">&times;</button>' +
+      '<div class="nx-hd"><img alt=""><div><b></b><span></span></div></div>' +
+      '<p class="nx-t"></p><p class="nx-d"></p></div>';
+    s.addEventListener("click", function (ev) {
+      if (ev.target === s || ev.target.className === "nx-x") s.classList.remove("on");
+    });
+    document.body.appendChild(s);
+    return s;
+  }
+
+  function openSheet(card) {
+    var id = (card.id || "").replace(/^nxsh_/, "");
+    var name = card.querySelector(".nx-name");
+    var views = card.querySelector(".nx-views");
+    var av = card.querySelector(".nx-name-row img");
+    var title = card.querySelector(".nx-title");
+    var s = sheet();
+    s.querySelector(".nx-hd img").src = av ? av.src : "";
+    s.querySelector(".nx-hd b").textContent = name ? name.textContent : "";
+    s.querySelector(".nx-hd span").textContent = views ? views.textContent : "";
+    s.querySelector(".nx-t").textContent = title ? title.textContent : "";
+    s.querySelector(".nx-d").textContent = desc[id] || "No description.";
+    s.classList.add("on");
+  }
+
+  function fetchDesc() {
+    var cards = root.querySelectorAll("[data-nxshort]");
+    var ids = [];
+    for (var i = 0; i < cards.length; i++) {
+      var id = (cards[i].id || "").replace(/^nxsh_/, "");
+      if (id && !desc[id]) ids.push(id);
+    }
+    if (!ids.length) return;
+    fetch("https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + ids.slice(0, 50).join(",") + "&key=" + KEY)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        (d.items || []).forEach(function (v) { desc[v.id] = (v.snippet && v.snippet.description) || ""; });
+        try { localStorage.setItem(DESC_CACHE, JSON.stringify(desc)); } catch (e) {}
+        fill();
+      }).catch(function () {});
+  }
+
+  function fill() {
+    var cards = root.querySelectorAll("[data-nxshort]");
+    for (var i = 0; i < cards.length; i++) {
+      var id = (cards[i].id || "").replace(/^nxsh_/, "");
+      var d = cards[i].querySelector(".nx-desc");
+      if (d && desc[id]) d.textContent = desc[id].split("\n")[0];
+    }
+  }
+
+  function decorate(card) {
+    if (card.__nxDec) return;
+    card.__nxDec = 1;
+    var info = card.querySelector(".reel-bottom-info");
+    if (!info) return;
+    var id = (card.id || "").replace(/^nxsh_/, "");
+    var row = info.querySelector(".reel-user-row");
+    var cap = info.querySelector(".reel-caption");
+    var name = row ? row.querySelector("span") : null;
+    var meta = row ? row.querySelectorAll("span")[1] : null;
+    var av = row ? row.querySelector("img") : null;
+    var title = cap ? cap.textContent : "";
+
+    info.innerHTML = "";
+    var nameRow = el("div", "nx-name-row");
+    if (av) { var im = el("img"); im.src = av.src; im.alt = ""; nameRow.appendChild(im); }
+    nameRow.appendChild(el("span", "nx-name", name ? name.textContent : ""));
+    nameRow.appendChild(el("span", "nx-dot", "·"));
+    nameRow.appendChild(el("span", "nx-views", meta ? meta.textContent.replace(/^·\s*/, "").trim() : ""));
+    info.appendChild(nameRow);
+
+    var capRow = el("div", "nx-caption");
+    capRow.appendChild(el("span", "nx-title", title));
+    var more = el("button", "nx-more", "⋮");
+    more.setAttribute("aria-label", "More");
+    more.addEventListener("click", function (ev) { ev.stopPropagation(); ev.preventDefault(); openSheet(card); });
+    capRow.appendChild(more);
+    info.appendChild(capRow);
+
+    var d = el("div", "nx-desc");
+    if (desc[id]) d.textContent = desc[id].split("\n")[0];
+    info.appendChild(d);
+
+    var side = card.querySelector(".reel-side-actions");
+    if (side && !side.querySelector(".nx-share")) {
+      var share = el("button", "reel-action-unit");
+      share.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>';
+      share.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        try { navigator.clipboard.writeText("https://youtu.be/" + id); } catch (e) {}
+        if (window.showToast) showToast("Link copied");
+      });
+      side.appendChild(share);
+      var save = el("button", "reel-action-unit");
+      save.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="' + (saved[id] ? "#ffffff" : "none") + '" stroke="#ffffff" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>';
+      save.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        saved[id] = !saved[id];
+        try { localStorage.setItem("nx_short_saved", JSON.stringify(saved)); } catch (e) {}
+        save.querySelector("svg").setAttribute("fill", saved[id] ? "#ffffff" : "none");
+      });
+      side.appendChild(save);
+    }
+  }
+
+  function run() {
+    var cards = root.querySelectorAll("[data-nxshort]");
+    for (var i = 0; i < cards.length; i++) decorate(cards[i]);
+    fill();
+    fetchDesc();
+  }
+
+  new MutationObserver(function () { run(); }).observe(root, { childList: true });
+  run();
+})();
