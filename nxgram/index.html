@@ -1040,6 +1040,118 @@ display: block;
 
 }
 
+/* Inline video card */
+
+.nx-yt-media {
+
+position: relative;
+
+display: block;
+
+width: 100%;
+
+aspect-ratio: 16 / 9;
+
+padding: 0;
+
+border: 0;
+
+background: #000;
+
+cursor: pointer;
+
+overflow: hidden;
+
+}
+
+.nx-yt-thumb {
+
+width: 100%;
+
+height: 100%;
+
+object-fit: cover;
+
+display: block;
+
+}
+
+.nx-yt-play {
+
+position: absolute;
+
+top: 50%;
+
+left: 50%;
+
+transform: translate(-50%, -50%);
+
+width: 64px;
+
+height: 64px;
+
+border-radius: 50%;
+
+background: rgba(0, 0, 0, 0.55);
+
+display: flex;
+
+align-items: center;
+
+justify-content: center;
+
+padding-left: 4px;
+
+box-sizing: border-box;
+
+}
+
+.nx-yt-dur {
+
+position: absolute;
+
+right: 8px;
+
+bottom: 8px;
+
+background: rgba(0, 0, 0, 0.75);
+
+color: #fff;
+
+font-size: 11px;
+
+font-weight: 600;
+
+line-height: 1;
+
+padding: 4px 6px;
+
+border-radius: 4px;
+
+}
+
+.nx-yt-frame {
+
+position: absolute;
+
+top: 0;
+
+left: 0;
+
+width: 100%;
+
+height: 100%;
+
+border: 0;
+
+}
+
+.post-media-box.nx-yt-playing {
+
+aspect-ratio: 16 / 9;
+
+}
+
 /* Double-Tap Heart Animation */
 
 .double-tap-heart {
@@ -6200,11 +6312,9 @@ input.value = "";
 
 ------------------------------------------------------------------------ */
 
-function renderFeed() {
+function renderPostCard(post) {
 
-const feedContainer = document.getElementById("feedPostsContainer");
-
-feedContainer.innerHTML = appState.posts.map(post => `
+return `
 
 <article class="post-card" id="post_${post.id}">
 
@@ -6360,9 +6470,280 @@ ${post.comments.slice(-2).map(c => `
 
 </article>
 
-`).join("");
+`;
 
 }
+
+function renderFeed() {
+
+const feedContainer = document.getElementById("feedPostsContainer");
+
+if (!feedContainer) return;
+
+const items = nxBuildFeed(appState.posts);
+
+feedContainer.innerHTML = items.map(item => (item && item.kind === "yt") ? renderVideoCard(item) : renderPostCard(item)).join("");
+
+}
+
+/* ---------------- Feed videos (inline, in-app player) ---------------- */
+
+const NX_YT_KEY = "AIzaSyDaDcSoFSmnDfRCuQRbyx_jhSFjuAj-cxA";
+const NX_YT_API = "https://www.googleapis.com/youtube/v3/";
+const NX_YT_CACHE = "nx_feed_videos_v1";
+const NX_YT_TTL = 30 * 60 * 1000;
+
+let nxYtItems = [];
+let nxYtPlaying = null;
+let nxYtLiked = new Set();
+let nxYtSaved = new Set();
+try { nxYtLiked = new Set(JSON.parse(localStorage.getItem("nx_yt_liked") || "[]")); } catch (e) { nxYtLiked = new Set(); }
+try { nxYtSaved = new Set(JSON.parse(localStorage.getItem("nx_yt_saved") || "[]")); } catch (e) { nxYtSaved = new Set(); }
+
+function nxYtCacheRead() {
+  try { return JSON.parse(localStorage.getItem(NX_YT_CACHE) || "null"); } catch (e) { return null; }
+}
+
+function nxYtAgo(iso) {
+  const t = Date.parse(iso || "");
+  if (!t) return "";
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 3600) return Math.max(1, Math.floor(s / 60)) + "m";
+  if (s < 86400) return Math.floor(s / 3600) + "h";
+  if (s < 2592000) return Math.floor(s / 86400) + "d";
+  if (s < 31536000) return Math.floor(s / 2592000) + "mo";
+  return Math.floor(s / 31536000) + "y";
+}
+
+function nxYtCount(n) {
+  n = Number(n) || 0;
+  if (n >= 1e7) return (n / 1e7).toFixed(n >= 1e8 ? 0 : 1).replace(/\.0$/, "") + "Cr";
+  if (n >= 1e5) return (n / 1e5).toFixed(n >= 1e6 ? 0 : 1).replace(/\.0$/, "") + "L";
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "K";
+  return String(n);
+}
+
+function nxYtDuration(iso) {
+  const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || "");
+  if (!m) return "";
+  const h = Number(m[2] || 0), mi = Number(m[3] || 0), se = Number(m[4] || 0);
+  const mm = h ? String(mi).padStart(2, "0") : String(mi);
+  return (h ? h + ":" + mm : mm) + ":" + String(se).padStart(2, "0");
+}
+
+async function nxYtGet(path, params) {
+  const qs = new URLSearchParams(Object.assign({}, params, { key: NX_YT_KEY }));
+  const r = await fetch(NX_YT_API + path + "?" + qs.toString());
+  const d = await r.json();
+  if (d && d.error) throw new Error((d.error.errors && d.error.errors[0] && d.error.errors[0].reason) || "api-error");
+  return d;
+}
+
+function nxYtMap(it) {
+  const sn = it.snippet || {}, st = it.statistics || {}, cd = it.contentDetails || {};
+  const id = typeof it.id === "string" ? it.id : "";
+  if (!id) return null;
+  const th = (sn.thumbnails && (sn.thumbnails.maxres || sn.thumbnails.standard || sn.thumbnails.high || sn.thumbnails.medium)) || {};
+  return {
+    kind: "yt",
+    videoId: id,
+    title: sn.title || "",
+    channel: sn.channelTitle || "",
+    channelId: sn.channelId || "",
+    channelAvatar: "",
+    thumb: "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg",
+    thumbFallback: th.url || ("https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"),
+    duration: nxYtDuration(cd.duration),
+    views: nxYtCount(st.viewCount),
+    likes: nxYtCount(st.likeCount),
+    timeAgo: nxYtAgo(sn.publishedAt)
+  };
+}
+
+function nxYtSaveCache(stamp) {
+  try { localStorage.setItem(NX_YT_CACHE, JSON.stringify({ t: stamp || Date.now(), items: nxYtItems })); } catch (e) { }
+}
+
+async function nxYtLoadChannels() {
+  const ids = [...new Set(nxYtItems.map(v => v.channelId).filter(Boolean))].slice(0, 30);
+  if (!ids.length) return;
+  try {
+    const d = await nxYtGet("channels", { part: "snippet", id: ids.join(","), maxResults: 50 });
+    const map = {};
+    (d.items || []).forEach(c => {
+      const t = (c.snippet && c.snippet.thumbnails && (c.snippet.thumbnails.medium || c.snippet.thumbnails.default)) || {};
+      if (t.url) map[c.id] = t.url;
+    });
+    let changed = false;
+    nxYtItems.forEach(v => { if (map[v.channelId] && !v.channelAvatar) { v.channelAvatar = map[v.channelId]; changed = true; } });
+    if (changed) { nxYtSaveCache((nxYtCacheRead() || {}).t); nxYtRefresh(); }
+  } catch (e) { }
+}
+
+async function nxYtLoad() {
+  const cached = nxYtCacheRead();
+  if (cached && Array.isArray(cached.items) && cached.items.length) {
+    nxYtItems = cached.items;
+    nxYtRefresh();
+    if (Date.now() - (cached.t || 0) < NX_YT_TTL) return;
+  }
+  try {
+    const d = await nxYtGet("videos", { part: "snippet,statistics,contentDetails", chart: "mostPopular", regionCode: "IN", maxResults: 25, hl: "hi" });
+    const items = (d.items || []).map(nxYtMap).filter(Boolean).slice(0, 20);
+    if (!items.length) return;
+    nxYtItems = items;
+    nxYtSaveCache(Date.now());
+    nxYtRefresh();
+    nxYtLoadChannels();
+  } catch (e) { }
+}
+
+function nxYtRefresh() {
+  try { if (!document.body.classList.contains("auth-locked")) renderFeed(); } catch (e) { }
+}
+
+function nxBuildFeed(posts) {
+  posts = Array.isArray(posts) ? posts : [];
+  const vids = nxYtItems || [];
+  if (!vids.length) return posts;
+  if (!posts.length) return vids.slice();
+  const out = [];
+  let vi = 0;
+  posts.forEach((p, i) => {
+    out.push(p);
+    if ((i + 1) % 2 === 0 && vi < vids.length) out.push(vids[vi++]);
+  });
+  while (vi < vids.length) out.push(vids[vi++]);
+  return out;
+}
+
+function nxYtLetterAvatar(v) {
+  const name = v.channel || "?";
+  return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='#5851db'/><text x='100' y='130' font-size='100' font-family='Arial' font-weight='bold' fill='#fff' text-anchor='middle'>${escapeHTML(name.charAt(0)).toUpperCase()}</text></svg>`);
+}
+
+function nxYtChannelAvatar(v) {
+  const url = v.channelAvatar || "";
+  if (url) return url.indexOf("//") === 0 ? "https:" + url : url;
+  return nxYtLetterAvatar(v);
+}
+
+function nxYtPlay(videoId) {
+  const v = nxYtItems.find(x => x.videoId === videoId);
+  if (!v) return;
+  nxYtStop();
+  const box = document.getElementById("ytbox_" + videoId);
+  if (!box) return;
+  nxYtPlaying = { id: videoId, html: box.innerHTML };
+  const frame = document.createElement("iframe");
+  frame.className = "nx-yt-frame";
+  frame.src = "https://www.youtube.com/embed/" + encodeURIComponent(videoId) + "?autoplay=1&playsinline=1&rel=0";
+  frame.title = v.title || "Video";
+  frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+  frame.allowFullscreen = true;
+  frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  box.classList.add("nx-yt-playing");
+  box.innerHTML = "";
+  box.appendChild(frame);
+}
+
+function nxYtStop() {
+  if (!nxYtPlaying) return;
+  const box = document.getElementById("ytbox_" + nxYtPlaying.id);
+  if (box) { box.classList.remove("nx-yt-playing"); box.innerHTML = nxYtPlaying.html; }
+  nxYtPlaying = null;
+}
+
+function nxYtCopy(videoId) {
+  const url = "https://youtu.be/" + videoId;
+  try { navigator.clipboard.writeText(url); } catch (e) { }
+  showToast("Link copied");
+}
+
+function nxYtToggleLike(videoId, btn) {
+  if (nxYtLiked.has(videoId)) nxYtLiked.delete(videoId); else nxYtLiked.add(videoId);
+  const on = nxYtLiked.has(videoId);
+  if (btn) {
+    btn.classList.toggle("liked", on);
+    const svg = btn.querySelector("svg");
+    if (svg) { svg.setAttribute("fill", on ? "#ff3040" : "none"); svg.setAttribute("stroke", on ? "#ff3040" : "currentColor"); }
+  }
+  try { localStorage.setItem("nx_yt_liked", JSON.stringify([...nxYtLiked])); } catch (e) { }
+}
+
+function nxYtToggleSave(videoId, btn) {
+  if (nxYtSaved.has(videoId)) nxYtSaved.delete(videoId); else nxYtSaved.add(videoId);
+  const on = nxYtSaved.has(videoId);
+  if (btn) {
+    btn.classList.toggle("saved", on);
+    const svg = btn.querySelector("svg");
+    if (svg) svg.setAttribute("fill", on ? "currentColor" : "none");
+  }
+  try { localStorage.setItem("nx_yt_saved", JSON.stringify([...nxYtSaved])); } catch (e) { }
+}
+
+function renderVideoCard(v) {
+  const liked = nxYtLiked.has(v.videoId);
+  const saved = nxYtSaved.has(v.videoId);
+  return `
+<article class="post-card" id="yt_${v.videoId}">
+<div class="post-header">
+<div class="post-user-info">
+<div class="post-avatar-ring no-story">
+<img src="${nxYtChannelAvatar(v)}" alt="" onerror="this.onerror=null;this.src='${nxYtLetterAvatar(v)}'">
+</div>
+<div class="post-meta">
+<div class="post-username-row">
+<span class="post-username-link">${escapeHTML(v.channel)}</span>
+<span class="post-time">• ${escapeHTML(v.timeAgo)}</span>
+</div>
+<span class="post-location">${escapeHTML(v.views)} views</span>
+</div>
+</div>
+<button class="post-more-btn" onclick="nxYtCopy('${v.videoId}')" title="Share">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+<circle cx="12" cy="12" r="1.5"></circle>
+<circle cx="6" cy="12" r="1.5"></circle>
+<circle cx="18" cy="12" r="1.5"></circle>
+</svg>
+</button>
+</div>
+<div class="post-media-box" id="ytbox_${v.videoId}">
+<button class="nx-yt-media" onclick="nxYtPlay('${v.videoId}')" aria-label="Play video">
+<img class="nx-yt-thumb" src="${v.thumb}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${v.thumbFallback}'">
+<span class="nx-yt-play"><svg width="26" height="26" viewBox="0 0 24 24" fill="#ffffff"><path d="M8 5v14l11-7z"></path></svg></span>
+${v.duration ? `<span class="nx-yt-dur">${escapeHTML(v.duration)}</span>` : ""}
+</button>
+</div>
+<div class="post-actions">
+<div class="post-actions-left">
+<button class="action-icon-btn ${liked ? "liked" : ""}" onclick="nxYtToggleLike('${v.videoId}', this)" title="Like">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="${liked ? "#ff3040" : "none"}" stroke="${liked ? "#ff3040" : "currentColor"}" stroke-width="2">
+<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+</svg>
+</button>
+<button class="action-icon-btn" onclick="nxYtCopy('${v.videoId}')" title="Share">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<line x1="22" y1="2" x2="11" y2="13"></line>
+<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+</svg>
+</button>
+</div>
+<button class="action-icon-btn ${saved ? "saved" : ""}" onclick="nxYtToggleSave('${v.videoId}', this)" title="Save">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+</svg>
+</button>
+</div>
+<div class="post-likes-count">${escapeHTML(v.likes)} likes</div>
+<div class="post-caption">
+<span class="caption-user">${escapeHTML(v.channel)}</span>
+${escapeHTML(v.title)}
+</div>
+</article>`;
+}
+
+
 
 function togglePostLike(postId) {
 
@@ -7609,6 +7990,8 @@ renderStories();
 renderFeed();
 
 renderSuggestions();
+
+nxYtLoad();
 
 registerServiceWorker();
 
