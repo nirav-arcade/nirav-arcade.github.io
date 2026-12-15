@@ -258,3 +258,97 @@
     start();
   }
 })();
+
+/* ---- autoplay layer: the short in view plays by itself, no tap ---- */
+(function () {
+  var root = document.getElementById("reelsFeedContainer");
+  if (!root || root.__nxAuto) return;
+  root.__nxAuto = 1;
+  try { window.nxShortPlay = function () {}; } catch (e) {}
+  var st = document.createElement("style");
+  st.textContent =
+    ".nx-short-media .nx-short-play{display:none!important}" +
+    ".nx-auto-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;transition:opacity .25s ease}" +
+    ".nx-auto-frame.on{opacity:1}" +
+    ".nx-auto-sound{position:absolute;left:14px;bottom:118px;z-index:6;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;border:0;cursor:pointer}" +
+    ".nx-auto-sound svg{width:20px;height:20px;fill:#fff}";
+  document.head.appendChild(st);
+
+  var soundOn = false;
+  try { soundOn = localStorage.getItem("nx_short_sound") === "1"; } catch (e) {}
+  var cur = null;
+
+  function icon(up) {
+    return up
+      ? '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm18.6 3l1.4-1.4-1.1-1.1L20.5 11l-1.4-1.5-1.1 1.1L19.4 12l-1.4 1.4 1.1 1.1 1.4-1.4 1.4 1.4 1.1-1.1z"/></svg>';
+  }
+
+  function stop() {
+    if (!cur) return;
+    if (cur.frame && cur.frame.parentNode) cur.frame.parentNode.removeChild(cur.frame);
+    cur = null;
+  }
+
+  function play(card) {
+    var id = (card.id || "").replace(/^nxsh_/, "");
+    if (!id || (cur && cur.id === id)) return;
+    stop();
+    var box = document.getElementById("nxshm_" + id);
+    if (!box) return;
+    var f = document.createElement("iframe");
+    f.className = "nx-auto-frame";
+    f.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen");
+    f.allowFullscreen = true;
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    f.setAttribute("title", "Short");
+    f.src = "https://www.youtube.com/embed/" + encodeURIComponent(id) +
+      "?autoplay=1&mute=" + (soundOn ? "0" : "1") +
+      "&playsinline=1&rel=0&loop=1&playlist=" + encodeURIComponent(id) +
+      "&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+    f.onload = function () { f.classList.add("on"); };
+    box.appendChild(f);
+    cur = { id: id, frame: f };
+  }
+
+  function setSound(up) {
+    soundOn = up;
+    try { localStorage.setItem("nx_short_sound", up ? "1" : "0"); } catch (e) {}
+    if (cur && cur.frame && cur.frame.contentWindow) {
+      try { cur.frame.contentWindow.postMessage(JSON.stringify({ event: "command", func: up ? "unMute" : "mute", args: [] }), "*"); } catch (e) {}
+    }
+    var bs = document.querySelectorAll(".nx-auto-sound");
+    for (var i = 0; i < bs.length; i++) bs[i].innerHTML = icon(up);
+  }
+
+  function addSound(card) {
+    var b = document.createElement("button");
+    b.className = "nx-auto-sound";
+    b.innerHTML = icon(soundOn);
+    b.addEventListener("click", function (ev) { ev.stopPropagation(); ev.preventDefault(); setSound(!soundOn); });
+    card.appendChild(b);
+  }
+
+  function observe() {
+    var cards = root.querySelectorAll("[data-nxshort]");
+    for (var i = 0; i < cards.length; i++) {
+      io.observe(cards[i]);
+      if (!cards[i].__nxSnd) { cards[i].__nxSnd = 1; addSound(cards[i]); }
+    }
+  }
+
+  var io = new IntersectionObserver(function (entries) {
+    var best = null;
+    entries.forEach(function (en) {
+      if (en.isIntersecting) {
+        if (!best || en.intersectionRatio > best.intersectionRatio) best = en;
+      } else if (cur && en.target.id === "nxsh_" + cur.id) {
+        stop();
+      }
+    });
+    if (best && best.intersectionRatio >= 0.55) play(best.target);
+  }, { root: root, threshold: [0, 0.55, 0.9] });
+
+  new MutationObserver(function () { observe(); }).observe(root, { childList: true });
+  observe();
+})();
