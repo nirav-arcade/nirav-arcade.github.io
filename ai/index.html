@@ -138,7 +138,7 @@ body.safe #chat,body.safe #qz,body.safe .m{-webkit-user-select:none;user-select:
 <form id="f" autocomplete="off"><div id="pv"><span class="pw"><img id="pvi" alt=""><button id="pvx" type="button" aria-label="Photo hatao"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button></span><div class="cap">Photo ready hai. Prompt likho, bhejo.<br><span class="note">Private photo kripya mat dalo.</span></div></div><div class="row"><button id="mic" type="button" aria-label="Bolkar baat karo"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="3" y="9" width="2.6" height="6" rx="1.3"/><rect x="7.4" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.8" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16.2" y="6" width="2.6" height="12" rx="1.3"/></svg></button><button id="att" type="button" aria-label="Photo jodo (Gallery ya Camera)" aria-haspopup="true" aria-expanded="false" style="font-size:28px;line-height:1;font-weight:300">+</button><input id="t" placeholder="Kuch bhi poocho..." enterkeyhint="send"><button id="send" type="submit" aria-label="Send">&#10148;</button></div><input type="file" id="fp" accept="image/*" style="display:none"><input type="file" id="fpc" accept="image/*" capture="environment" style="display:none"><div id="attm" role="menu" style="display:none"><div class="atiles"><button type="button" id="attg" role="menuitem"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/><path d="M19 2v4M17 4h4"/></svg><span>Photo</span></button><button type="button" id="attc" role="menuitem"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Camera</span></button></div><button type="button" class="arow" role="menuitem" data-pm="img"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg><span><b>Image banao</b><small>Kisi bhi idea ki photo banao</small></span></button><button type="button" class="arow" role="menuitem" data-pm="hw"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span><b>Handwriting padho</b><small>Ganda likha bhi, padh kar dikhata hoon</small></span></button><button type="button" class="arow" role="menuitem" data-pm="canvas"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span><b>Canvas</b><small>Code, content ya slides banao</small></span></button><button type="button" class="arow" role="menuitem" data-pm="research"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span><b>Deep Research</b><small>Detailed report banao</small></span></button><button type="button" class="arow" role="menuitem" data-pm="guided"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7a3 3 0 013 3v11a2 2 0 00-2-2H4z"/><path d="M20 5h-3a3 3 0 00-3 3"/></svg><span><b>Guided learning</b><small>Step by step seekho</small></span></button><button type="button" class="arow" role="menuitem" data-pm="yt"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#cfe9ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10 9.5v5l4.2-2.5z"/></svg><span><b>YouTube connect</b><small>Apna channel jodo, stats aur comments dekho</small></span></button></div></form>
 <script>
 /* self-update: always pick up the newest page even if the WebView cached an old copy */
-const BUILD='b120';
+const BUILD='b121';
 (function(){try{
   fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{
     const m=h.match(/const BUILD='([^']+)'/);
@@ -277,24 +277,59 @@ const MODELS=['openai','openai-fast'];
 const STUDYRE=/(\d[\d\s]*[\+\-\*\/\^=×x][\d\s]*\d|solve|equation|kitna|kitne|kitni|kyun|kaise|explain|samjha|vistar|difference|antar|matlab|prove|formula|physics|chemistry|biology|vigyan|ganit|bhugol|itihas|rasayan|bhautik|homework|chapter|exam|answer bata|iska answer|is ka answer)/i;
 function nowCtx(){let d='';try{d=new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}catch(e){d=new Date().toString()}
   return '\n\nASLI AAJ KI TAREEKH AUR SAMAY (app se, bilkul sahi, India time): '+d+'. Ye asli tareekh hai. Tumhari training purani ho sakti hai, isliye current date, saal ya mahina ke baare me hamesha isi tareekh par bharosa karo aur kabhi user se behes mat karo ki abhi kaun sa saal hai. Agar user kisi aisi ghatna ke baare me bataye jo tumhari training ke baad hui ho, to use galat mat bolo; bolo ki mujhe uski jaankari nahi hai ya mujhe pata nahi, aur user ki baat ko maan kar aage badho.'}
-async function ask(xtra,extraUser){
-  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),120000);
+/* free text providers, no keys: try each in order, first good answer wins */
+const PROV=[
+  {n:'apiaifree',u:'https://api.apiaifree.com/v1/chat/completions',m:'free-ai',gap:0},
+  {n:'pollinations',u:'https://text.pollinations.ai/openai',m:'openai',gap:45000},
+  {n:'flm',u:'https://flm.stonech.at/v1/chat/completions',m:'llama-3.1-8b',gap:0}
+];
+const lastGen={};let paceEl=null;
+function mkErr(kind,val){const e=new Error(kind+(val!==undefined?':'+val:''));e.kind=kind;e.val=val;return e}
+function paceLeft(p){const g=p.gap||0;if(!g)return 0;const d=g-(Date.now()-(lastGen[p.n]||0));return d>0?d:0}
+function paceShow(ms){if(paceEl&&paceEl.parentNode)paceEl.innerHTML='<div class="st">Free server: har 45 second me 1 jawab. '+Math.ceil(ms/1000)+' second baaki...</div>'}
+function paceDots(){if(paceEl&&paceEl.parentNode)paceEl.innerHTML='<i></i><i></i><i></i>'}
+async function aiPost(msgs,maxT,temp){
+  const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),100000);
+  let lastErr=null;
   try{
-    const last=hist.length?String(hist[hist.length-1].content):'';
-    const temp=STUDYRE.test(last)?0.3:0.8;const mtn=modeTune(last);
-    const mkBody=m=>JSON.stringify({model:m,max_tokens:mtn.max,temperature:temp,messages:[{role:'system',content:SYSTEM.replace('{NAME}',USER||'dost')+nowCtx()+memCtx()+persCtx()+modeCtx(last)+(xtra||'')+(ytOk()?'':NONOTES)},...ytInject(hist.slice(-20)),...(extraUser?[{role:'user',content:extraUser}]:[])]});
-    const attempt=async m=>{
-      let r=await fetch(URLS[0],{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:mkBody(m)});
-      if(r.status===402){let sec=35;try{const tx=await r.text();const mm=tx.match(/Retry after (\d+)s/);if(mm)sec=+mm[1]}catch(e){}
-        await new Promise(x=>setTimeout(x,(sec+3)*1000));
-        r=await fetch(URLS[0],{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:mkBody(m)});}
-      if(!r.ok)throw new Error('HTTP '+r.status);
-      const j=await r.json();const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-      if(!c)throw new Error('empty');return c.trim()};
-    let lastErr=null;
-    for(const m of mtn.pref){try{const rr=await attempt(m);if(PMODE&&PMODE!=='img')pmSet('');return rr}catch(e){lastErr=e;console.log('model',m,e)}}
-    throw lastErr||new Error('all models failed');
+    for(const p of PROV){
+      try{
+        let left=paceLeft(p);
+        while(left>0){paceShow(left);await new Promise(r=>setTimeout(r,Math.min(700,left)));left=paceLeft(p)}
+        if(paceEl)paceDots();
+        const body=()=>JSON.stringify({model:p.m,max_tokens:maxT,temperature:temp,messages:msgs});
+        let r=await fetch(p.u,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:body()});
+        if(r.status===402||r.status===429){
+          let sec=45;try{const ra=parseInt(r.headers.get('Retry-After')||'',10);if(ra>0)sec=ra}catch(e){}
+          try{const tx=await r.text();const mm=tx.match(/Retry after (\d+)s/);if(mm)sec=+mm[1]}catch(e){}
+          if(sec>50)throw mkErr('rate',sec);
+          let l2=sec;
+          while(l2>0){paceShow(l2*1000);await new Promise(x=>setTimeout(x,1000));l2--}
+          paceDots();
+          r=await fetch(p.u,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:body()});
+          if(r.status===402||r.status===429)throw mkErr('rate',40);
+        }
+        if(!r.ok)throw mkErr('http',r.status);
+        const j=await r.json().catch(()=>null);
+        const c=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+        if(!c)throw mkErr('empty');
+        lastGen[p.n]=Date.now();
+        return String(c).trim();
+      }catch(e){
+        if(e&&e.name==='AbortError')throw mkErr('timeout');
+        lastErr=e;console.log('prov',p.n,e&&e.kind,e&&e.val);
+      }
+    }
+    throw lastErr||mkErr('empty');
   }finally{clearTimeout(to)}
+}
+async function ask(xtra,extraUser){
+  const last=hist.length?String(hist[hist.length-1].content):'';
+  const temp=STUDYRE.test(last)?0.3:0.8;const mtn=modeTune(last);
+  const msgs=[{role:'system',content:SYSTEM.replace('{NAME}',USER||'dost')+nowCtx()+memCtx()+persCtx()+modeCtx(last)+(xtra||'')+(ytOk()?'':NONOTES)},...ytInject(hist.slice(-20)),...(extraUser?[{role:'user',content:extraUser}]:[])];
+  const out=await aiPost(msgs,mtn.max,temp);
+  if(PMODE&&PMODE!=='img')pmSet('');
+  return out;
 }
 // ---- Live news: sirf jab user khabar/score poochhe. Free RSS feeds (rss2json ke through) ----
 const NEWSRE=/(\bnews\b|samachar|khabar|khabrein|headline|breaking|aaj kya hua|abhi kya hua|kya hua aaj|live score|\bscore\b|kaun jeet|\bipl\b|cricket|समाचार|खबर|ख़बर|न्यूज़|न्यूज)/i;
@@ -401,22 +436,27 @@ async function go(){
   await ytRefresh();
   {const lq=hist.length?String(hist[hist.length-1].content):'';if(hist.length&&hist[hist.length-1].role==='user'&&!ytOk()){let pwr=false;if(/^\S{3,40}$|^\s*(password|pass|code|pw)\b/i.test(lq.trim())&&!NOTESRE.test(lq))pwr=await ytPwOk(lq);if(pwr===null){ytGate(null,'net');sb.disabled=false;return}if(pwr===true){ytSave();YTWAIT=false;hist.pop();if(!YTQ){add('Sahi password! Thank you. Ab notes unlock ho gaye. Kis topic ke notes chahiye?','b');sb.disabled=false;t.focus();return}add('Sahi password! Thank you. Ab notes bana deta hoon.','b');hist.push({role:'user',content:YTQ});sb.disabled=false;return go()}const md=ytMode(lq);if(md==='help'){const c=await ytCfg();const h=(c&&c.hint)||{};const bits=[];if(h.title)bits.push('Video ke title me ye likha hoga: '+h.title+'.');if(h.thumb)bits.push('Thumbnail: '+h.thumb+'.');if(h.when)bits.push('Upload: '+h.when+'.');if(h.extra)bits.push(h.extra);ytGate(lq,'help',bits.length?bits.join(' '):'Wo video is app (Nirav AI) se related hai. Channel ki videos list me upar ke naye videos dekho aur title ya thumbnail se pehchano.');sb.disabled=false;return}if(md){ytGate(lq,md);sb.disabled=false;return}}}
   if(PMODE==='img'&&hist.length&&hist[hist.length-1].role==='user'){const iq=String(hist[hist.length-1].content).slice(0,400);pmSet('');hist.push({role:'assistant',content:'IMG: '+iq});addPic(iq);sb.disabled=false;t.focus();return}
-  sb.disabled=true;const ty=typing();
+  sb.disabled=true;const ty=typing();paceEl=ty;
   if(!talkMode)try{sfxHumStart()}catch(e){}
-  let out=null,nx=null,nu=null;
+  let out=null,nx=null,nu=null,lastErr=null;
   const lastQ=hist.length?String(hist[hist.length-1].content):'';
   if(NEWSRE.test(lastQ)){
     let items=null;try{items=await fetchNews(lastQ)}catch(e){console.log('news',e)}
     if(!items||!items.length)out='Abhi live khabrein laa nahi paya (net ya news service ki dikkat). Main purani yaad se khabar nahi banaunga. Thodi der baad phir poochho.';
     else{nx=NEWSSYS;nu=newsBlock(items)}}
-  for(let i=0;i<3&&out===null;i++){try{out=await ask(nx,nu)}catch(e){console.log(e);await new Promise(r=>setTimeout(r,2500*(i+1)))}}
-  ty.remove();try{sfxHumStop()}catch(e){}
+  for(let i=0;i<2&&out===null;i++){try{out=await ask(nx,nu)}catch(e){lastErr=e;console.log(e);if(e&&e.kind==='rate')break;await new Promise(r=>setTimeout(r,1200))}}
+  paceEl=null;ty.remove();try{sfxHumStop()}catch(e){}
   if(out!==null&&!ytOk()&&!/^\s*IMG:/i.test(out)&&looksNotes(lastQ,out)){ytGate(lastQ);sb.disabled=false;t.focus();return}
   if(out!==null&&/^\s*IMG:/i.test(out)){const p=out.replace(/^\s*IMG:\s*/i,'').split('|||')[0].trim().slice(0,400);hist.push({role:'assistant',content:'IMG: '+p});addPic(p)}
   else if(out!==null){out=memTake(out);let sp=null;const k=out.indexOf('|||');if(k>-1){sp=out.slice(k+3).trim();out=out.slice(0,k).trim();if(sp.length<2)sp=null}if(sp)sp=sp.replace(/```[\s\S]*?```/g,' code upar diya gaya hai ').slice(0,1200);hist.push({role:'assistant',content:out});add(out,'b',sp);
     if(talkMode){speaking=true;listening=false;try{rec&&rec.abort()}catch(e){}try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}const cv=vChoices.find(v=>v.id===voiceSel);talkbar('Jawab bol raha hoon...'+(cv&&cv.ggl?' (Google awaaz)':(cv&&cv.net?' (online awaaz)':'')));
       speakAndWait(sp||out).then(()=>{speaking=false;if(talkMode&&!listening)startListening()})}}
-  else{const d=add('Oops, abhi jawab nahi aa paya. Net check karo ya thodi der baad try karo.','b err');
+  else{const k=lastErr&&lastErr.kind;let msg='Oops, abhi jawab nahi aa paya. Net check karo ya thodi der baad try karo.';
+    if(k==='rate')msg='Free server ne abhi rok diya: har 45 second me sirf 1 jawab milta hai.'+(lastErr.val?' '+lastErr.val+' second baad "Phir se try karo" dabao.':' Thodi der baad try karo.');
+    else if(k==='timeout')msg='Server se jawab aane me bahut der ho gayi, isliye main ruk gaya. Dobara try karo.';
+    else if(k==='http')msg='Server ne error diya (code '+lastErr.val+'). Thodi der baad dobara try karo.';
+    else if(k==='empty')msg='Server ne khaali jawab bheja. Dobara try karo.';
+    const d=add(msg,'b err');
     const b=document.createElement('button');b.className='retry';b.textContent='Phir se try karo';b.onclick=()=>{d.remove();go()};d.appendChild(document.createElement('br'));d.appendChild(b)}
   sb.disabled=false;t.focus();
 }
@@ -1089,10 +1129,7 @@ async function qFetch(){
   let lastErr='';
   for(let a=0;a<3;a++){
     try{
-      const r=await fetch(URLS[0],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODELS[a%2],max_tokens:3500,temperature:0.4,messages:msgs})});
-      if(r.status===402){let sec=35;try{const mm=(await r.text()).match(/Retry after (\d+)s/);if(mm)sec=+mm[1]}catch(e){}await new Promise(x=>setTimeout(x,(sec+3)*1000));continue}
-      if(!r.ok)throw new Error('HTTP '+r.status);
-      const j=await r.json();let c=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+      let c=await aiPost(msgs,3500,0.4);
       const s=c.indexOf('{'),e=c.lastIndexOf('}');if(s<0||e<0)throw new Error('nojson');
       const o=JSON.parse(c.slice(s,e+1));
       if(o.error)return{error:String(o.error)};
@@ -1151,16 +1188,8 @@ document.getElementById('msfx').onclick=()=>{SFXON=!SFXON;try{if(SFXON)localStor
 
 // ---- Tools (Math, Reels, ...) ----
 async function aiOnce(sys,user,temp){
-  let last='';
-  for(let a=0;a<3;a++){
-    try{
-      const r=await fetch(URLS[0],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODELS[a%2],max_tokens:3000,temperature:temp,messages:[{role:'system',content:sys+nowCtx()},{role:'user',content:user}]})});
-      if(r.status===402){let sec=35;try{const mm=(await r.text()).match(/Retry after (\d+)s/);if(mm)sec=+mm[1]}catch(e){}await new Promise(x=>setTimeout(x,(sec+3)*1000));continue}
-      if(!r.ok)throw new Error('HTTP '+r.status);
-      const j=await r.json();const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-      if(!c)throw new Error('empty');return c.trim()
-    }catch(e){last=e;console.log('aiOnce',e);await new Promise(x=>setTimeout(x,1500))}}
-  return null}
+  try{return await aiPost([{role:'system',content:sys+nowCtx()},{role:'user',content:user}],3000,temp)}
+  catch(e){console.log('aiOnce',e);return null}}
 function calcSafe(s){const e=s.replace(/[x×]/g,'*').replace(/÷/g,'/').replace(/\^/g,'**').replace(/,/g,'');
   if(!/^[\d\s+\-*\/().%]+$/.test(e)||!/\d/.test(e)||!/[+\-*\/%]/.test(e.replace(/^\s*-/,'')))return null;
   try{const v=Function('"use strict";return ('+e+')')();if(typeof v!=='number'||!isFinite(v))return null;return Math.round(v*1e9)/1e9}catch(x){return null}}
