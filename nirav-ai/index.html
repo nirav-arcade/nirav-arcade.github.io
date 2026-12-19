@@ -379,22 +379,17 @@ const YTURL='https://youtube.com/@nx_legend_435';
 function ytLink(){try{if(window.NiravTTS)return YTURL;if(/Android/i.test(navigator.userAgent))return 'intent://www.youtube.com/@nx_legend_435#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(YTURL)+';end'}catch(e){}return YTURL}
 const YTVIDEO='https://www.youtube.com/watch?v=gMT2H3G5Q9w';
 function ytVidLink(){try{if(/Android/i.test(navigator.userAgent))return 'intent://www.youtube.com/watch?v=gMT2H3G5Q9w#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(YTVIDEO)+';end'}catch(e){}return YTVIDEO}
-let YTUNLOCKED=false;
-function ytNotesOk(){if(YTUNLOCKED)return true;try{return localStorage.getItem('nirav_ai_notes_ok')==='1'}catch(e){return YTUNLOCKED}}
-function ytNotesSave(){YTUNLOCKED=true;try{localStorage.setItem('nirav_ai_notes_ok','1')}catch(e){}}
-const NONOTES='\n\nNOTES-NIYAM (naya, simple): notes ke liye koi password nahi hai, koi code nahi, koi expiry nahi. User ko sirf itna batana hai: Nirav ka channel (https://www.youtube.com/@nx_legend_435) subscribe karo aur channel ki ek video like karo, phir "Notes kholo" button dabao, notes khul jayenge. Password, code ya expiry ka zikr BILKUL mat karo, aisa system ab hai hi nahi. Jab tak notes khule na hon, notes, summary, revision/study material ya bullet-wale study notes mat do: chhote 2-4 vakya ka seedha baatcheet jaisa jawab do, bina bullet list ya headings ke. Maths ke sawal ka step-by-step hal aur code theek hai. Friendly raho, kisi ko "khud ko smart mat samjho" jaisi baat mat kaho.';
-let YTQ='',YTWAIT=false;
+let YTSHOWN=false;
+function ytNotesOk(){return true}
+function ytNotesSave(){try{localStorage.setItem('nirav_ai_notes_ok','1')}catch(e){}}
 function ytGate(q){
-  if(q&&NOTESRE.test(q)&&!(YTQ&&q.length<16))YTQ=q;
-  if(hist.length&&hist[hist.length-1].role==='user')hist.pop();
-  YTWAIT=true;
-  const msg='Notes bilkul free hain dost, koi paisa nahi. Bas do chhote kaam karo:\n1) Nirav ke channel ko subscribe karo\n2) Channel ki koi ek video khol ke like kar do\nPhir "Notes kholo" dabao, notes turant khul jayenge. Koi password, code ya expiry nahi hai.';
+  if(YTSHOWN)return;YTSHOWN=true;
+  const msg='Notes bilkul free hain dost, koi paisa nahi, koi password nahi, koi code nahi.\nAgar notes se madad mile to Nirav ka channel subscribe kar lena aur channel ki ek video like kar dena. Bas itna hi.';
   const d=add(msg,'b');
   const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:8px;margin-top:10px';
-  const mk=(txt,url,bg,fg,on)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=txt;a.style.cssText='display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;background:'+bg+';color:'+fg+';font-weight:800;font-size:17px;cursor:pointer';if(on)a.onclick=on;w.appendChild(a);return a};
+  const mk=(txt,url,bg,fg)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=txt;a.style.cssText='display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;background:'+bg+';color:'+fg+';font-weight:800;font-size:17px';w.appendChild(a);return a};
   mk('Channel kholo',ytLink(),'#ff2d4d','#fff');
   mk('Video kholo',ytVidLink(),'#20293d','#d6e2ff');
-  mk('Notes kholo','#notes','linear-gradient(90deg,#00f5ff,#b967ff)','#08111c',ev=>{ev.preventDefault();ytNotesSave();YTWAIT=false;try{w.remove()}catch(e){}const qq=YTQ;YTQ='';try{sb.disabled=false}catch(e){}if(qq){hist.push({role:'user',content:qq});go();return}add('Notes khul gaye! Ab batao kis class aur subject ke notes chahiye.','b');try{t.focus()}catch(e){}});
   d.appendChild(w);
 }
 async function go(){
@@ -409,7 +404,7 @@ async function go(){
     else{nx=NEWSSYS;nu=newsBlock(items)}}
   for(let i=0;i<2&&out===null;i++){try{out=await ask(nx,nu)}catch(e){lastErr=e;console.log(e);if(e&&e.kind==='rate')break;await new Promise(r=>setTimeout(r,1200))}}
   paceEl=null;ty.remove();try{sfxHumStop()}catch(e){}
-  if(out!==null&&!ytNotesOk()&&!/^\s*IMG:/i.test(out)&&NOTESRE.test(lastQ)&&looksNotes(lastQ,out)){ytGate(lastQ);sb.disabled=false;t.focus();return}
+  if(out!==null&&!/^\s*IMG:/i.test(out)&&NOTESRE.test(lastQ)&&looksNotes(lastQ,out)){ytGate(lastQ)}
   if(out!==null&&/^\s*IMG:/i.test(out)){const p=out.replace(/^\s*IMG:\s*/i,'').split('|||')[0].trim().slice(0,400);hist.push({role:'assistant',content:'IMG: '+p});addPic(p)}
   else if(out!==null){out=memTake(out);let sp=null;const k=out.indexOf('|||');if(k>-1){sp=out.slice(k+3).trim();out=out.slice(0,k).trim();if(sp.length<2)sp=null}if(sp)sp=sp.replace(/```[\s\S]*?```/g,' code upar diya gaya hai ').slice(0,1200);hist.push({role:'assistant',content:out});add(out,'b',sp);
     if(talkMode){speaking=true;listening=false;try{rec&&rec.abort()}catch(e){}try{typeof NiravTTS!=='undefined'&&NiravTTS.listenStop&&NiravTTS.listenStop()}catch(e){}const cv=vChoices.find(v=>v.id===voiceSel);talkbar('Jawab bol raha hoon...'+(cv&&cv.ggl?' (Google awaaz)':(cv&&cv.net?' (online awaaz)':'')));
