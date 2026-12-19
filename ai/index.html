@@ -390,6 +390,7 @@ function ytGate(q){
   const mk=(txt,url,bg,fg)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=txt;a.style.cssText='display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px;background:'+bg+';color:'+fg+';font-weight:800;font-size:17px';w.appendChild(a);return a};
   mk('Channel kholo',ytLink(),'#ff2d4d','#fff');
   mk('Video kholo',ytVidLink(),'#20293d','#d6e2ff');
+  mk('Notes kholo','https://notesbynirav.netlify.app','#1f9d55','#fff');
   d.appendChild(w);
 }
 async function go(){
