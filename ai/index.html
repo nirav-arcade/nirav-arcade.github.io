@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05050a"><meta name="color-scheme" content="dark">
 <link rel="icon" type="image/png" href="favicon.png?v=2"><link rel="apple-touch-icon" href="favicon.png?v=2">
-<title>Nirav AI</title>
+<title>Nirav AI</title><!-- nirav-ai-voice-v2 2026-12-20 -->
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#05050a;color:#e8f6ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -161,70 +161,133 @@ function add(text,cls,speech){if(cls==='b')text=latexClean(text);if(cls==='u'){c
   if(cls==='b'&&text.indexOf('```')<0)text=text.replace(/\*\*/g,'').replace(/^#{1,6}\s*/gm,'');
   if(cls==='b'&&text.indexOf('```')>-1)renderCode(d,text);else linkText(d,text);
   if(cls==='b'){const b=document.createElement('button');b.type='button';b.className='listen';b.innerHTML=SPK+'<span>Suno</span>';b.setAttribute('aria-label','Listen');
-    b.onclick=()=>toggleSpeak(b,speech||text);d.appendChild(b)}
+    b.onclick=()=>toggleSpeak(b,speech||text);d.appendChild(b);try{warmTTS(speech||text)}catch(e){}}
   if(cls==='u'||cls==='b'){try{hLog(cls,text)}catch(e){}}
   if(cls==='b'&&!talkMode){try{sfxPop()}catch(e){}}
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 // ---- Listen (TTS) ----
 try{if(navigator.mediaSession){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none';['play','pause','stop','seekbackward','seekforward','previoustrack','nexttrack'].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,null)}catch(e){}})}}catch(e){}
-const aud=new Audio();aud.preload='auto';let curBtn=null,token=0;
+let curBtn=null,token=0,ttsHost=0;
+// Do audio elements, baari-baari: agla line pichhle ke bajte hue hi buffer ho jata hai, isliye lines jude-jude lagti hain (gap nahi).
+const ttsEls=[new Audio(),new Audio()];
+ttsEls.forEach(a=>{a.preload='auto';try{a.setAttribute('playsinline','')}catch(e){}try{a.preservesPitch=true}catch(e){}});
+// Google ki awaaz thodi dheemi hai; pitch badle bina halka tez chalate hain.
+const TTS_RATE=1.12;
+ttsEls.forEach(a=>{try{a.playbackRate=TTS_RATE}catch(e){}});
 function resetBtn(){if(curBtn){curBtn.classList.remove('on');curBtn.innerHTML=SPK+'<span>Suno</span>';curBtn=null}}
-function stopSpeak(){token++;try{window.NiravTTS&&NiravTTS.stop()}catch(e){}window.__ttsDone=null;try{aud.pause()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}resetBtn()}
+function hardStop(el){try{el.onended=null;el.onerror=null;el.onplaying=null;el.pause()}catch(e){}}
+function stopSpeak(){token++;try{window.NiravTTS&&NiravTTS.stop()}catch(e){}window.__ttsDone=null;ttsEls.forEach(hardStop);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}resetBtn()}
+// Vaakya ke hisaab se todta hai (beech me nahi), taaki awaaz natural lage.
 function chunks(txt){
-  txt=txt.replace(/https?:\/\/\S+/g,' ').replace(/[*_#`>~]+/g,' ').replace(/\s+/g,' ').trim();
-  const parts=txt.match(/[^.!?।\n]+[.!?।]*/g)||[txt];const out=[];let cur='';
-  for(let p of parts){p=p.trim();if(!p)continue;
-    while(p.length>170){let i=p.lastIndexOf(' ',170);if(i<40)i=170;if(cur){out.push(cur);cur=''}out.push(p.slice(0,i).trim());p=p.slice(i).trim()}
-    if((cur+' '+p).length>170){if(cur)out.push(cur);cur=p}else cur=cur?cur+' '+p:p}
-  if(cur)out.push(cur);return out}
+  txt=String(txt||'').replace(/```[\s\S]*?```/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/[*_#`>~|]+/g,' ').replace(/\s+/g,' ').trim();
+  if(!txt)return[];
+  const parts=txt.match(/[^.!?।\n]+[.!?।]*/g)||[txt];
+  const out=[];let cur='';
+  const push=s=>{s=s.trim();if(s)out.push(s)};
+  for(let p of parts){
+    p=p.trim();if(!p)continue;
+    if(p.length>185){
+      if(cur){push(cur);cur=''}
+      let rest=p;
+      while(rest.length>185){
+        let cut=-1;
+        for(const ch of [',',';',':','—','-',' ']){const i=rest.lastIndexOf(ch,170);if(i>55){cut=i+1;break}}
+        if(cut<0)cut=185;
+        push(rest.slice(0,cut));rest=rest.slice(cut).trim();
+      }
+      if(rest)cur=rest;
+    }else if((cur?cur.length+1:0)+p.length>185){push(cur);cur=p}
+    else cur=cur?cur+' '+p:p;
+  }
+  if(cur)push(cur);
+  return out;
+}
 function lang(c){const S=[[/[\u0980-\u09FF]/,'bn'],[/[\u0A00-\u0A7F]/,'pa'],[/[\u0A80-\u0AFF]/,'gu'],[/[\u0B00-\u0B7F]/,'or'],[/[\u0B80-\u0BFF]/,'ta'],[/[\u0C00-\u0C7F]/,'te'],[/[\u0C80-\u0CFF]/,'kn'],[/[\u0D00-\u0D7F]/,'ml'],[/[\u0600-\u06FF]/,'ur']];for(const[r,k]of S)if(r.test(c))return k;
 if(/[\u0900-\u097F]/.test(c))return /(\u0906\u0939\u0947|\u0906\u0923\u093F|\u0906\u0923\u0940|\u0924\u0941\u092E\u094D\u0939\u0940|\u092E\u0932\u093E|\u0915\u093E\u092F\b|\u0928\u093E\u0939\u0940)/.test(c)?'mr':'hi';
 return /[a-z]/i.test(c)&&!/\b(hai|hain|nahi|kya|aap|main|mai|tum|ka|ki|ke|ko|se|ho|hoon|kaise|aur)\b/i.test(c)?'en':'hi'}
 const BCP={hi:'hi-IN',en:'en-IN',mr:'mr-IN',bn:'bn-IN',pa:'pa-IN',gu:'gu-IN',or:'or-IN',ta:'ta-IN',te:'te-IN',kn:'kn-IN',ml:'ml-IN',ur:'ur-IN'};
 function otherLang(t){const l=lang(t);return l!=='hi'&&l!=='en'}
 function webVoiceFor(l){try{const vs=speechSynthesis.getVoices();const b=BCP[l]||'hi-IN';return vs.find(v=>v.lang.replace('_','-')===b)||vs.find(v=>v.lang.toLowerCase().startsWith(l))||null}catch(e){return null}}
-function playUrl(u,tk){return new Promise((res,rej)=>{let started=false;
-  const w=setTimeout(()=>{if(!started){aud.onended=aud.onerror=aud.onplaying=null;try{aud.pause()}catch(e){}rej(new Error('timeout'))}},8000);
-  aud.onplaying=()=>{started=true;clearTimeout(w)};
-  aud.onended=()=>{clearTimeout(w);res()};aud.onerror=()=>{clearTimeout(w);rej(new Error('audio'))};aud.src=u;
-  const p=aud.play();if(p&&p.catch)p.catch(e=>{clearTimeout(w);rej(e)})})}
-const TTSURLS=[(l,c)=>'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl='+l+'&q='+encodeURIComponent(c),
-  (l,c)=>'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+l+'&q='+encodeURIComponent(c)];
-let goodSrc=0;
-async function playChunk(c,my){if(preferWeb()&&!otherLang(c))throw new Error('voice-picked');let last;for(let k=0;k<TTSURLS.length;k++){const i=(goodSrc+k)%TTSURLS.length;if(my!==token)return;
-  try{await playUrl(TTSURLS[i](lang(c),c),my);goodSrc=i;return}catch(e){last=e;console.log('tts src',i,e)}}throw last}
+const TTS_HOSTS=[(l,c)=>'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&ttsspeed=1&tl='+l+'&q='+encodeURIComponent(c),
+  (l,c)=>'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&ttsspeed=1&tl='+l+'&q='+encodeURIComponent(c)];
+function ttsUrl(c){return TTS_HOSTS[ttsHost%TTS_HOSTS.length](lang(c),c)}
+function playEl(el,my){return new Promise((res,rej)=>{
+  let fin=false;const w=setTimeout(()=>{if(!fin&&!el.currentTime)end(new Error('stall'))},10000);
+  function end(err){if(fin)return;fin=true;clearTimeout(w);el.onended=null;el.onerror=null;el.onplaying=null;err?rej(err):res()}
+  el.onplaying=()=>{clearTimeout(w)};
+  el.onended=()=>end();
+  el.onerror=()=>end(new Error('audio'));
+  if(my!==token)return end(new Error('stopped'));
+  const p=el.play();if(p&&p.catch)p.catch(e=>end(e));
+})}
+function prime(el,c){try{el.dataset.ttsc=c;el.pause();el.src=ttsUrl(c);el.load()}catch(e){}}
+async function playClip(el,c,my){
+  try{
+    if(el.dataset.ttsc!==c||!el.src)prime(el,c);
+    else if(el.currentTime>0.05){try{el.currentTime=0}catch(e){}}
+    await playEl(el,my);
+  }catch(e){
+    if(my!==token)throw e;
+    ttsHost=(ttsHost+1)%TTS_HOSTS.length;
+    prime(el,c);
+    await playEl(el,my);
+  }
+}
+async function speakList(list,my){
+  if(!list.length)return;
+  const A=ttsEls[0],B=ttsEls[1];
+  const put=(el,c)=>{if(el.dataset.ttsc===c&&el.src)return;prime(el,c)};
+  put(A,list[0]);if(list[1])put(B,list[1]);
+  let cur=A,nxt=B;
+  for(let i=0;i<list.length;i++){
+    if(my!==token)return;
+    await playClip(cur,list[i],my);
+    if(my!==token)return;
+    if(i+2<list.length)put(cur,list[i+2]);
+    const t=cur;cur=nxt;nxt=t;
+  }
+}
+// Jawab aate hi pehli line download shuru: "Suno" dabate hi awaaz turant.
+function warmTTS(text){try{if(curBtn)return;if(talkMode)return;const list=chunks(text);if(!list.length)return;prime(ttsEls[0],list[0])}catch(e){}}
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:12px;right:12px;bottom:78px;background:#1a1a22;color:#fff;border:1px solid #00e5ff;border-radius:14px;padding:12px 14px;font-size:15px;z-index:9;text-align:center';document.body.appendChild(t)}
   t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',12000)}
 function webSpeak(list,tk){return new Promise((res,rej)=>{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return rej(new Error('no tts'));
   if(!ss.getVoices||ss.getVoices().length===0)return rej(new Error('no voices'));
   let i=0;const nx=()=>{if(tk!==token)return res();if(i>=list.length)return res();const u=new SpeechSynthesisUtterance(list[i++]);const _l=lang(u.text);u.lang=BCP[_l]||'hi-IN';
-    const _sv=otherLang(u.text)?webVoiceFor(_l):pickedWebVoice();if(_sv){u.voice=_sv;u.lang=_sv.lang}
+    const _sv=webVoiceFor(_l)||pickedWebVoice();if(_sv){u.voice=_sv;u.lang=_sv.lang}
     let st=false;const w=setTimeout(()=>{if(!st){ss.cancel();rej(new Error('tts timeout'))}},5000);u.onstart=()=>{st=true;clearTimeout(w)};u.onend=()=>{clearTimeout(w);nx()};u.onerror=()=>{clearTimeout(w);rej(new Error('tts'))};ss.speak(u)};nx()})}
+function phoneVoice(){const v=(typeof vChoices!=='undefined'&&vChoices)?vChoices.find(x=>x.id===voiceSel):null;return v&&v.native?v:null}
+async function nativeSpeak(text,my){
+  const t0=Date.now();
+  const ok=await new Promise(res=>{let d=false;window.__ttsDone=()=>{if(d)return;d=true;res(Date.now()-t0)};
+    try{if(!NiravTTS.speak(text)){d=true;res(-1)}}catch(e){d=true;res(-2)}});
+  window.__ttsDone=null;
+  if(my!==token)return null;
+  if(ok>=0){try{NiravTTS.stop()}catch(e){}if(ok>=600)return true}
+  return false;
+}
 async function toggleSpeak(btn,text){
   if(curBtn===btn){stopSpeak();return}
   stopSpeak();curBtn=btn;btn.classList.add('on');btn.innerHTML=STP+'<span>Ruko</span>';
   const my=token,list=chunks(text),diag=[];
-  let br='absent';try{if(typeof NiravTTS!=='undefined'){br=NiravTTS.ready()?'ready':'notready'}}catch(e){br='err:'+e}
-  diag.push('bridge='+br);
-  if(otherLang(text))br='skip';
-  if(br==='ready'){
-    const t0=Date.now();
-    const ok=await new Promise(res=>{let d=false;window.__ttsDone=()=>{if(d)return;d=true;res(Date.now()-t0)};
-      try{if(!NiravTTS.speak(text)){d=true;res(-1)}}catch(e){d=true;res(-2)}});
-    if(my!==token)return;
-    if(ok>=0&&ok>=Math.max(900,text.length*50)){toast('Awaaz: phone (Hindi TTS)');resetBtn();return}
-    if(ok>=0){try{NiravTTS.stop()}catch(e){}toast('Phone ki Hindi awaaz missing hai (voice data nahi). Native TTS '+ok+' ms me khatam ho gaya, text '+text.length+' akshar.');resetBtn();return}
-    diag.push('native='+(ok===-1?'speak-false':'exception'));
-    try{NiravTTS.stop()}catch(e){}
+  if(!list.length){resetBtn();return}
+  // 1) User ne picker me phone ki awaaz chuni hai to wahi
+  if(phoneVoice()&&typeof NiravTTS!=='undefined'){
+    const ok=await nativeSpeak(text,my);if(my!==token)return;
+    if(ok===true){resetBtn();return}
+    diag.push('phone=nahi');
   }
-  try{
-    for(const c of list){if(my!==token)return;await playChunk(c,my)}
-    if(my===token){resetBtn()}return;
-  }catch(e){diag.push('audio='+String(e&&e.message||e).slice(0,30));if(my!==token)return}
-  try{const t0=Date.now();await webSpeak(list,my);if(my!==token)return;
-    if(Date.now()-t0>text.length*20){toast('Awaaz: browser voice');resetBtn();return}diag.push('speech=silent')}
-  catch(e2){diag.push('speech='+String(e2&&e2.message||e2).slice(0,25))}
-  if(my===token){toast('Awaaz nahi chali. Diagnosis: '+diag.join(', ')+'. Ye message Instinct ko bhej do.');resetBtn()}
+  // 2) Default: online awaaz (Google ki Hindi ladki ki awaaz)
+  try{await speakList(list,my);if(my===token)resetBtn();return}catch(e){diag.push('online='+String(e&&e.message||e).slice(0,20))}
+  if(my!==token)return;
+  // 3) Phone ki awaaz (agar online na chale)
+  if(typeof NiravTTS!=='undefined'){
+    const ok=await nativeSpeak(text,my);if(my!==token)return;
+    if(ok===true){resetBtn();return}
+  }
+  // 4) Browser ki awaaz
+  try{await webSpeak(list,my);if(my===token){resetBtn();return}}catch(e){diag.push('speech='+String(e&&e.message||e).slice(0,20))}
+  if(my===token){toast('Awaaz nahi chali ('+diag.join(', ')+'). Net check karke phir "Suno" dabao.');resetBtn()}
 }
 
 function copyText(code){const done=()=>toast('Copy ho gaya');
@@ -422,6 +485,8 @@ async function go(){
 // ---- Voice picker ----
 const vpick=document.getElementById('vpick'),vpanel=document.getElementById('vpanel'),vlist=document.getElementById('vlist');
 let voiceSel='';try{voiceSel=localStorage.getItem('nirav_ai_voice')||''}catch(e){}
+try{if(localStorage.getItem('nirav_ai_voice_v2')!=='1'){voiceSel='';localStorage.removeItem('nirav_ai_voice');localStorage.setItem('nirav_ai_voice_v2','1')}}catch(e){}
+const ONLINE_VOICE={id:'',name:'Google online (ladki ki awaaz)',net:true,remote:true,lang:'hi',gender:''};
 let vChoices=[];
 function guessGender(n){n=(n||'').toLowerCase();
   if(/female|swara|neerja|aditi|raveena|heera|kalpana|lekha|हिन्दी/.test(n))return'f';
@@ -434,9 +499,9 @@ function pickedWebVoice(){if(!window.speechSynthesis)return null;
     for(const v of vs){const l=(v.lang||'').replace('_','-').toLowerCase();if(v.localService===false&&l.indexOf('hi')===0)return v}
   }catch(e){}
   return null}
-function preferWeb(){return !!pickedWebVoice()}
+function preferWeb(){return !!(voiceSel&&pickedWebVoice())}
 function loadVoices(cb){
-  vChoices=[];
+  vChoices=[ONLINE_VOICE];
   if(typeof NiravTTS!=='undefined'&&typeof NiravTTS.listVoices==='function'){
     let tries=0;
     const poll=()=>{let r='notready';try{r=NiravTTS.ready()?'ready':'notready'}catch(e){}
@@ -451,14 +516,12 @@ function loadVoices(cb){
           if(ok){voiceSel=v.id;try{localStorage.setItem('nirav_ai_voice',v.id)}catch(e){}}
           else if((v.id||'').indexOf('g:')===0){voiceSel='';try{localStorage.removeItem('nirav_ai_voice')}catch(e){}toast('Google awaaz set nahi hui - Play Store se "Speech Services by Google" update karo, phir app band karke kholo.')}};
         if(voiceSel){const m=vChoices.find(v=>v.id===voiceSel);if(m)applySel(m)}
-        if(!voiceSel){const p2=vChoices.find(v=>v.ggl&&v.lang==='hi'&&v.net)||vChoices.find(v=>v.ggl&&v.lang==='hi');
-          if(p2)applySel(p2)}
         cb()}
       else if(++tries<12)setTimeout(poll,1000);else cb()};
     poll();
   }else if(window.speechSynthesis){
     const grab=()=>{const vs=speechSynthesis.getVoices().filter(v=>{const l=(v.lang||'').replace('_','-').toLowerCase();return l.indexOf('hi')===0||l==='en-in'});
-      vChoices=vs.map(v=>({id:v.voiceURI||v.name,name:v.name||'',net:v.localService===false,lang:(v.lang||'').replace('_','-').toLowerCase().indexOf('hi')===0?'hi':'en',gender:guessGender(v.name),voice:v}));
+      vChoices=[ONLINE_VOICE].concat(vs.map(v=>({id:v.voiceURI||v.name,name:v.name||'',net:v.localService===false,lang:(v.lang||'').replace('_','-').toLowerCase().indexOf('hi')===0?'hi':'en',gender:guessGender(v.name),voice:v})));
       vChoices.sort((a,b)=>(b.net?1:0)-(a.net?1:0)||a.name.localeCompare(b.name));
       if(vChoices.length)cb()};
     grab();
@@ -474,26 +537,25 @@ function renderVoices(){
   const cur=vChoices.find(v=>v.id===voiceSel);
   if(cur)st.textContent+=' | Abhi: '+(cur.ggl?'Google ':'')+(cur.name||'Awaaz')+(cur.net?' (online)':'');
   const vh=document.getElementById('vhint');
-  if(typeof NiravTTS!=='undefined'&&((cur&&cur.ggl&&cur.net)||!vChoices.some(v=>v.ggl))){
-    vh.textContent='Agar awaaz natural na lage: Play Store se "Speech Services by Google" update karo, phir Settings > Text-to-speech > Hindi voice data download karo.';
-    vh.style.display='block';
-  }else vh.style.display='none';
+  vh.textContent='Default awaaz online hai (net chahiye, sabse natural). Neeche se phone ki awaaz bhi chun sakte ho.';
+  vh.style.display='block';
   if(!vChoices.length){const d=document.createElement('div');d.style.cssText='color:#7fa0b8;text-align:center;padding:12px';d.textContent='Is device par koi Hindi / Indian English awaaz nahi mili.';vlist.appendChild(d);return}
   vChoices.forEach((v,i)=>{
     const g=v.gender==='f'?' (Ladki)':(v.gender==='m'?' (Ladka)':'');
     const b=document.createElement('button');b.type='button';b.className='vrow'+(v.id===voiceSel?' sel':'');
     const nm=document.createElement('span');nm.className='nm';nm.textContent=(v.name||((v.ggl?'Google ':'')+'Awaaz '+(i+1)))+g;
-    const lg=document.createElement('span');lg.className='lg';lg.textContent=(v.lang==='hi'?'Hindi':'English (India)')+(v.ggl?' · Google':'')+(v.net?' · Online (natural)':(v.native?'':' · Offline'));
+    const lg=document.createElement('span');lg.className='lg';lg.textContent=v.remote?'Hindi · Online · default':((v.lang==='hi'?'Hindi':'English (India)')+(v.ggl?' · Google':'')+(v.net?' · Online':(v.native?'':' · Offline')));
     nm.appendChild(document.createElement('br'));nm.appendChild(lg);
     b.appendChild(nm);
     if(v.id===voiceSel){const tk=document.createElement('span');tk.className='tick';tk.textContent='\u2713';b.appendChild(tk)}
     b.onclick=()=>pickVoice(v,'Awaaz '+(i+1)+g);
     vlist.appendChild(b)})}
 function pickVoice(v,label){
-  voiceSel=v.id;try{localStorage.setItem('nirav_ai_voice',v.id)}catch(e){}
+  voiceSel=v.id;try{if(v.id)localStorage.setItem('nirav_ai_voice',v.id);else localStorage.removeItem('nirav_ai_voice')}catch(e){}
   renderVoices();
   const sample='Namaste! Main Nirav AI hoon, tumhari madad ke liye hazir hoon.';
   stopSpeak();
+  if(v.remote){const my=token;speakList(chunks(sample),my).catch(()=>{});toast('Awaaz set: online (Google)');return}
   if(v.native){let ok=false;try{ok=!!NiravTTS.setVoice(v.id)}catch(e){}
     if(!ok){toast('Ye awaaz abhi set nahi hui - "Speech Services by Google" update karo, phir app band karke kholo.');voiceSel='';try{localStorage.removeItem('nirav_ai_voice')}catch(e){}renderVoices();return}
     try{NiravTTS.speak(sample)}catch(e){}}
@@ -524,17 +586,18 @@ function sttEnded(){
   startListening()}
 function speakAndWait(text){
   return new Promise(res=>{
-    const my=token;const fin=()=>{window.__ttsDone=null;bargeInStop();res()};if(talkMode)bargeInStart();
-    let br='absent';try{if(typeof NiravTTS!=='undefined')br=NiravTTS.ready()?'ready':'notready'}catch(e){}
-    if(otherLang(text))br='skip';
-    if(br==='ready'){
+    const my=token;const fin=()=>{window.__ttsDone=null;try{bargeInStop()}catch(e){}res()};
+    if(talkMode)try{bargeInStart()}catch(e){}
+    const list=chunks(text);
+    const pv=phoneVoice();
+    if(pv&&typeof NiravTTS!=='undefined'&&NiravTTS.ready()){
       window.__ttsDone=()=>{if(my===token)fin()};
       try{if(NiravTTS.speak(text))return}catch(e){}
       window.__ttsDone=null}
-    const list=chunks(text);
     (async()=>{
-      try{for(const c of list){if(my!==token)return res();await playChunk(c,my)}fin()}
-      catch(e){try{await webSpeak(list,my)}catch(e2){}fin()}
+      try{await speakList(list,my)}
+      catch(e){try{await webSpeak(list,my)}catch(e2){}}
+      if(my===token)fin();
     })()})}
 // ---- Advanced mic: on-device Whisper (WASM), free, no key, audio never leaves the phone ----
 function loadAsr(){
