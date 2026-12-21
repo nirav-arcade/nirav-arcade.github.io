@@ -13,7 +13,7 @@
     phonJs: BASE + 'nx-phonemize.js',
     phonWasm: BASE + 'nx-phonemize.wasm',
     phonData: BASE + 'nx-phonemize.data',
-    model: BASE + 'nx-voice.onnx',
+    model: BASE + 'nx-voice-v1.onnx',
     modelJson: BASE + 'nx-voice.onnx.json'
   };
   var WEIGHTS = { model: 19329007, phonData: 18077249, ortWasm: 11246032, rest: 2000000 };
