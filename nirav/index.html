@@ -99,6 +99,14 @@ a.card:active{transform:scale(.995)}
 .icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .stretch{position:absolute; inset:0; border-radius:inherit; z-index:1}
 .card .sub{position:relative; z-index:2}
+.apk{
+  position:relative; z-index:2; display:inline-flex; align-items:center; gap:7px;
+  margin-top:12px; padding:8px 12px; border-radius:11px;
+  font-size:13px; font-weight:700; color:#d9d2ff;
+  background:rgba(124,92,255,.15); border:1px solid rgba(124,92,255,.40);
+}
+.apk svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.apk:active{transform:scale(.98)}
 .card h3{font-size:16.5px; margin:0; font-weight:700; letter-spacing:-.01em}
 .kind{font-size:11.5px; text-transform:uppercase; letter-spacing:.09em; color:#8b96b3; margin-top:2px}
 .desc{margin:10px 0 0; font-size:14.5px; color:#b9c3da}
@@ -143,23 +151,27 @@ footer strong{color:#a9b3cc}
   </div>
   <div class="grid">
 
-    <a class="card" href="https://nirav-arcade.github.io/ai/" target="_blank" rel="noopener">
+    <div class="card">
+      <a class="stretch" href="https://nirav-arcade.github.io/ai/" target="_blank" rel="noopener" aria-label="Nirav AI — open"></a>
       <div class="card-top">
         <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6L5.7 9.8l4.6-1.7z"/><path d="M18 15.4l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></div>
         <div><h3>Nirav AI</h3><div class="kind">AI assistant app</div></div>
       </div>
       <p class="desc">My own AI assistant — chat, voice talk and image generation, in Hindi and English. Android APK plus a web version.</p>
+      <a class="apk" href="https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nirav-ai-v2.2/NiravAI.apk"><svg viewBox="0 0 24 24"><path d="M12 4v9.5"/><path d="M8.4 10.2L12 13.8l3.6-3.6"/><path d="M5 18.5h14"/></svg> Download APK</a>
       <div class="card-foot"><span class="url">nirav-arcade.github.io/ai</span><span class="go">Open →</span></div>
-    </a>
+    </div>
 
-    <a class="card" href="https://nirav-arcade.github.io/nxgram/" target="_blank" rel="noopener">
+    <div class="card">
+      <a class="stretch" href="https://nirav-arcade.github.io/nxgram/" target="_blank" rel="noopener" aria-label="NXgram — open"></a>
       <div class="card-top">
         <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 8.5h3.2L7.7 6.5h8.6l1.5 2H21v10.5H3z"/><circle cx="12" cy="13.5" r="3.2"/></svg></div>
         <div><h3>NXgram</h3><div class="kind">Social app</div></div>
       </div>
       <p class="desc">My Instagram-style app: posts, reels, stories, DMs, notifications and a blue tick — built under my own name.</p>
+      <a class="apk" href="https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/nxgram-apk-v2.0/NXgram-v2.apk"><svg viewBox="0 0 24 24"><path d="M12 4v9.5"/><path d="M8.4 10.2L12 13.8l3.6-3.6"/><path d="M5 18.5h14"/></svg> Download APK</a>
       <div class="card-foot"><span class="url">nirav-arcade.github.io/nxgram</span><span class="go">Open →</span></div>
-    </a>
+    </div>
 
     <div class="card private">
       <div class="card-top">
@@ -170,14 +182,16 @@ footer strong{color:#a9b3cc}
       <div class="card-foot"><span class="url">Not public yet</span><span class="go">Private</span></div>
     </div>
 
-    <a class="card" href="https://nirav-arcade.github.io/bharatdekho/" target="_blank" rel="noopener">
+    <div class="card">
+      <a class="stretch" href="https://nirav-arcade.github.io/bharatdekho/" target="_blank" rel="noopener" aria-label="Bharat Dekho — open"></a>
       <div class="card-top">
         <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8l5.4 3.2-5.4 3.2z"/></svg></div>
         <div><h3>Bharat Dekho</h3><div class="kind">Video app</div></div>
       </div>
       <p class="desc">A YouTube-style app that shows only Indian channels and Indian languages — trending, search and shorts.</p>
+      <a class="apk" href="https://github.com/nirav-arcade/nirav-arcade.github.io/releases/download/bharatdekho-v1.1/BharatDekho.apk"><svg viewBox="0 0 24 24"><path d="M12 4v9.5"/><path d="M8.4 10.2L12 13.8l3.6-3.6"/><path d="M5 18.5h14"/></svg> Download APK</a>
       <div class="card-foot"><span class="url">nirav-arcade.github.io/bharatdekho</span><span class="go">Open →</span></div>
-    </a>
+    </div>
 
   </div>
 
@@ -206,14 +220,16 @@ footer strong{color:#a9b3cc}
       <div class="card-foot"><span class="url">nirav-arcade.github.io</span><span class="go">Play →</span></div>
     </div>
 
-    <a class="card" href="https://github.com/nirav-arcade/deshsimulator" target="_blank" rel="noopener">
+    <div class="card">
+      <a class="stretch" href="https://github.com/nirav-arcade/deshsimulator" target="_blank" rel="noopener" aria-label="Desh Simulator — open"></a>
       <div class="card-top">
         <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.6 2.6 14.4 0 17-2.6-2.6-2.6-14.4 0-17z"/></svg></div>
         <div><h3>Desh Simulator</h3><div class="kind">Android game</div></div>
       </div>
       <p class="desc">A country-management game I built in Unity: run your desh, your niyam — economy, map, trade and attacks. APK on GitHub.</p>
+      <a class="apk" href="https://github.com/nirav-arcade/deshsimulator/releases/download/v8.11/DeshSimulator-v8.11.apk"><svg viewBox="0 0 24 24"><path d="M12 4v9.5"/><path d="M8.4 10.2L12 13.8l3.6-3.6"/><path d="M5 18.5h14"/></svg> Download APK</a>
       <div class="card-foot"><span class="url">github.com/nirav-arcade/deshsimulator</span><span class="go">Open →</span></div>
-    </a>
+    </div>
 
   </div>
 
