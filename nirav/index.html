@@ -117,7 +117,10 @@ a.card:active{transform:scale(.995)}
 .sub{display:inline-flex; gap:14px; margin-top:10px; font-size:13px; color:#9fb3ff}
 .sub a{border-bottom:1px solid rgba(159,179,255,.35); padding-bottom:1px}
 /* about */
-.about{
+.photos{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+.photos img{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:16px; border:1px solid var(--line); background:#0f1420}
+@media (min-width:560px){.photos{grid-template-columns:repeat(4,1fr)}}
+/* about */
   margin-top:38px; padding:18px; border-radius:var(--radius);
   background:var(--panel); border:1px solid var(--line);
 }
@@ -267,6 +270,16 @@ footer strong{color:#a9b3cc}
 
   </div>
 
+  <div class="section-head">
+    <h2>Photos</h2><span>Me, in a few frames</span>
+  </div>
+  <div class="photos">
+    <img src="photo-1.jpg" alt="Nirav Rokde, student developer from Nagpur, holding a trophy" width="720" height="541" loading="lazy">
+    <img src="photo-3.jpg" alt="Black and white portrait of Nirav Rokde from Ruyad, Nagpur" width="586" height="441" loading="lazy">
+    <img src="photo-2.jpg" alt="Portrait of Nirav Rokde (NX LEGEND 435) against a red background" width="629" height="473" loading="lazy">
+    <img src="photo-4.jpg" alt="Close-up portrait of Nirav Rokde, the student developer behind NXgram and Nirav AI" width="760" height="570" loading="lazy">
+  </div>
+
   <section class="about">
     <p>I am Nirav Rokde, a class 9 student from Ruyad, Nagpur (441210). I learn by building: Android apps, browser games and websites — mostly at night, mostly by trying things until they work.</p>
     <p>This page is the one place with everything I have made and where to find it.</p>
@@ -289,7 +302,53 @@ footer strong{color:#a9b3cc}
       "name": "Nirav Rokde",
       "alternateName": ["NX LEGEND 435", "nx_legend_435", "Nirav"],
       "url": "https://nirav-arcade.github.io/nirav/",
-      "image": "https://nirav-arcade.github.io/nirav/photo.jpg",
+      "image": [
+        "https://nirav-arcade.github.io/nirav/photo.jpg",
+        {
+          "@type": "ImageObject",
+          "@id": "https://nirav-arcade.github.io/nirav/#photo-1",
+          "contentUrl": "https://nirav-arcade.github.io/nirav/photo-1.jpg",
+          "name": "Nirav Rokde holding a trophy",
+          "caption": "Nirav Rokde, student developer from Nagpur, holding a trophy",
+          "width": 720,
+          "height": 541,
+          "author": { "@id": "https://nirav-arcade.github.io/nirav/#person" },
+          "about": { "@id": "https://nirav-arcade.github.io/nirav/#person" }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://nirav-arcade.github.io/nirav/#photo-2",
+          "contentUrl": "https://nirav-arcade.github.io/nirav/photo-3.jpg",
+          "name": "Black and white portrait of Nirav Rokde",
+          "caption": "Black and white portrait of Nirav Rokde from Ruyad, Nagpur",
+          "width": 586,
+          "height": 441,
+          "author": { "@id": "https://nirav-arcade.github.io/nirav/#person" },
+          "about": { "@id": "https://nirav-arcade.github.io/nirav/#person" }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://nirav-arcade.github.io/nirav/#photo-3",
+          "contentUrl": "https://nirav-arcade.github.io/nirav/photo-2.jpg",
+          "name": "Portrait of Nirav Rokde on a red background",
+          "caption": "Portrait of Nirav Rokde (NX LEGEND 435) against a red background",
+          "width": 629,
+          "height": 473,
+          "author": { "@id": "https://nirav-arcade.github.io/nirav/#person" },
+          "about": { "@id": "https://nirav-arcade.github.io/nirav/#person" }
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://nirav-arcade.github.io/nirav/#photo-4",
+          "contentUrl": "https://nirav-arcade.github.io/nirav/photo-4.jpg",
+          "name": "Close-up portrait of Nirav Rokde",
+          "caption": "Close-up portrait of Nirav Rokde, the student developer behind NXgram and Nirav AI",
+          "width": 760,
+          "height": 570,
+          "author": { "@id": "https://nirav-arcade.github.io/nirav/#person" },
+          "about": { "@id": "https://nirav-arcade.github.io/nirav/#person" }
+        }
+      ],
       "jobTitle": "Student developer",
       "description": "Nirav Rokde (NX LEGEND 435) is a student developer from Ruyad, Nagpur, India who builds Android apps, games and websites.",
       "address": {
