@@ -1,10 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://nirav-arcade.github.io/nirav/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://nirav-arcade.github.io/nirav/photo-1.jpg</image:loc>
+      <image:title>Nirav Rokde holding a trophy</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nirav-arcade.github.io/nirav/photo-3.jpg</image:loc>
+      <image:title>Black and white portrait of Nirav Rokde</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nirav-arcade.github.io/nirav/photo-2.jpg</image:loc>
+      <image:title>Portrait of Nirav Rokde against a red background</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nirav-arcade.github.io/nirav/photo-4.jpg</image:loc>
+      <image:title>Close-up portrait of Nirav Rokde</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://nirav-arcade.github.io/nirav/photo.jpg</image:loc>
+      <image:title>Nirav Rokde, student developer from Ruyad, Nagpur</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://nirav-arcade.github.io/ai/</loc>
