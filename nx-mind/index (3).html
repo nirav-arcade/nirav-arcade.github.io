@@ -1,0 +1,1764 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07070a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>NX Mind — Nirav Rokde</title>
+<style>
+:root{
+  --bg:#07070a; --bg2:#0b0b10; --card:rgba(255,255,255,.038); --card2:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.085); --gold:#f0c26a; --gold2:#b8873a; --ink:#f5f3ef; --muted:#8e8c87;
+  --ok:#3ddc97; --bad:#ff5f6d; --blue:#6f95ff; --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(240,194,106,.10), transparent 60%),
+    radial-gradient(90% 50% at 100% 100%, rgba(111,149,255,.07), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;
+}
+#app{max-width:520px;margin:0 auto;padding:0 16px calc(26px + env(safe-area-inset-bottom));min-height:100%}
+.screen{display:none;animation:fade .22s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* header */
+.top{display:flex;align-items:center;gap:12px;padding:18px 2px 14px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.mark{
+  width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,#1b160c,#0d0c0a);border:1px solid rgba(240,194,106,.35);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6) inset, 0 6px 18px rgba(240,194,106,.10);
+  font-weight:800;font-size:13px;letter-spacing:.5px;color:var(--gold)
+}
+.brand h1{font-size:15px;margin:0;letter-spacing:.14em;font-weight:700;text-transform:uppercase}
+.brand small{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:3px}
+.iconbtn{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);display:grid;place-items:center;font-size:15px;cursor:pointer
+}
+.iconbtn:active{transform:scale(.96)}
+
+/* hero score */
+.hero{
+  position:relative;border:1px solid rgba(240,194,106,.20);border-radius:24px;padding:20px 18px;
+  background:linear-gradient(160deg, rgba(240,194,106,.10), rgba(255,255,255,.02) 55%, rgba(255,255,255,.01));
+  overflow:hidden
+}
+.hero:after{content:"";position:absolute;inset:-40% -20% auto auto;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle, rgba(240,194,106,.20), transparent 70%);pointer-events:none}
+.hero .lbl{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);opacity:.9}
+.scoreRow{display:flex;align-items:flex-end;gap:14px;margin-top:6px}
+.score{font-size:52px;line-height:1;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fff8e8,#e9c07a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.delta{font-size:12.5px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);margin-bottom:6px}
+.delta.up{color:var(--ok);border-color:rgba(61,220,151,.35)}
+.delta.down{color:var(--bad);border-color:rgba(255,95,109,.35)}
+.delta.flat{color:var(--muted)}
+.heroFoot{display:flex;gap:10px;margin-top:16px}
+.chip{flex:1;border:1px solid var(--line);border-radius:14px;padding:9px 10px;background:rgba(0,0,0,.22)}
+.chip b{display:block;font-size:15px}
+.chip span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* section titles */
+.sec{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 10px}
+.sec h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
+.sec em{font-style:normal;font-size:11px;color:var(--muted)}
+
+/* game cards */
+.cards{display:grid;gap:11px}
+.card{
+  display:flex;align-items:center;gap:14px;padding:15px;border-radius:var(--r);
+  border:1px solid var(--line);background:linear-gradient(150deg,var(--card2),rgba(255,255,255,.015));
+  cursor:pointer;transition:transform .12s ease,border-color .12s ease
+}
+.card:active{transform:scale(.985);border-color:rgba(240,194,106,.4)}
+.card .ico svg{width:22px;height:22px;color:var(--gold)}
+.card .ico{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:20px;
+  background:radial-gradient(120% 120% at 20% 0%,rgba(240,194,106,.22),rgba(255,255,255,.03));
+  border:1px solid rgba(240,194,106,.22)}
+.card .txt{flex:1;min-width:0}
+.card h3{margin:0;font-size:15px;font-weight:650;letter-spacing:.01em}
+.card p{margin:4px 0 0;font-size:11.5px;color:var(--muted);line-height:1.35}
+.card .best{font-size:11px;color:var(--gold);white-space:nowrap;text-align:right}
+.card .best small{display:block;color:var(--muted);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:7px;height:82px;padding:12px 12px 8px;border:1px solid var(--line);
+  border-radius:var(--r);background:var(--card)}
+.chart .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.chart .bar i{width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--gold),rgba(240,194,106,.25));min-height:3px;display:block}
+.chart .bar.zero i{background:rgba(255,255,255,.10)}
+.chart .bar b{font-size:9px;color:var(--muted);font-weight:500}
+
+/* generic screen chrome */
+.nav{display:flex;align-items:center;gap:10px;padding:16px 2px 12px}
+.nav .back{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);font-size:17px;display:grid;place-items:center;cursor:pointer}
+.nav h2{margin:0;font-size:15px;font-weight:650;letter-spacing:.02em}
+.nav .sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+.panel{border:1px solid var(--line);border-radius:22px;background:var(--card);padding:18px}
+.center{text-align:center}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:15px 18px;border-radius:15px;border:1px solid rgba(240,194,106,.4);
+  background:linear-gradient(180deg,#f6d193,#d9a452);color:#171205;font-weight:750;font-size:14.5px;
+  letter-spacing:.02em;cursor:pointer
+}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.sm{padding:11px 14px;font-size:13px;width:auto}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.mt{margin-top:12px}
+.muted{color:var(--muted)}
+.small{font-size:11.5px;line-height:1.5}
+.center .small{max-width:330px;margin:0 auto}
+
+/* stats grid */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:11px 10px;background:rgba(0,0,0,.22);text-align:center}
+.stat b{display:block;font-size:18px;font-weight:750}
+.stat span{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+
+/* maths */
+.qbox{border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));padding:26px 18px;text-align:center;min-height:132px;display:grid;place-items:center;position:relative}
+.q{font-size:40px;font-weight:750;letter-spacing:.01em}
+.q.small{font-size:30px}
+.ansbox{margin-top:12px;border:1px solid rgba(240,194,106,.35);border-radius:14px;padding:14px;text-align:center;
+  font-size:26px;font-weight:700;min-height:56px;color:var(--gold);background:rgba(240,194,106,.06)}
+.ansbox.empty{color:rgba(240,194,106,.35)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.key{padding:17px 0;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+  font-size:20px;font-weight:650;cursor:pointer;user-select:none}
+.key:active{background:rgba(240,194,106,.16);transform:scale(.97)}
+.key.ok{background:linear-gradient(180deg,#f6d193,#d9a452);color:#171205;border-color:transparent;font-size:16px;font-weight:750}
+.key.del{font-size:15px;color:var(--muted)}
+.flash{position:absolute;inset:0;border-radius:22px;pointer-events:none;opacity:0}
+.flash.good{background:radial-gradient(circle,rgba(61,220,151,.28),transparent 70%);animation:fl .35s ease}
+.flash.bad{background:radial-gradient(circle,rgba(255,95,109,.30),transparent 70%);animation:fl .35s ease}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+
+.hud{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hud .t{font-size:13px;color:var(--muted);letter-spacing:.06em}
+.hud .v{font-size:15px;font-weight:700}
+.barwrap{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.barwrap i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),#f8e0b0);transition:width .18s linear}
+.barwrap.thin{height:4px}
+
+/* duel */
+.racerow{margin-top:14px}
+.racerow .who{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.racerow .who b{font-weight:700}
+.racerow .track{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.racerow .track i{display:block;height:100%;width:0;transition:width .25s ease}
+.racerow.you .track i{background:linear-gradient(90deg,#e0b269,#ffe6b8)}
+.racerow.bot .track i{background:linear-gradient(90deg,#4a5568,#8b96a8)}
+.badge{display:inline-block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:99px;
+  border:1px solid var(--line);color:var(--muted);background:rgba(0,0,0,.25)}
+
+/* memory */
+.grid{display:grid;gap:8px;margin:0 auto;touch-action:manipulation}
+.cell{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.045);cursor:pointer;transition:transform .1s ease,background .1s ease}
+.cell.lit{background:linear-gradient(160deg,#f7d79c,#cfa050);border-color:transparent;box-shadow:0 0 22px rgba(240,194,106,.45)}
+.cell.hit{background:rgba(61,220,151,.55);border-color:rgba(61,220,151,.8)}
+.cell.miss{background:rgba(255,95,109,.5);border-color:rgba(255,95,109,.8)}
+.cell.dead{pointer-events:none}
+
+/* faces */
+.targetWrap{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid rgba(240,194,106,.3);
+  border-radius:18px;background:rgba(240,194,106,.06)}
+.targetWrap .tg{width:64px;height:64px;border-radius:14px;overflow:hidden;flex:none;border:1px solid rgba(240,194,106,.4);background:#0f0f14}
+.targetWrap .tg svg{display:block;width:100%;height:100%}
+.facegrid{display:grid;gap:6px;margin-top:12px}
+.face{aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#101017;cursor:pointer;
+  transition:transform .08s ease,border-color .1s ease;position:relative}
+.face svg{display:block;width:100%;height:100%}
+.face:active{transform:scale(.95)}
+.face.good{border-color:var(--ok);box-shadow:0 0 0 2px rgba(61,220,151,.35)}
+.face.bad{border-color:var(--bad);animation:shake .25s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+/* puzzle */
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.opt button{padding:18px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+  font-size:22px;font-weight:700;cursor:pointer}
+.opt button:active{transform:scale(.97)}
+.opt button.good{border-color:var(--ok);background:rgba(61,220,151,.16);color:#bff7dd}
+.opt button.bad{border-color:var(--bad);background:rgba(255,95,109,.14);color:#ffc3c8}
+
+/* result overlay */
+#result{position:fixed;inset:0;background:rgba(4,4,7,.82);backdrop-filter:blur(10px);display:none;z-index:40;
+  padding:22px;overflow:auto}
+#result.on{display:grid;place-items:center}
+#result .box{width:100%;max-width:420px;border:1px solid rgba(240,194,106,.28);border-radius:24px;
+  background:linear-gradient(165deg,#12110f,#0a0a0d);padding:24px 20px;text-align:center}
+#result .kick{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+#result h2{margin:8px 0 2px;font-size:26px}
+#result .big{font-size:44px;font-weight:800;margin:8px 0 0;letter-spacing:-.02em}
+#result .pts{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;transition:.25s ease;
+  background:#15141a;border:1px solid var(--line);color:var(--ink);padding:11px 16px;border-radius:99px;font-size:12.5px;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+.foot{margin-top:26px;text-align:center;color:rgba(255,255,255,.22);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.offline{margin:10px 0 0;text-align:center;font-size:10.5px;color:var(--muted);letter-spacing:.08em}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home" class="screen active">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">NX</div>
+        <div>
+          <h1>NX Mind</h1>
+          <small>Nirav Rokde</small>
+        </div>
+      </div>
+      <button class="iconbtn" id="btnSound" title="Awaaz">🔊</button>
+    </div>
+
+    <div class="hero">
+      <div class="lbl">Aaj ka brain score</div>
+      <div class="scoreRow">
+        <div class="score" id="todayScore">0</div>
+        <div class="delta flat" id="deltaChip">kal se —</div>
+      </div>
+      <div class="heroFoot">
+        <div class="chip"><b id="streakVal">0</b><span>Din streak</span></div>
+        <div class="chip"><b id="gamesVal">0/5</b><span>Aaj ke game</span></div>
+        <div class="chip"><b id="bestVal">0</b><span>Best score</span></div>
+      </div>
+    </div>
+
+    <div class="sec"><h2>Khelo</h2><em id="hintLine">4 game = 1000 points</em></div>
+    <div class="cards" id="cards"></div>
+
+    <div class="sec"><h2>Pichhle 7 din</h2><em>score</em></div>
+    <div class="chart" id="chart"></div>
+
+    <div class="sec"><h2>Sabse tez</h2><em>personal best</em></div>
+    <div class="panel" id="pbPanel"></div>
+
+    <div class="foot">NX Mind v<span id="ver">1.0.0</span> · Nirav Rokde</div>
+    <div class="offline" id="offlineNote"></div>
+  </section>
+
+  <!-- ================= MATHS (solo + duel) ================= -->
+  <section id="screen-maths" class="screen">
+    <div class="nav">
+      <button class="back" data-home>←</button>
+      <div><h2 id="mathsTitle">Speed Maths</h2><div class="sub" id="mathsSub">60 second · solo</div></div>
+    </div>
+    <div class="hud">
+      <div class="t" id="mathsClock">60s</div>
+      <div class="v"><span id="mathsScore">0</span> sahi</div>
+    </div>
+    <div class="barwrap"><i id="mathsBar"></i></div>
+    <div class="qbox" id="qbox" style="margin-top:12px">
+      <div class="q" id="qText">—</div>
+      <div class="flash" id="qFlash"></div>
+    </div>
+    <div class="ansbox empty" id="ansBox">?</div>
+    <div class="pad" id="pad"></div>
+  </section>
+
+  <!-- ================= DUEL ================= -->
+  <section id="screen-duel" class="screen">
+    <div class="nav">
+      <button class="back" data-home>←</button>
+      <div><h2>Duel</h2><div class="sub">Computer ke against</div></div>
+    </div>
+    <div class="panel" id="duelIntro">
+      <span class="badge">Bot · real player nahi</span>
+      <div class="small muted" style="margin-top:10px">
+        Matiks mein real players se 1v1 hota hai — uske liye server aur paisa chahiye.
+        Yahan computer tumhare hi average speed se khelta hai. Jhooth nahi bolunga: koi online player nahi hai.
+      </div>
+      <div class="sec" style="margin:16px 0 8px"><h2>Bot level</h2><em id="botNote"></em></div>
+      <div class="row" id="botPick">
+        <button class="btn ghost" data-bot="easy">Aasan</button>
+        <button class="btn ghost" data-bot="normal">Medium</button>
+        <button class="btn ghost" data-bot="hard">Mushkil</button>
+      </div>
+      <button class="btn mt" id="duelStart">Shuru karo</button>
+    </div>
+    <div id="duelPlay" style="display:none">
+      <div class="hud" style="margin-bottom:2px">
+        <div class="t" id="duelClock">75s</div>
+        <div class="v"><span class="badge">bot · real player nahi</span></div>
+      </div>
+      <div class="racerow you">
+        <div class="who"><b>Tum</b><span id="youCount">0</span></div>
+        <div class="track"><i id="youBar"></i></div>
+      </div>
+      <div class="racerow bot">
+        <div class="who"><b>Computer (bot)</b><span id="botCount">0</span></div>
+        <div class="track"><i id="botBar"></i></div>
+      </div>
+      <div class="qbox" id="dqbox" style="margin-top:14px">
+        <div class="q" id="dqText">—</div>
+        <div class="flash" id="dqFlash"></div>
+      </div>
+      <div class="ansbox empty" id="dansBox">?</div>
+      <div class="pad" id="dpad"></div>
+    </div>
+  </section>
+
+  <!-- ================= MEMORY ================= -->
+  <section id="screen-memory" class="screen">
+    <div class="nav">
+      <button class="back" data-home>←</button>
+      <div><h2>Memory Grid</h2><div class="sub">Pattern yaad karo</div></div>
+    </div>
+    <div class="hud">
+      <div class="t">Level <span id="memLevel">1</span></div>
+      <div class="v" id="memBest">best 0</div>
+    </div>
+    <div class="panel center" id="memIntro">
+      <div class="small muted">Boxes ek-ek karke chamkenge. Jo order mein chamke, wahi order mein tap karo.
+        Har level mein ek tap badhta hai. Galti = khel khatam.</div>
+      <button class="btn mt" id="memStart">Shuru karo</button>
+    </div>
+    <div class="grid" id="memGrid" style="display:none"></div>
+    <div class="center small muted" id="memStatus" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ================= FACE FINDER ================= -->
+  <section id="screen-faces" class="screen">
+    <div class="nav">
+      <button class="back" data-home>←</button>
+      <div><h2>Face Finder</h2><div class="sub">Chehra dhundho</div></div>
+    </div>
+    <div class="hud">
+      <div class="t">Round <span id="faceRound">1</span></div>
+      <div class="v" id="faceTime">20.0s</div>
+    </div>
+    <div class="panel center" id="faceIntro">
+      <div class="small muted">Upar ek chehra dikhega. Neeche bahut se chehron mein wahi chehra dhundh ke tap karo.
+        Har round mein chehre badhte jayenge aur milte-julte honge. Target hamesha grid mein hota hai.</div>
+      <button class="btn mt" id="faceStart">Shuru karo</button>
+    </div>
+    <div id="facePlay" style="display:none">
+      <div class="targetWrap">
+        <div class="tg" id="faceTarget"></div>
+        <div>
+          <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)">Yeh chehra</div>
+          <div class="small muted" style="margin-top:3px">Neeche isi ko dhundho</div>
+        </div>
+      </div>
+      <div class="facegrid" id="faceGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= PUZZLE ================= -->
+  <section id="screen-puzzle" class="screen">
+    <div class="nav">
+      <button class="back" data-home>←</button>
+      <div><h2>Puzzle</h2><div class="sub">Series aur logic · 45 second</div></div>
+    </div>
+    <div class="hud">
+      <div class="t" id="pzClock">45s</div>
+      <div class="v"><span id="pzScore">0</span> sahi</div>
+    </div>
+    <div class="barwrap"><i id="pzBar"></i></div>
+    <div class="panel" id="pzIntro" style="margin-top:12px">
+      <div class="small muted">Series ka agla number chuno, ya jo fit nahi baithta woh pakdo. 45 second mein jitne ho sake.</div>
+      <button class="btn mt" id="pzStart">Shuru karo</button>
+    </div>
+    <div id="pzPlay" style="display:none">
+      <div class="qbox" style="min-height:118px;margin-top:12px">
+        <div>
+          <div class="small muted" id="pzPrompt" style="margin-bottom:6px">Agla number?</div>
+          <div class="q small" id="pzQ">—</div>
+        </div>
+      </div>
+      <div class="opt" id="pzOpts"></div>
+    </div>
+  </section>
+
+</div>
+
+<div id="result"><div class="box" id="resultBox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* js/store.js */
+/* NX Mind — storage, daily score, streak, sound */
+(function () {
+  var KEY = 'nxmind.v1';
+  var VERSION = '1.0.0';
+  var native = (typeof window.NXNative !== 'undefined') ? window.NXNative : null;
+
+  function readRaw() {
+    try {
+      if (native && native.getItem) {
+        var v = native.getItem(KEY);
+        return v || null;
+      }
+      return window.localStorage.getItem(KEY);
+    } catch (e) { return null; }
+  }
+  function writeRaw(s) {
+    try {
+      if (native && native.setItem) { native.setItem(KEY, s); return; }
+      window.localStorage.setItem(KEY, s);
+    } catch (e) {}
+  }
+
+  var blank = { v: 1, days: {}, sound: true, seen: 0 };
+  var state = blank;
+  try {
+    var raw = readRaw();
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p && p.days) state = { v: 1, days: p.days || {}, sound: p.sound !== false, seen: p.seen || 0 };
+    }
+  } catch (e) { state = blank; }
+
+  function save() {
+    try { writeRaw(JSON.stringify(state)); } catch (e) {}
+  }
+
+  function key(d) {
+    d = d || new Date();
+    var m = ('0' + (d.getMonth() + 1)).slice(-2);
+    var day = ('0' + d.getDate()).slice(-2);
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function day(k) {
+    k = k || key();
+    if (!state.days[k]) {
+      state.days[k] = {
+        maths: { best: 0, plays: 0, avgMs: 0 },
+        memory: { best: 0, plays: 0 },
+        faces: { best: 0, bestMs: 0, plays: 0 },
+        puzzle: { best: 0, plays: 0 },
+        duel: { w: 0, l: 0 }
+      };
+    }
+    var d = state.days[k];
+    d.maths = d.maths || { best: 0, plays: 0, avgMs: 0 };
+    d.memory = d.memory || { best: 0, plays: 0 };
+    d.faces = d.faces || { best: 0, bestMs: 0, plays: 0 };
+    d.puzzle = d.puzzle || { best: 0, plays: 0 };
+    d.duel = d.duel || { w: 0, l: 0 };
+    return d;
+  }
+
+  var CAP = { maths: 350, memory: 250, faces: 250, puzzle: 150 };
+
+  function partScore(d) {
+    var m = Math.min(d.maths.best || 0, 40) / 40 * CAP.maths;
+    var mem = Math.min(d.memory.best || 0, 10) / 10 * CAP.memory;
+    var f = Math.min(d.faces.best || 0, 12) / 12 * CAP.faces;
+    var p = Math.min(d.puzzle.best || 0, 15) / 15 * CAP.puzzle;
+    return { maths: Math.round(m), memory: Math.round(mem), faces: Math.round(f), puzzle: Math.round(p) };
+  }
+
+  function score(k) {
+    var p = partScore(day(k));
+    return p.maths + p.memory + p.faces + p.puzzle;
+  }
+
+  function played(d) {
+    return (d.maths.plays > 0 ? 1 : 0) + (d.memory.plays > 0 ? 1 : 0) +
+           (d.faces.plays > 0 ? 1 : 0) + (d.puzzle.plays > 0 ? 1 : 0);
+  }
+
+  function yesterdayKey() {
+    var d = new Date();
+    d.setDate(d.getDate() - 1);
+    return key(d);
+  }
+
+  function streak() {
+    var s = 0;
+    var d = new Date();
+    for (var i = 0; i < 400; i++) {
+      var k = key(d);
+      if (played(day(k)) > 0) { s++; d.setDate(d.getDate() - 1); }
+      else if (i === 0) { d.setDate(d.getDate() - 1); }
+      else break;
+    }
+    return s;
+  }
+
+  function bestEver() {
+    var best = 0;
+    for (var k in state.days) if (state.days[k]) {
+      var s = score(k);
+      if (s > best) best = s;
+    }
+    return Math.max(best, score());
+  }
+
+  function last7() {
+    var out = [];
+    var d = new Date();
+    for (var i = 6; i >= 0; i--) {
+      var dd = new Date();
+      dd.setDate(d.getDate() - i);
+      out.push({ k: key(dd), label: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][dd.getDay()], score: score(key(dd)) });
+    }
+    return out;
+  }
+
+  function pb() {
+    var m = 0, mem = 0, f = 0, p = 0, fm = 0;
+    for (var k in state.days) {
+      var d = state.days[k];
+      if (!d) continue;
+      if (d.maths && d.maths.best > m) m = d.maths.best;
+      if (d.memory && d.memory.best > mem) mem = d.memory.best;
+      if (d.faces && d.faces.best > f) f = d.faces.best;
+      if (d.puzzle && d.puzzle.best > p) p = d.puzzle.best;
+      if (d.faces && d.faces.bestMs && (fm === 0 || d.faces.bestMs < fm)) fm = d.faces.bestMs;
+    }
+    return { maths: m, memory: mem, faces: f, puzzle: p, faceMs: fm };
+  }
+
+  /* sound: tiny WebAudio blips, no files, free */
+  var ctx = null;
+  function ac() {
+    if (!ctx) {
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; }
+    }
+    return ctx;
+  }
+  function beep(freq, dur, type, vol) {
+    if (!state.sound) return;
+    var c = ac();
+    if (!c) return;
+    try {
+      if (c.state === 'suspended') c.resume();
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.value = vol === undefined ? 0.05 : vol;
+      o.connect(g); g.connect(c.destination);
+      var t = c.currentTime;
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+
+  var NX = {
+    VERSION: VERSION,
+    state: state,
+    save: save,
+    key: key,
+    day: day,
+    score: score,
+    parts: function (k) { return partScore(day(k)); },
+    played: played,
+    yesterdayKey: yesterdayKey,
+    streak: streak,
+    bestEver: bestEver,
+    last7: last7,
+    pb: pb,
+    CAP: CAP,
+    soundOn: function () { return state.sound !== false; },
+    toggleSound: function () { state.sound = !state.sound; save(); return state.sound; },
+    sfx: function (t) {
+      if (t === 'good') beep(760, 0.10, 'triangle', 0.06);
+      else if (t === 'bad') beep(190, 0.16, 'sawtooth', 0.045);
+      else if (t === 'tap') beep(520, 0.05, 'sine', 0.035);
+      else if (t === 'level') { beep(620, 0.09, 'triangle', 0.05); setTimeout(function(){ beep(880, 0.12, 'triangle', 0.05); }, 90); }
+      else if (t === 'win') { beep(660, 0.12, 'triangle', 0.06); setTimeout(function(){ beep(990, 0.18, 'triangle', 0.06); }, 120); }
+      else if (t === 'lose') { beep(300, 0.14, 'sine', 0.05); setTimeout(function(){ beep(200, 0.2, 'sine', 0.05); }, 130); }
+    },
+    /* record a result; returns points gained in the day score */
+    record: function (kind, value, extra) {
+      var d = day();
+      var before = score();
+      if (kind === 'maths') {
+        d.maths.plays++;
+        if (value > d.maths.best) d.maths.best = value;
+        if (extra && extra.avgMs) d.maths.avgMs = Math.round(extra.avgMs);
+      } else if (kind === 'memory') {
+        d.memory.plays++;
+        if (value > d.memory.best) d.memory.best = value;
+      } else if (kind === 'faces') {
+        d.faces.plays++;
+        if (value > d.faces.best) d.faces.best = value;
+        if (extra && extra.bestMs) d.faces.bestMs = Math.round(extra.bestMs);
+      } else if (kind === 'puzzle') {
+        d.puzzle.plays++;
+        if (value > d.puzzle.best) d.puzzle.best = value;
+      } else if (kind === 'duel') {
+        if (value === 'win') d.duel.w++; else d.duel.l++;
+      }
+      save();
+      return score() - before;
+    },
+    reset: function () {
+      state.days = {};
+      save();
+    }
+  };
+  window.NX = NX;
+})();
+
+</script>
+<script>
+/* js/faces.js */
+/* NX Mind — procedural faces (drawn here, no photos, no downloads) */
+(function () {
+  var SKIN = ['#f4d6bd', '#e8bd99', '#cf9468', '#a97444', '#7d5432'];
+  var HAIR = ['#17171c', '#33241a', '#5e4126', '#9a6a34', '#8b8b93', '#cfc8ba'];
+  var BG = ['#12121a', '#151420', '#101018', '#17151d'];
+  var HAIRSTYLE = 7, EYES = 3, BROWS = 3, GLASS = 3, MOUTH = 4, BEARD = 4, EARR = 2, FACE = 3;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function ri(rng, n) { return Math.floor(rng() * n); }
+
+  var FIELDS = [
+    ['skin', SKIN.length], ['hair', HAIR.length], ['style', HAIRSTYLE],
+    ['eyes', EYES], ['brows', BROWS], ['glasses', GLASS],
+    ['mouth', MOUTH], ['beard', BEARD], ['earring', EARR], ['face', FACE]
+  ];
+
+  function random(rng) {
+    var f = { bg: ri(rng, BG.length) };
+    for (var i = 0; i < FIELDS.length; i++) f[FIELDS[i][0]] = ri(rng, FIELDS[i][1]);
+    return f;
+  }
+
+  function diffCount(a, b) {
+    var n = 0;
+    for (var i = 0; i < FIELDS.length; i++) {
+      var k = FIELDS[i][0];
+      if (a[k] !== b[k]) n++;
+    }
+    return n;
+  }
+
+  /* a distractor that differs from base in at least minDiff features, and is never identical */
+  function variant(base, rng, minDiff) {
+    minDiff = Math.max(1, minDiff || 1);
+    for (var tries = 0; tries < 200; tries++) {
+      var v = {};
+      for (var k in base) v[k] = base[k];
+      var pick = FIELDS.slice();
+      // shuffle
+      for (var i = pick.length - 1; i > 0; i--) {
+        var j = ri(rng, i + 1), t = pick[i]; pick[i] = pick[j]; pick[j] = t;
+      }
+      for (var c = 0; c < minDiff; c++) {
+        var f = pick[c][0], n = pick[c][1];
+        if (n < 2) continue;
+        var nv = ri(rng, n - 1);
+        if (nv >= base[f]) nv++;
+        v[f] = nv;
+      }
+      if (diffCount(base, v) >= minDiff) return v;
+    }
+    return random(rng);
+  }
+
+  function svg(f) {
+    var s = [];
+    var skin = SKIN[f.skin], hair = HAIR[f.hair];
+    var rx = [25, 26.5, 24][f.face] || 26;
+    s.push('<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">');
+    s.push('<rect width="100" height="100" fill="' + BG[f.bg] + '"/>');
+    // shoulders
+    s.push('<path d="M12 100 q6 -16 38 -16 q32 0 38 16 z" fill="rgba(255,255,255,0.06)"/>');
+
+    // long hair behind head
+    if (f.style === 2) {
+      s.push('<path d="M22 46 q0 -24 28 -24 q28 0 28 24 l0 38 q-28 10 -56 0 z" fill="' + hair + '"/>');
+    }
+    // ears
+    s.push('<ellipse cx="' + (50 - rx) + '" cy="56" rx="3.4" ry="4.6" fill="' + skin + '"/>');
+    s.push('<ellipse cx="' + (50 + rx) + '" cy="56" rx="3.4" ry="4.6" fill="' + skin + '"/>');
+
+    // head
+    s.push('<ellipse cx="50" cy="54" rx="' + rx + '" ry="29" fill="' + skin + '"/>');
+    // neck
+    s.push('<rect x="43" y="78" width="14" height="10" fill="' + skin + '" opacity="0.92"/>');
+
+    // hair: clipped to the head so the hairline sits above the brows
+    var uid = 'hc' + Math.random().toString(36).slice(2, 9);
+    s.push('<defs><clipPath id="' + uid + '"><ellipse cx="50" cy="54" rx="' + (rx - 0.5) + '" ry="28.5"/></clipPath></defs>');
+    if (f.style === 3) {
+      s.push('<circle cx="50" cy="19" r="8" fill="' + hair + '"/>');
+      s.push('<circle cx="50" cy="24" r="6" fill="' + hair + '"/>');
+    }
+    if (f.style === 6) {
+      s.push('<g clip-path="url(#' + uid + ')"><rect x="18" y="18" width="64" height="24" fill="#2b303c"/></g>');
+      s.push('<rect x="' + (50 - rx - 2) + '" y="40" width="' + (rx * 2 + 4) + '" height="4.5" rx="2.2" fill="#3a404d"/>');
+    } else if (f.style === 4) {
+      s.push('<g clip-path="url(#' + uid + ')"><rect x="18" y="20" width="64" height="12" fill="' + hair + '" opacity="0.30"/></g>');
+    } else {
+      var hb = f.style === 1 ? 44 : 42;
+      s.push('<g clip-path="url(#' + uid + ')"><path d="M18 16 H82 V' + (hb - 6) + ' Q66 ' + hb + ' 50 ' + hb + ' Q34 ' + hb + ' 18 ' + (hb - 6) + ' Z" fill="' + hair + '"/></g>');
+      if (f.style === 1) {
+        s.push('<g clip-path="url(#' + uid + ')"><rect x="18" y="18" width="30" height="29" fill="' + hair + '"/><path d="M44 45 q6 -14 22 -12 q-10 5 -14 14 z" fill="' + hair + '"/></g>');
+      } else if (f.style === 5) {
+        s.push('<g clip-path="url(#' + uid + ')">');
+        s.push('<circle cx="32" cy="34" r="7" fill="' + hair + '"/><circle cx="50" cy="29" r="8" fill="' + hair + '"/><circle cx="68" cy="34" r="7" fill="' + hair + '"/></g>');
+      } else if (f.style === 2) {
+        s.push('<g clip-path="url(#' + uid + ')"><rect x="18" y="18" width="10" height="40" fill="' + hair + '"/><rect x="72" y="18" width="10" height="40" fill="' + hair + '"/></g>');
+      }
+    }
+
+    // brows
+    var bt = [2.2, 3.2, 1.5][f.brows] || 2.4;
+    s.push('<rect x="34" y="' + (46 - bt / 2) + '" width="12" height="' + bt + '" rx="1.4" fill="' + hair + '" opacity="0.9"/>');
+    s.push('<rect x="54" y="' + (46 - bt / 2) + '" width="12" height="' + bt + '" rx="1.4" fill="' + hair + '" opacity="0.9"/>');
+
+    // eyes
+    var e = f.eyes;
+    [40, 60].forEach(function (cx) {
+      if (e === 0) {
+        s.push('<circle cx="' + cx + '" cy="53" r="4.4" fill="#fbfbfd"/>');
+        s.push('<circle cx="' + cx + '" cy="53" r="2.1" fill="#20202a"/>');
+      } else if (e === 1) {
+        s.push('<ellipse cx="' + cx + '" cy="53" rx="4.6" ry="3" fill="#fbfbfd"/>');
+        s.push('<circle cx="' + cx + '" cy="53" r="2" fill="#20202a"/>');
+      } else {
+        s.push('<ellipse cx="' + cx + '" cy="53" rx="4.6" ry="2" fill="#fbfbfd"/>');
+        s.push('<circle cx="' + cx + '" cy="53" r="1.7" fill="#20202a"/>');
+      }
+    });
+
+    // glasses
+    if (f.glasses === 1) {
+      s.push('<g fill="none" stroke="#d9dbe6" stroke-width="1.6" opacity="0.85">');
+      s.push('<circle cx="40" cy="53" r="6.6"/><circle cx="60" cy="53" r="6.6"/><path d="M46.6 53h6.8"/>');
+      s.push('</g>');
+    } else if (f.glasses === 2) {
+      s.push('<g fill="none" stroke="#2f3440" stroke-width="1.8" opacity="0.95">');
+      s.push('<rect x="33.6" y="47.4" width="12.6" height="11" rx="2.4"/>');
+      s.push('<rect x="53.8" y="47.4" width="12.6" height="11" rx="2.4"/>');
+      s.push('<path d="M46.2 52h7.6"/>');
+      s.push('</g>');
+    }
+
+    // nose
+    s.push('<path d="M50 56 q-1.6 5 1.2 7" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="1.5" stroke-linecap="round"/>');
+
+    // beard / moustache
+    if (f.beard === 1) {
+      s.push('<path d="M42 68 q8 4 16 0 q-2 4 -8 4 q-6 0 -8 -4 z" fill="' + hair + '" opacity="0.9"/>');
+    } else if (f.beard === 2) {
+      s.push('<path d="M' + (50 - rx + 1) + ' 60 q4 24 ' + (rx - 1) + ' 24 q' + (rx - 5) + ' 0 ' + (rx - 1) + ' -24 q-6 16 -' + (rx - 1) + ' 16 q-' + (rx - 7) + ' 0 -' + (rx - 1) + ' -16 z" fill="' + hair + '" opacity="0.9"/>');
+      s.push('<path d="M42 68 q8 4 16 0 q-2 4 -8 4 q-6 0 -8 -4 z" fill="' + hair + '"/>');
+    } else if (f.beard === 3) {
+      s.push('<path d="M' + (50 - rx + 2) + ' 62 q5 20 ' + (rx - 2) + ' 20 q' + (rx - 7) + ' 0 ' + (rx - 2) + ' -20 z" fill="' + hair + '" opacity="0.22"/>');
+    }
+
+    // mouth
+    var m = f.mouth;
+    if (m === 0) s.push('<path d="M43 71 q7 7 14 0" fill="none" stroke="#8c4a4a" stroke-width="2" stroke-linecap="round"/>');
+    else if (m === 1) s.push('<path d="M43 72 h14" stroke="#8c4a4a" stroke-width="2" stroke-linecap="round"/>');
+    else if (m === 2) s.push('<ellipse cx="50" cy="72" rx="5" ry="3.6" fill="#7d3c3c"/>');
+    else s.push('<path d="M43 72 q7 5 14 -1" fill="none" stroke="#8c4a4a" stroke-width="2" stroke-linecap="round"/>');
+
+    // earrings
+    if (f.earring === 1) {
+      s.push('<circle cx="' + (50 - rx) + '" cy="62" r="2.2" fill="#e8c87a"/>');
+      s.push('<circle cx="' + (50 + rx) + '" cy="62" r="2.2" fill="#e8c87a"/>');
+    }
+
+    s.push('</svg>');
+    return s.join('');
+  }
+
+  window.NXFaces = {
+    mulberry32: mulberry32,
+    random: random,
+    variant: variant,
+    svg: svg,
+    diff: diffCount
+  };
+})();
+
+</script>
+<script>
+/* js/maths.js */
+/* NX Mind — speed maths (solo sprint + duel vs computer) */
+(function () {
+  var SOLO_SECONDS = 60;
+  var DUEL_TARGET = 12;
+  var DUEL_SECONDS = 75;
+
+  function ri(n) { return Math.floor(Math.random() * n); }
+
+  function question(level) {
+    var L = Math.max(0, Math.min(level, 8));
+    var a, b, op, ans, text;
+    if (L <= 1) {
+      a = 2 + ri(18); b = 2 + ri(18);
+      if (Math.random() < 0.5) { op = '+'; ans = a + b; } else { op = '−'; if (b > a) { var t = a; a = b; b = t; } ans = a - b; }
+    } else if (L <= 3) {
+      var r = Math.random();
+      if (r < 0.4) { a = 5 + ri(45); b = 5 + ri(45); op = '+'; ans = a + b; }
+      else if (r < 0.7) { a = 10 + ri(50); b = 2 + ri(28); op = '−'; ans = a - b; }
+      else { a = 2 + ri(8); b = 2 + ri(8); op = '×'; ans = a * b; }
+    } else if (L <= 5) {
+      var r2 = Math.random();
+      if (r2 < 0.3) { a = 12 + ri(60); b = 12 + ri(60); op = '+'; ans = a + b; }
+      else if (r2 < 0.55) { a = 40 + ri(60); b = 10 + ri(40); op = '−'; ans = a - b; }
+      else if (r2 < 0.85) { a = 3 + ri(10); b = 3 + ri(10); op = '×'; ans = a * b; }
+      else { b = 2 + ri(9); ans = 2 + ri(9); a = b * ans; op = '÷'; }
+    } else {
+      var r3 = Math.random();
+      if (r3 < 0.25) { a = 25 + ri(75); b = 25 + ri(75); op = '+'; ans = a + b; }
+      else if (r3 < 0.45) { a = 80 + ri(80); b = 20 + ri(70); op = '−'; ans = a - b; }
+      else if (r3 < 0.75) { a = 6 + ri(10); b = 6 + ri(10); op = '×'; ans = a * b; }
+      else { b = 3 + ri(11); ans = 4 + ri(11); a = b * ans; op = '÷'; }
+    }
+    text = a + ' ' + op + ' ' + b;
+    return { text: text, answer: ans };
+  }
+
+  /* ---------- shared keypad ---------- */
+  function keypad(el, onValue) {
+    var digits = '';
+    var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+    el.innerHTML = '';
+    keys.forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      if (k === 'del') { b.className = 'key del'; b.textContent = 'DEL'; }
+      else if (k === 'ok') { b.className = 'key ok'; b.textContent = 'OK'; }
+      else { b.className = 'key'; b.textContent = k; }
+      b.addEventListener('click', function () {
+        if (k === 'del') { digits = digits.slice(0, -1); NX.sfx('tap'); }
+        else if (k === 'ok') { var v = digits; digits = ''; onValue(v); return; }
+        else { if (digits.length < 5) digits += k; NX.sfx('tap'); }
+        onValue(null, digits);
+      });
+      el.appendChild(b);
+    });
+    return {
+      clear: function () { digits = ''; },
+      value: function () { return digits; }
+    };
+  }
+
+  /* ---------- SOLO ---------- */
+  var solo = { on: false, timer: null, left: 0, score: 0, wrong: 0, times: [], qStart: 0, q: null, lock: false };
+  var el = {};
+
+  function q(elId) { return document.getElementById(elId); }
+
+  function showQ() {
+    solo.q = question(Math.floor(solo.score / 4));
+    el.qText.textContent = solo.q.text + ' = ?';
+    el.qText.classList.toggle('small', solo.q.text.length > 9);
+    solo.qStart = performance.now();
+    el.ansBox.textContent = '?';
+    el.ansBox.classList.add('empty');
+  }
+
+  function flash(good) {
+    el.qFlash.className = 'flash ' + (good ? 'good' : 'bad');
+    setTimeout(function () { el.qFlash.className = 'flash'; }, 360);
+  }
+
+  function submit(val, digits) {
+    if (val === null) {
+      el.ansBox.textContent = digits === '' ? '?' : digits;
+      el.ansBox.classList.toggle('empty', digits === '');
+      return;
+    }
+    if (solo.lock || !solo.on || val === '') return;
+    var n = parseInt(val, 10);
+    if (n === solo.q.answer) {
+      solo.score++;
+      solo.times.push(performance.now() - solo.qStart);
+      el.score.textContent = solo.score;
+      NX.sfx('good');
+      flash(true);
+      el.ansBox.textContent = '✓';
+      el.ansBox.classList.remove('empty');
+      showQ();
+    } else {
+      solo.wrong++;
+      NX.sfx('bad');
+      flash(false);
+      el.ansBox.textContent = '✕';
+      solo.lock = true;
+      setTimeout(function () { solo.lock = false; showQ(); }, 420);
+    }
+  }
+
+  function startSolo() {
+    el = {
+      qText: q('qText'), qFlash: q('qFlash'), ansBox: q('ansBox'),
+      pad: q('pad'), clock: q('mathsClock'), score: q('mathsScore'), bar: q('mathsBar')
+    };
+    solo.on = true; solo.score = 0; solo.wrong = 0; solo.times = []; solo.left = SOLO_SECONDS; solo.lock = false;
+    el.score.textContent = '0';
+    el.clock.textContent = SOLO_SECONDS + 's';
+    el.bar.style.width = '100%';
+    keypad(el.pad, submit);
+    showQ();
+    clearInterval(solo.timer);
+    solo.timer = setInterval(function () {
+      solo.left -= 0.1;
+      if (solo.left <= 0) { endSolo(); return; }
+      el.clock.textContent = Math.ceil(solo.left) + 's';
+      el.bar.style.width = (solo.left / SOLO_SECONDS * 100) + '%';
+    }, 100);
+  }
+
+  function endSolo() {
+    solo.on = false;
+    clearInterval(solo.timer);
+    var avg = solo.times.length ? solo.times.reduce(function (a, b) { return a + b; }, 0) / solo.times.length : 0;
+    var gained = NX.record('maths', solo.score, { avgMs: avg });
+    var acc = solo.score + solo.wrong > 0 ? Math.round(solo.score / (solo.score + solo.wrong) * 100) : 0;
+    NX.sfx(solo.score >= 10 ? 'win' : 'level');
+    NX.result({
+      kick: 'Speed Maths',
+      title: solo.score >= 20 ? 'Dimag garam hai' : solo.score >= 10 ? 'Achha chal raha hai' : 'Warm up ho gaya',
+      big: solo.score,
+      bigLabel: 'sahi jawab / 60s',
+      pts: gained > 0 ? '+' + gained + ' brain points' : 'Aaj ka best already isse zyada tha',
+      lines: [
+        ['Galti', solo.wrong],
+        ['Accuracy', acc + '%'],
+        ['Average speed', (avg / 1000).toFixed(2) + 's prati jawab']
+      ],
+      again: 'Dobara khelo',
+      onAgain: function () { NX.go('maths'); startSolo(); }
+    });
+  }
+
+  /* ---------- DUEL ---------- */
+  var duel = { on: false, level: 'normal', you: 0, bot: 0, timer: null, botTimer: null, left: 0, q: null, lock: false };
+
+  var BOT_MS = { easy: 3800, normal: 2600, hard: 1900 };
+
+  function duelQ() {
+    duel.q = question(Math.floor(duel.you / 3));
+    q('dqText').textContent = duel.q.text + ' = ?';
+    q('dqText').classList.toggle('small', duel.q.text.length > 9);
+    var ab = q('dansBox');
+    ab.textContent = '?'; ab.classList.add('empty');
+  }
+
+  function duelFlash(good) {
+    var f = q('dqFlash');
+    f.className = 'flash ' + (good ? 'good' : 'bad');
+    setTimeout(function () { f.className = 'flash'; }, 340);
+  }
+
+  function paintDuel() {
+    q('youCount').textContent = duel.you + ' / ' + DUEL_TARGET;
+    q('botCount').textContent = duel.bot + ' / ' + DUEL_TARGET;
+    q('youBar').style.width = Math.min(100, duel.you / DUEL_TARGET * 100) + '%';
+    q('botBar').style.width = Math.min(100, duel.bot / DUEL_TARGET * 100) + '%';
+  }
+
+  function duelSubmit(val, digits) {
+    var ab = q('dansBox');
+    if (val === null) {
+      ab.textContent = digits === '' ? '?' : digits;
+      ab.classList.toggle('empty', digits === '');
+      return;
+    }
+    if (!duel.on || val === '' || duel.lock) return;
+    if (parseInt(val, 10) === duel.q.answer) {
+      duel.you++;
+      NX.sfx('good');
+      duelFlash(true);
+      paintDuel();
+      if (duel.you >= DUEL_TARGET) return endDuel('win');
+      duelQ();
+    } else {
+      NX.sfx('bad');
+      duelFlash(false);
+      duel.lock = true;
+      ab.textContent = '✕';
+      setTimeout(function () { duel.lock = false; duelQ(); }, 400);
+    }
+  }
+
+  function startDuel() {
+    duel.on = true; duel.you = 0; duel.bot = 0; duel.lock = false;
+    duel.left = DUEL_SECONDS;
+    q('duelIntro').style.display = 'none';
+    q('duelPlay').style.display = 'block';
+    keypad(q('dpad'), duelSubmit);
+    paintDuel();
+    duelQ();
+    var pace = BOT_MS[duel.level] || 2600;
+    var jitter = function () { return pace * (0.85 + Math.random() * 0.3); };
+    clearTimeout(duel.botTimer);
+    (function botTick() {
+      if (!duel.on) return;
+      duel.botTimer = setTimeout(function () {
+        if (!duel.on) return;
+        duel.bot++;
+        paintDuel();
+        if (duel.bot >= DUEL_TARGET) return endDuel('lose');
+        botTick();
+      }, jitter());
+    })();
+    q('duelClock').textContent = DUEL_SECONDS + 's';
+    clearInterval(duel.timer);
+    duel.timer = setInterval(function () {
+      duel.left--;
+      q('duelClock').textContent = Math.max(0, duel.left) + 's';
+      if (duel.left <= 0) {
+        endDuel(duel.you > duel.bot ? 'win' : duel.you === duel.bot ? 'tie' : 'lose');
+      }
+    }, 1000);
+  }
+
+  function endDuel(outcome) {
+    if (!duel.on) return;
+    duel.on = false;
+    clearInterval(duel.timer);
+    clearTimeout(duel.botTimer);
+    NX.record('duel', outcome === 'win' ? 'win' : 'lose');
+    NX.sfx(outcome === 'win' ? 'win' : 'lose');
+    NX.result({
+      kick: 'Duel · computer (bot)',
+      title: outcome === 'win' ? 'Tum jeete' : outcome === 'tie' ? 'Barabar' : 'Bot jeeta',
+      big: duel.you + ' : ' + duel.bot,
+      bigLabel: 'tum : bot',
+      pts: outcome === 'win' ? 'Bot ko hara diya' : 'Bot se aage nikalne ke liye dobara',
+      lines: [
+        ['Bot pace', (BOT_MS[duel.level] / 1000).toFixed(1) + 's prati jawab'],
+        ['Target', DUEL_TARGET + ' sahi jawab'],
+        ['Note', 'Real player nahi hai']
+      ],
+      again: 'Rematch',
+      onAgain: function () { NX.go('duel'); startDuel(); }
+    });
+  }
+
+  function openDuel() {
+    q('duelIntro').style.display = 'block';
+    q('duelPlay').style.display = 'none';
+    q('botNote').textContent = (BOT_MS[duel.level] / 1000).toFixed(1) + 's / jawab';
+    Array.prototype.forEach.call(document.querySelectorAll('#botPick [data-bot]'), function (b) {
+      b.style.borderColor = b.getAttribute('data-bot') === duel.level ? 'rgba(240,194,106,.75)' : '';
+      b.style.color = b.getAttribute('data-bot') === duel.level ? '#f0c26a' : '';
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('#botPick [data-bot]'), function (b) {
+      b.addEventListener('click', function () {
+        duel.level = b.getAttribute('data-bot');
+        NX.sfx('tap');
+        openDuel();
+      });
+    });
+    q('duelStart').addEventListener('click', function () { NX.sfx('tap'); startDuel(); });
+  });
+
+  window.NXMaths = {
+    startSolo: startSolo,
+    stopSolo: function () { solo.on = false; clearInterval(solo.timer); },
+    openDuel: openDuel,
+    stopDuel: function () { duel.on = false; clearInterval(duel.timer); clearTimeout(duel.botTimer); }
+  };
+})();
+
+</script>
+<script>
+/* js/memory.js */
+/* NX Mind — memory grid (pattern recall) */
+(function () {
+  var st = { on: false, level: 1, seq: [], step: 0, lock: true, cells: [], size: 3 };
+
+  function q(id) { return document.getElementById(id); }
+
+  function gridSize(level) {
+    if (level <= 5) return 3;
+    if (level <= 10) return 4;
+    return 5;
+  }
+
+  function build(size) {
+    var g = q('memGrid');
+    g.innerHTML = '';
+    g.style.gridTemplateColumns = 'repeat(' + size + ',1fr)';
+    g.style.maxWidth = (size * 74) + 'px';
+    st.cells = [];
+    for (var i = 0; i < size * size; i++) {
+      var c = document.createElement('div');
+      c.className = 'cell';
+      c.dataset.i = i;
+      c.addEventListener('click', onTap);
+      g.appendChild(c);
+      st.cells.push(c);
+    }
+  }
+
+  function lit(i, ms, done) {
+    var c = st.cells[i];
+    if (!c) return done && done();
+    c.classList.add('lit');
+    NX.sfx('tap');
+    setTimeout(function () {
+      c.classList.remove('lit');
+      setTimeout(function () { done && done(); }, 130);
+    }, ms);
+  }
+
+  function playSequence() {
+    st.lock = true;
+    q('memStatus').textContent = 'Dekho…';
+    var i = 0;
+    (function next() {
+      if (!st.on) return;
+      if (i >= st.seq.length) {
+        st.step = 0;
+        st.lock = false;
+        q('memStatus').textContent = 'Ab wahi order mein tap karo';
+        return;
+      }
+      lit(st.seq[i], Math.max(260, 560 - st.level * 22), function () { i++; next(); });
+    })();
+  }
+
+  function newLevel() {
+    st.size = gridSize(st.level);
+    if (st.cells.length !== st.size * st.size) build(st.size);
+    q('memLevel').textContent = st.level;
+    var len = st.level + 2;
+    st.seq = [];
+    for (var i = 0; i < len; i++) st.seq.push(Math.floor(Math.random() * st.size * st.size));
+    setTimeout(playSequence, 380);
+  }
+
+  function onTap(e) {
+    if (!st.on || st.lock) return;
+    var i = parseInt(e.currentTarget.dataset.i, 10);
+    var c = e.currentTarget;
+    if (st.seq[st.step] === i) {
+      c.classList.add('hit');
+      NX.sfx('tap');
+      setTimeout(function () { c.classList.remove('hit'); }, 190);
+      st.step++;
+      if (st.step >= st.seq.length) {
+        st.lock = true;
+        NX.sfx('level');
+        q('memStatus').textContent = 'Level ' + st.level + ' clear';
+        st.level++;
+        setTimeout(function () { if (st.on) newLevel(); }, 620);
+      }
+    } else {
+      c.classList.add('miss');
+      NX.sfx('bad');
+      st.lock = true;
+      end(st.level - 1);
+    }
+  }
+
+  function end(cleared) {
+    st.on = false;
+    var gained = NX.record('memory', cleared);
+    var pb = NX.pb().memory;
+    NX.result({
+      kick: 'Memory Grid',
+      title: cleared >= 8 ? 'Yaaddasht tez hai' : cleared >= 4 ? 'Theek chal raha hai' : 'Aur practice',
+      big: cleared,
+      bigLabel: 'level clear',
+      pts: gained > 0 ? '+' + gained + ' brain points' : 'Best already ' + pb + ' level',
+      lines: [
+        ['Sabse zyada', cleared + ' level'],
+        ['Ab tak ka best', pb + ' level'],
+        ['Agla level', (cleared + 1) + ' taps']
+      ],
+      again: 'Dobara khelo',
+      onAgain: function () { NX.go('memory'); start(); }
+    });
+  }
+
+  function start() {
+    st.on = true; st.level = 1; st.lock = true;
+    q('memIntro').style.display = 'none';
+    q('memGrid').style.display = 'grid';
+    q('memBest').textContent = 'best ' + NX.pb().memory;
+    build(3);
+    q('memStatus').textContent = '';
+    setTimeout(newLevel, 200);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    q('memStart').addEventListener('click', function () { NX.sfx('tap'); start(); });
+  });
+
+  window.NXMemory = {
+    start: start,
+    stop: function () { st.on = false; },
+    prepare: function () {
+      q('memIntro').style.display = 'block';
+      q('memGrid').style.display = 'none';
+      q('memBest').textContent = 'best ' + NX.pb().memory;
+      q('memLevel').textContent = '1';
+      q('memStatus').textContent = '';
+    }
+  };
+})();
+
+</script>
+<script>
+/* js/facesgame.js */
+/* NX Mind — face finder (find the target face among many) */
+(function () {
+  var st = { on: false, round: 1, cells: 0, cols: 3, left: 0, timer: null, target: null, idx: -1, t0: 0, lock: false };
+
+  function q(id) { return document.getElementById(id); }
+  function ri(n) { return Math.floor(Math.random() * n); }
+
+  function layout(round) {
+    if (round <= 1) return { cols: 3, rows: 3 };
+    if (round <= 2) return { cols: 4, rows: 3 };
+    if (round <= 4) return { cols: 4, rows: 4 };
+    if (round <= 6) return { cols: 5, rows: 4 };
+    if (round <= 8) return { cols: 5, rows: 5 };
+    return { cols: 6, rows: 5 };
+  }
+
+  function minDiff(round) {
+    if (round <= 2) return 3;
+    if (round <= 5) return 2;
+    return 1;
+  }
+
+  function roundTime(round) {
+    return Math.max(7, 22 - round * 1.3);
+  }
+
+  function buildRound() {
+    var lay = layout(st.round);
+    st.cols = lay.cols;
+    st.cells = lay.cols * lay.rows;
+    var rng = NXFaces.mulberry32(Date.now() % 2147483647 + st.round * 977);
+    st.target = NXFaces.random(rng);
+    st.idx = ri(st.cells);
+
+    var g = q('faceGrid');
+    g.innerHTML = '';
+    g.style.gridTemplateColumns = 'repeat(' + lay.cols + ',1fr)';
+    q('faceTarget').innerHTML = NXFaces.svg(st.target);
+
+    for (var i = 0; i < st.cells; i++) {
+      var f = (i === st.idx) ? st.target : NXFaces.variant(st.target, rng, minDiff(st.round));
+      var d = document.createElement('div');
+      d.className = 'face';
+      d.dataset.i = i;
+      d.innerHTML = NXFaces.svg(f);
+      d.addEventListener('click', onTap);
+      g.appendChild(d);
+    }
+
+    q('faceRound').textContent = st.round;
+    st.left = roundTime(st.round);
+    q('faceTime').textContent = st.left.toFixed(1) + 's';
+    st.t0 = performance.now();
+    st.lock = false;
+    clearInterval(st.timer);
+    st.timer = setInterval(function () {
+      st.left -= 0.1;
+      if (st.left <= 0) { q('faceTime').textContent = '0.0s'; end(); return; }
+      q('faceTime').textContent = st.left.toFixed(1) + 's';
+    }, 100);
+  }
+
+  function onTap(e) {
+    if (!st.on || st.lock) return;
+    var i = parseInt(e.currentTarget.dataset.i, 10);
+    if (i === st.idx) {
+      st.lock = true;
+      e.currentTarget.classList.add('good');
+      NX.sfx('good');
+      clearInterval(st.timer);
+      st.round++;
+      setTimeout(function () { if (st.on) buildRound(); }, 320);
+    } else {
+      e.currentTarget.classList.add('bad');
+      NX.sfx('bad');
+      st.left = Math.max(0.1, st.left - 1.5);
+      q('faceTime').textContent = st.left.toFixed(1) + 's';
+      setTimeout(function () { e.currentTarget.classList.remove('bad'); }, 260);
+    }
+  }
+
+  function end() {
+    st.on = false;
+    st.lock = true;
+    clearInterval(st.timer);
+    var cleared = st.round - 1;
+    var bestMs = 0;
+    if (cleared > 0) {
+      var gained = NX.record('faces', cleared);
+      bestMs = NX.pb().faceMs;
+      NX.sfx(cleared >= 4 ? 'win' : 'level');
+      NX.result({
+        kick: 'Face Finder',
+        title: cleared >= 6 ? 'Aankh tez hai' : cleared >= 3 ? 'Achha dhundha' : 'Practice se tez hoga',
+        big: cleared,
+        bigLabel: 'round clear',
+        pts: gained > 0 ? '+' + gained + ' brain points' : 'Aaj ka best already isse zyada tha',
+        lines: [
+          ['Sabse bada grid', st.cells + ' chehre'],
+          ['Ab tak ka best', NX.pb().faces + ' round'],
+          ['Note', 'Sab chehre code se banaye hain']
+        ],
+        again: 'Dobara khelo',
+        onAgain: function () { NX.go('faces'); start(); }
+      });
+    } else {
+      NX.sfx('lose');
+      NX.result({
+        kick: 'Face Finder',
+        title: 'Pehla round hi time out',
+        big: 0,
+        bigLabel: 'round clear',
+        pts: 'Round 1 mein 22 second milte hain',
+        lines: [['Grid', st.cells + ' chehre'], ['Tip', 'Upar wale chehre ki shakal, baal aur chashma dekho']],
+        again: 'Dobara khelo',
+        onAgain: function () { NX.go('faces'); start(); }
+      });
+    }
+  }
+
+  function start() {
+    st.on = true; st.round = 1; st.lock = true;
+    q('faceIntro').style.display = 'none';
+    q('facePlay').style.display = 'block';
+    buildRound();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    q('faceStart').addEventListener('click', function () { NX.sfx('tap'); start(); });
+  });
+
+  window.NXFacesGame = {
+    start: start,
+    stop: function () { st.on = false; clearInterval(st.timer); },
+    prepare: function () {
+      q('faceIntro').style.display = 'block';
+      q('facePlay').style.display = 'none';
+      q('faceRound').textContent = '1';
+      q('faceTime').textContent = '—';
+    }
+  };
+})();
+
+</script>
+<script>
+/* js/puzzle.js */
+/* NX Mind — puzzle: number series + odd one out */
+(function () {
+  var SECONDS = 45;
+  var st = { on: false, left: 0, score: 0, wrong: 0, timer: null, q: null, lock: false };
+
+  function q(id) { return document.getElementById(id); }
+  function ri(n) { return Math.floor(Math.random() * n); }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = ri(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  function uniq(arr, ans) {
+    var out = [], seen = {};
+    seen[ans] = 1;
+    arr.forEach(function (v) {
+      if (!seen[v] && v > 0) { seen[v] = 1; out.push(v); }
+    });
+    var d = 1;
+    while (out.length < 3) {
+      var cand = ans + (d % 2 ? d : -d) * (1 + ri(3));
+      if (cand > 0 && !seen[cand]) { seen[cand] = 1; out.push(cand); }
+      d++;
+    }
+    return out.slice(0, 3);
+  }
+
+  function seriesQ() {
+    var type = ri(7), seq = [], ans = 0, i;
+    if (type === 0) {
+      var a = 2 + ri(9), d = 2 + ri(8);
+      for (i = 0; i < 5; i++) seq.push(a + d * i);
+      ans = a + d * 5;
+    } else if (type === 1) {
+      var b = 1 + ri(4), k = 2 + ri(2);
+      for (i = 0; i < 5; i++) seq.push(b * Math.pow(k, i));
+      ans = b * Math.pow(k, 5);
+    } else if (type === 2) {
+      var c = 1 + ri(6), d1 = 2 + ri(5), d2 = d1 + 2 + ri(4);
+      for (i = 0; i < 6; i++) seq.push(c + (i % 2 ? d1 : 0) + Math.floor(i / 2) * (d1 + d2));
+      ans = seq[5] + (d2);
+    } else if (type === 3) {
+      var n = 2 + ri(4);
+      for (i = 0; i < 5; i++) seq.push((n + i) * (n + i));
+      ans = (n + 5) * (n + 5);
+    } else if (type === 4) {
+      var f1 = 1 + ri(5), f2 = f1 + 1 + ri(4);
+      seq = [f1, f2];
+      for (i = 2; i < 5; i++) seq.push(seq[i - 1] + seq[i - 2]);
+      ans = seq[4] + seq[3];
+    } else if (type === 5) {
+      var g = 2 + ri(6);
+      for (i = 0; i < 5; i++) { seq.push(g); g = g * 2 + 1; }
+      ans = g;
+    } else {
+      var h = 60 + ri(40), s = 3 + ri(5);
+      for (i = 0; i < 5; i++) seq.push(h - s * i);
+      ans = h - s * 5;
+    }
+    var opts = shuffle([ans].concat(uniq([ans + 1, ans - 2, ans + 3, ans - 1, ans + 5], ans)));
+    return { prompt: 'Agla number kya aayega?', text: seq.join(', ') + ', ?', ans: ans, opts: opts };
+  }
+
+  function oddQ() {
+    var kind = ri(4), base = 2 + ri(6), nums = [], i;
+    if (kind === 0) { // multiples of base
+      for (i = 1; i <= 4; i++) nums.push(base * i);
+      var odd = base * 5 + 1 + ri(2);
+      if (odd % base === 0) odd += 1;
+      nums.push(odd);
+    } else if (kind === 1) { // squares
+      var n = 2 + ri(3);
+      for (i = 0; i < 4; i++) nums.push((n + i) * (n + i));
+      nums.push((n + 4) * (n + 4) + 1 + ri(2));
+    } else if (kind === 2) { // even numbers
+      var e = 2 + ri(4);
+      for (i = 0; i < 4; i++) nums.push(e + i * 2);
+      nums.push(e + 9 + ri(2));
+      if ((e + 9) % 2 === 0) nums[4] = e + 9;
+    } else { // all end with same digit
+      var d = 1 + ri(8);
+      for (i = 0; i < 4; i++) nums.push(d + i * 10);
+      nums.push(d + 5 + 10);
+    }
+    // ensure exactly one odd one out
+    var counts = {};
+    nums.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
+    for (var k in counts) if (counts[k] > 1) return seriesQ();
+    var oddVal = nums[nums.length - 1];
+    var opts = shuffle(nums.slice());
+    return { prompt: 'Kaun fit nahi baithta?', text: '', ans: oddVal, opts: opts, odd: true };
+  }
+
+  function next() {
+    st.q = Math.random() < 0.55 ? seriesQ() : oddQ();
+    q('pzPrompt').textContent = st.q.prompt;
+    q('pzQ').textContent = st.q.text || '';
+
+    var box = q('pzOpts');
+    box.innerHTML = '';
+    box.style.gridTemplateColumns = st.q.opts.length === 4 ? '1fr 1fr' : '1fr 1fr 1fr';
+    box.style.gridAutoRows = '1fr';
+
+    q('pzPrompt').parentNode.parentNode.style.minHeight = st.q.text ? '132px' : '86px';
+    st.q.opts.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = v;
+      b.addEventListener('click', function () { pick(b, v); });
+      box.appendChild(b);
+    });
+    st.lock = false;
+  }
+
+  function pick(btn, v) {
+    if (!st.on || st.lock) return;
+    st.lock = true;
+    var box = q('pzOpts');
+    if (v === st.q.ans) {
+      st.score++;
+      q('pzScore').textContent = st.score;
+      btn.classList.add('good');
+      NX.sfx('good');
+      setTimeout(function () { if (st.on) next(); }, 260);
+    } else {
+      st.wrong++;
+      btn.classList.add('bad');
+      NX.sfx('bad');
+      Array.prototype.forEach.call(box.children, function (b) {
+        if (parseInt(b.textContent, 10) === st.q.ans) b.classList.add('good');
+      });
+      setTimeout(function () { if (st.on) next(); }, 620);
+    }
+  }
+
+  function start() {
+    st.on = true; st.score = 0; st.wrong = 0; st.left = SECONDS; st.lock = false;
+    q('pzIntro').style.display = 'none';
+    q('pzPlay').style.display = 'block';
+    q('pzScore').textContent = '0';
+    q('pzClock').textContent = SECONDS + 's';
+    q('pzBar').style.width = '100%';
+    next();
+    clearInterval(st.timer);
+    st.timer = setInterval(function () {
+      st.left -= 0.1;
+      if (st.left <= 0) { end(); return; }
+      q('pzClock').textContent = Math.ceil(st.left) + 's';
+      q('pzBar').style.width = (st.left / SECONDS * 100) + '%';
+    }, 100);
+  }
+
+  function end() {
+    st.on = false;
+    clearInterval(st.timer);
+    var gained = NX.record('puzzle', st.score);
+    var acc = st.score + st.wrong > 0 ? Math.round(st.score / (st.score + st.wrong) * 100) : 0;
+    NX.sfx(st.score >= 8 ? 'win' : 'level');
+    NX.result({
+      kick: 'Puzzle',
+      title: st.score >= 10 ? 'Logic tez hai' : st.score >= 5 ? 'Achha' : 'Thoda aur',
+      big: st.score,
+      bigLabel: 'sahi / 45s',
+      pts: gained > 0 ? '+' + gained + ' brain points' : 'Aaj ka best already isse zyada tha',
+      lines: [['Galti', st.wrong], ['Accuracy', acc + '%'], ['Ab tak ka best', NX.pb().puzzle]],
+      again: 'Dobara khelo',
+      onAgain: function () { NX.go('puzzle'); start(); }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    q('pzStart').addEventListener('click', function () { NX.sfx('tap'); start(); });
+  });
+
+  window.NXPuzzle = {
+    start: start,
+    stop: function () { st.on = false; clearInterval(st.timer); },
+    prepare: function () {
+      q('pzIntro').style.display = 'block';
+      q('pzPlay').style.display = 'none';
+      q('pzScore').textContent = '0';
+      q('pzClock').textContent = SECONDS + 's';
+      q('pzBar').style.width = '100%';
+    }
+  };
+})();
+
+</script>
+<script>
+/* js/app.js */
+/* NX Mind — router, home screen, results */
+(function () {
+  var current = 'home';
+
+  function q(id) { return document.getElementById(id); }
+
+  var CARDS = [
+    { id: 'maths', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M13 2 5 13h5l-1 9 8-11h-5z"/></svg>', name: 'Speed Maths', desc: '60 second · jitne sahi jawab ho sake', best: function (p) { return p.maths ? p.maths + ' sahi' : '—'; } },
+    { id: 'duel', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 18 18 6M15 6h3v3"/><path d="M6 6l12 12M18 15v3h-3"/></svg>', name: 'Duel', desc: 'Computer (bot) se race · real player nahi', best: function () { var d = NX.day(); return (d.duel.w + d.duel.l) ? d.duel.w + 'W · ' + d.duel.l + 'L' : '—'; } },
+    { id: 'memory', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/></svg>', name: 'Memory Grid', desc: 'Pattern yaad karo, level badhao', best: function (p) { return p.memory ? 'level ' + p.memory : '—'; } },
+    { id: 'faces', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><path d="M8.8 14.6q3.2 2.6 6.4 0"/></svg>', name: 'Face Finder', desc: 'Bahut chehron mein sahi chehra dhundho', best: function (p) { return p.faces ? p.faces + ' round' : '—'; } },
+    { id: 'puzzle', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 3.5h6v3.2a1.9 1.9 0 0 0 3.8 0V10h2v6h-3.2a1.9 1.9 0 0 0 0 3.8H14v2H8v-3.2a1.9 1.9 0 0 0-3.8 0V13H2V7h3.2A1.9 1.9 0 0 0 9 6.7z"/></svg>', name: 'Puzzle', desc: 'Series aur logic · 45 second', best: function (p) { return p.puzzle ? p.puzzle + ' sahi' : '—'; } }
+  ];
+
+  function toast(msg, ms) {
+    var t = q('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, ms || 2200);
+  }
+
+  function go(screen, push) {
+    // stop anything running
+    NXMaths.stopSolo(); NXMaths.stopDuel(); NXMemory.stop(); NXFacesGame.stop(); NXPuzzle.stop();
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+    var el = q('screen-' + screen);
+    if (!el) el = q('screen-home');
+    el.classList.add('active');
+    current = screen;
+    window.scrollTo(0, 0);
+    if (screen === 'home') renderHome();
+    if (screen === 'maths') {
+      q('mathsTitle').textContent = 'Speed Maths';
+      q('mathsSub').textContent = '60 second · solo';
+      NXMaths.startSolo();
+    }
+    if (screen === 'duel') NXMaths.openDuel();
+    if (screen === 'memory') NXMemory.prepare();
+    if (screen === 'faces') NXFacesGame.prepare();
+    if (screen === 'puzzle') NXPuzzle.prepare();
+    if (push !== false && screen !== 'home') {
+      try { history.pushState({ s: screen }, ''); } catch (e) {}
+    }
+  }
+
+  function result(cfg) {
+    var box = q('resultBox');
+    var lines = (cfg.lines || []).map(function (l) {
+      return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)">' +
+        '<span class="muted" style="font-size:12.5px">' + l[0] + '</span>' +
+        '<span style="font-size:13px;font-weight:600">' + l[1] + '</span></div>';
+    }).join('');
+    box.innerHTML =
+      '<div class="kick">' + (cfg.kick || '') + '</div>' +
+      '<h2>' + cfg.title + '</h2>' +
+      '<div class="big">' + cfg.big + '</div>' +
+      '<div class="pts">' + (cfg.bigLabel || '') + (cfg.pts ? ' · ' + cfg.pts : '') + '</div>' +
+      '<div style="margin:16px 0 6px;text-align:left">' + lines + '</div>' +
+      '<button class="btn" id="rAgain">' + (cfg.again || 'Dobara khelo') + '</button>' +
+      '<button class="btn ghost mt" id="rHome">Home</button>';
+    q('result').classList.add('on');
+    q('rAgain').onclick = function () { q('result').classList.remove('on'); if (cfg.onAgain) cfg.onAgain(); };
+    q('rHome').onclick = function () { q('result').classList.remove('on'); go('home'); };
+  }
+
+  function renderHome() {
+    var today = NX.score();
+    var yest = NX.score(NX.yesterdayKey());
+    var p = NX.parts();
+    var d = NX.day();
+    var played = NX.played(d);
+
+    // count up
+    var el = q('todayScore');
+    var from = parseInt(el.textContent, 10) || 0;
+    var start = performance.now();
+    (function anim(t) {
+      var k = Math.min(1, (t - start) / 600);
+      el.textContent = Math.round(from + (today - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(anim);
+    })(start);
+
+    var chip = q('deltaChip');
+    if (yest === 0 && today === 0) { chip.className = 'delta flat'; chip.textContent = 'kal se —'; }
+    else if (today > yest) { chip.className = 'delta up'; chip.textContent = 'kal se +' + (today - yest); }
+    else if (today < yest) { chip.className = 'delta down'; chip.textContent = 'kal se −' + (yest - today); }
+    else { chip.className = 'delta flat'; chip.textContent = 'kal jitna hi'; }
+
+    q('streakVal').textContent = NX.streak();
+    q('gamesVal').textContent = played + '/4';
+    q('bestVal').textContent = NX.bestEver();
+
+    // cards
+    var pb = NX.pb();
+    var host = q('cards');
+    host.innerHTML = '';
+    CARDS.forEach(function (c) {
+      var div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = '<div class="ico">' + c.ico + '</div>' +
+        '<div class="txt"><h3>' + c.name + '</h3><p>' + c.desc + '</p></div>' +
+        '<div class="best">' + c.best(pb) + '<small>best</small></div>';
+      div.addEventListener('click', function () { NX.sfx('tap'); go(c.id); });
+      host.appendChild(div);
+    });
+
+    // chart
+    var days = NX.last7();
+    var max = Math.max(100, Math.max.apply(null, days.map(function (x) { return x.score; })));
+    var ch = q('chart');
+    ch.innerHTML = '';
+    days.forEach(function (x) {
+      var b = document.createElement('div');
+      b.className = 'bar' + (x.score === 0 ? ' zero' : '');
+      var h = Math.max(4, Math.round(x.score / max * 52));
+      b.innerHTML = '<i style="height:' + h + 'px"></i><b>' + x.label + '</b>';
+      ch.appendChild(b);
+    });
+
+    // personal bests
+    q('pbPanel').innerHTML =
+      '<div class="stats">' +
+      '<div class="stat"><b>' + (pb.maths || 0) + '</b><span>maths sahi</span></div>' +
+      '<div class="stat"><b>' + (pb.memory || 0) + '</b><span>memory level</span></div>' +
+      '<div class="stat"><b>' + (pb.faces || 0) + '</b><span>faces round</span></div>' +
+      '</div>' +
+      '<div class="small muted" style="margin-top:12px">Puzzle best: ' + (pb.puzzle || 0) + ' sahi · ' +
+      'Duel: ' + d.duel.w + ' jeet / ' + d.duel.l + ' haar aaj</div>';
+
+    // offline / version note
+    var note = q('offlineNote');
+    if (location.protocol === 'file:') note.textContent = 'Offline copy chal rahi hai — progress isi phone mein safe hai';
+    else if (navigator.onLine === false) note.textContent = 'Internet nahi hai — app phir bhi chalega';
+    else note.textContent = '';
+  }
+
+  function checkUpdate() {
+    if (location.protocol === 'file:') return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.version && j.version !== NX.VERSION) {
+          toast('Naya version aa gaya — tap karke reload karo', 6000);
+          var t = q('toast');
+          t.style.pointerEvents = 'auto';
+          t.onclick = function () { location.reload(); };
+        }
+      })
+      .catch(function () {});
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    q('ver').textContent = NX.VERSION;
+    renderHome();
+    checkUpdate();
+
+    var h = (location.hash || '').replace('#', '');
+    if (h && document.getElementById('screen-' + h)) setTimeout(function () { go(h, false); }, 80);
+
+    q('btnSound').textContent = NX.soundOn() ? '🔊' : '🔇';
+    q('btnSound').addEventListener('click', function () {
+      var on = NX.toggleSound();
+      q('btnSound').textContent = on ? '🔊' : '🔇';
+      if (on) NX.sfx('tap');
+    });
+
+    document.querySelectorAll('[data-home]').forEach(function (b) {
+      b.addEventListener('click', function () { go('home'); });
+    });
+
+    window.addEventListener('popstate', function () { go('home', false); });
+
+    // long-press brand for reset
+    var press = null;
+    var brand = document.querySelector('.brand');
+    brand.addEventListener('pointerdown', function () {
+      press = setTimeout(function () {
+        if (confirm('Sab progress mita dein?')) { NX.reset(); renderHome(); toast('Progress reset ho gaya'); }
+      }, 1400);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+      brand.addEventListener(ev, function () { clearTimeout(press); });
+    });
+  });
+
+  window.NX = window.NX || {};
+  NX.go = go;
+  NX.result = result;
+  NX.toast = toast;
+  NX.renderHome = renderHome;
+})();
+
+</script>
+</body>
+</html>
