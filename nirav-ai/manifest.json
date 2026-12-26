@@ -1,0 +1,20 @@
+{
+  "name": "Nirav AI",
+  "short_name": "Nirav AI",
+  "description": "Nirav Rokde ka banaya hua personal AI dost - Hinglish me baat karo, photo bhejo, image banao.",
+  "id": "/ai/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05050a",
+  "theme_color": "#05050a",
+  "lang": "hi",
+  "dir": "ltr",
+  "categories": ["education", "productivity", "entertainment"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
