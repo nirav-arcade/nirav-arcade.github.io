@@ -572,8 +572,8 @@ body{
 /* NX Mind — storage, daily score, streak, sound */
 (function () {
   var KEY = 'nxmind.v1';
-  var VERSION = '1.0.5';
-  var VERSIONCODE = 6;
+  var VERSION = '1.0.6';
+  var VERSIONCODE = 7;
   var native = (typeof window.NXNative !== 'undefined') ? window.NXNative : null;
 
   function readRaw() {
@@ -3021,12 +3021,17 @@ window.NXQAUDIO = {
     else note.textContent = '';
   }
 
+  function verNum(v) {
+    var p = String(v || '0').split('.');
+    return (parseInt(p[0], 10) || 0) * 10000 + (parseInt(p[1], 10) || 0) * 100 + (parseInt(p[2], 10) || 0);
+  }
+
   function checkUpdate() {
     if (location.protocol === 'file:') return;
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
-        if (j && j.version && j.version !== NX.VERSION) {
+        if (j && j.version && verNum(j.version) > verNum(NX.VERSION)) {
           toast('Naya version aa gaya — tap karke reload karo', 6000);
           var t = q('toast');
           t.style.pointerEvents = 'auto';
