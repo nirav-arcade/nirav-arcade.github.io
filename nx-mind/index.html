@@ -283,6 +283,31 @@ body{
 .linkbtn{background:none;border:0;color:rgba(255,255,255,.42);font-size:10.5px;letter-spacing:.14em;
   text-transform:uppercase;text-decoration:underline;padding:6px}
 
+/* ---- Haveli ---- */
+.hav-frame{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(240,194,106,.22);
+  background:#08070a;box-shadow:0 18px 40px rgba(0,0,0,.55) inset}
+.hav-frame svg{display:block;width:100%;height:auto;aspect-ratio:100/140}
+.hav-frame .prop.gone{opacity:0;pointer-events:none;transition:opacity .35s}
+.hav-say{position:absolute;left:10px;right:10px;bottom:10px;padding:9px 12px;border-radius:12px;
+  background:rgba(6,6,9,.82);border:1px solid rgba(240,194,106,.25);color:#f3e6cd;font-size:11.5px;
+  line-height:1.4;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+.hav-say.on{opacity:1;transform:none}
+.hav-intro{margin-top:12px;font-size:12.5px;line-height:1.5;color:#cfc7b8}
+.hav-inv{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;min-height:34px}
+.hav-empty{font-size:11px;color:var(--muted)}
+.hav-item{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:99px;
+  border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:12px}
+.hav-item .dot{width:6px;height:6px;border-radius:50%;background:var(--gold2)}
+.hav-item.sel{border-color:rgba(240,194,106,.8);background:rgba(240,194,106,.14);color:#ffe6b8}
+.hav-item.sel .dot{background:var(--gold);box-shadow:0 0 8px rgba(240,194,106,.8)}
+.hav-hint{margin-top:10px;font-size:11px;color:var(--muted);line-height:1.45}
+.hav-story{position:fixed;inset:0;background:rgba(4,4,7,.9);backdrop-filter:blur(8px);display:none;
+  z-index:45;padding:24px;place-items:center}
+.hav-story.on{display:grid}
+.hav-story .hav-storytext{max-width:420px;font-size:15px;line-height:1.7;color:#f0e3c8;text-align:center;
+  font-family:Georgia,'Times New Roman',serif;min-height:80px}
+.hav-story .btn{max-width:320px;margin:22px auto 0}
+
 </style>
 </head>
 <body>
@@ -509,6 +534,34 @@ body{
     <audio id="quizAudio" preload="none"></audio>
   </section>
 
+  <!-- ================= HAVELI (slow point-and-click puzzle) ================= -->
+  <section id="screen-haveli" class="screen">
+    <div class="nav">
+      <button class="back" data-home>&larr;</button>
+      <div><h2>Haveli</h2><div class="sub">Dheere-dheere puzzle &middot; koi timer nahi</div></div>
+    </div>
+    <div class="panel center" id="havIntroPanel">
+      <div class="small muted">Haveli ke andar 10 kamre hain. Cheez uthao, do cheezein milao, phir sahi jagah lagao.
+        Koi timer nahi, koi jaldi nahi &mdash; jitna waqt chahiye lo.</div>
+      <div class="small muted" id="havProgress" style="margin-top:10px"></div>
+      <button class="btn mt" id="havPlay2">Shuru karo</button>
+    </div>
+    <div id="havPlay" style="display:none">
+      <div class="hud">
+        <div class="t" id="havNum">Kamra 1 / 10</div>
+        <div class="v" id="havName">Band Darwaza</div>
+      </div>
+      <div class="hav-frame">
+        <svg id="havScene" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="hav-say" id="havSay"></div>
+      </div>
+      <div class="hav-intro" id="havIntro"></div>
+      <div class="hav-inv" id="havInv"></div>
+      <div class="hav-hint" id="havHint"></div>
+    </div>
+    <div class="hav-story" id="havStory"></div>
+  </section>
+
 </div>
 
 <div id="result"><div class="box" id="resultBox"></div></div>
@@ -539,13 +592,13 @@ body{
     try { window.localStorage.setItem(KEY, s); } catch (e) {}
   }
 
-  var blank = { v: 1, days: {}, sound: true, seen: 0 };
+  var blank = { v: 1, days: {}, sound: true, seen: 0, meta: {} };
   var state = blank;
   try {
     var raw = readRaw();
     if (raw) {
       var p = JSON.parse(raw);
-      if (p && p.days) state = { v: 1, days: p.days || {}, sound: p.sound !== false, seen: p.seen || 0 };
+      if (p && p.days) state = { v: 1, days: p.days || {}, sound: p.sound !== false, seen: p.seen || 0, meta: p.meta || {} };
     }
   } catch (e) { state = blank; }
 
@@ -734,6 +787,15 @@ body{
       }
       save();
       return score() - before;
+    },
+    getMeta: function (k, d) {
+      if (!state.meta) state.meta = {};
+      return (k in state.meta) ? state.meta[k] : d;
+    },
+    setMeta: function (k, v) {
+      if (!state.meta) state.meta = {};
+      state.meta[k] = v;
+      save();
     },
     reset: function () {
       state.days = {};
@@ -1951,6 +2013,546 @@ window.NXQAUDIO = {
 };
 </script>
 <script>
+/* js/haveli.js */
+/* NX Mind — Haveli: a slow point-and-click puzzle. Everything drawn in code. */
+(function () {
+  var GOLD = '#f0c26a', GOLD2 = '#b8873a', INK = '#0b0a09';
+
+  /* ---------- prop art (drawn in a 100x100 box, scaled by the scene) ---------- */
+  var P = {
+    door: function () {
+      return '<path d="M18 100V38a32 32 0 0 1 64 0v62z" fill="#241c14" stroke="' + GOLD2 + '" stroke-width="1.4"/>' +
+        '<path d="M30 100V40a20 20 0 0 1 40 0v60z" fill="#1a140f" stroke="rgba(240,194,106,.35)" stroke-width="1"/>' +
+        '<circle cx="62" cy="70" r="3" fill="' + GOLD + '"/>' +
+        '<rect x="46" y="86" width="8" height="10" rx="2" fill="' + GOLD2 + '" opacity=".7"/>';
+    },
+    lock: function () {
+      return '<rect x="30" y="46" width="40" height="34" rx="6" fill="#2a2118" stroke="' + GOLD + '" stroke-width="1.6"/>' +
+        '<path d="M38 46V36a12 12 0 0 1 24 0v10" fill="none" stroke="' + GOLD + '" stroke-width="3"/>' +
+        '<circle cx="50" cy="62" r="4" fill="' + GOLD + '"/>';
+    },
+    window: function () {
+      return '<path d="M20 84V36a30 30 0 0 1 60 0v48z" fill="#0d1420" stroke="' + GOLD2 + '" stroke-width="1.4"/>' +
+        '<path d="M50 8v76M20 48h60" stroke="rgba(240,194,106,.35)" stroke-width="1.2"/>' +
+        '<circle cx="38" cy="30" r="5" fill="rgba(240,194,106,.35)"/>';
+    },
+    chest: function () {
+      return '<rect x="14" y="46" width="72" height="44" rx="6" fill="#2b2013" stroke="' + GOLD2 + '" stroke-width="1.4"/>' +
+        '<path d="M14 60h72" stroke="' + GOLD2 + '" stroke-width="1.2"/>' +
+        '<rect x="44" y="54" width="12" height="14" rx="3" fill="' + GOLD + '"/>';
+    },
+    rope: function () {
+      return '<g fill="none" stroke="#c9a06a" stroke-width="5" stroke-linecap="round">' +
+        '<ellipse cx="50" cy="66" rx="26" ry="10"/>' +
+        '<ellipse cx="50" cy="58" rx="24" ry="9"/>' +
+        '<ellipse cx="50" cy="50" rx="21" ry="8"/></g>' +
+        '<path d="M71 46q10 10 6 24" stroke="#c9a06a" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    },
+    stone: function () {
+      return '<path d="M22 82q-6-24 14-34 22-11 38 6 12 14 2 28z" fill="#3a352f" stroke="' + GOLD2 + '" stroke-width="1.2"/>' +
+        '<path d="M36 58q10-6 20 0" stroke="rgba(255,255,255,.18)" stroke-width="2" fill="none"/>';
+    },
+    wood: function () {
+      return '<rect x="10" y="58" width="80" height="12" rx="3" fill="#4a3520" stroke="' + GOLD2 + '" stroke-width="1.1"/>' +
+        '<rect x="16" y="72" width="70" height="12" rx="3" fill="#3d2c1b" stroke="' + GOLD2 + '" stroke-width="1.1"/>' +
+        '<rect x="24" y="44" width="58" height="11" rx="3" fill="#553d24" stroke="' + GOLD2 + '" stroke-width="1.1"/>';
+    },
+    key: function () {
+      return '<circle cx="34" cy="52" r="13" fill="none" stroke="' + GOLD + '" stroke-width="5"/>' +
+        '<path d="M45 52h34M72 52v11M62 52v8" stroke="' + GOLD + '" stroke-width="5" stroke-linecap="round"/>';
+    },
+    book: function () {
+      return '<rect x="16" y="50" width="68" height="40" rx="4" fill="#2a1b12" stroke="' + GOLD2 + '" stroke-width="1.3"/>' +
+        '<path d="M50 50v40" stroke="' + GOLD2 + '" stroke-width="1.2"/>' +
+        '<rect x="24" y="34" width="56" height="14" rx="3" fill="#3a2718" stroke="' + GOLD2 + '" stroke-width="1"/>';
+    },
+    well: function () {
+      return '<ellipse cx="50" cy="76" rx="40" ry="16" fill="#1c1a18" stroke="' + GOLD2 + '" stroke-width="1.6"/>' +
+        '<ellipse cx="50" cy="74" rx="26" ry="9" fill="#07080c"/>' +
+        '<path d="M14 74V44M86 74V44" stroke="' + GOLD2 + '" stroke-width="3"/>' +
+        '<path d="M12 44h76" stroke="' + GOLD2 + '" stroke-width="3"/>';
+    },
+    tree: function () {
+      return '<path d="M46 100V54h8v46z" fill="#2b2118"/>' +
+        '<circle cx="50" cy="42" r="24" fill="#1d2a1c" stroke="' + GOLD2 + '" stroke-width="1.2"/>' +
+        '<circle cx="34" cy="52" r="14" fill="#22301f"/><circle cx="66" cy="52" r="14" fill="#22301f"/>';
+    },
+    pot: function () {
+      return '<path d="M30 58q-4 34 20 34t20-34z" fill="#3a2a1c" stroke="' + GOLD2 + '" stroke-width="1.3"/>' +
+        '<ellipse cx="50" cy="58" rx="20" ry="7" fill="#1b140f" stroke="' + GOLD2 + '" stroke-width="1.2"/>';
+    },
+    stairs: function () {
+      return '<path d="M10 100h20V82h18V64h18V46h18V28h14" fill="none" stroke="' + GOLD2 + '" stroke-width="4"/>';
+    },
+    bell: function () {
+      return '<path d="M50 20v6" stroke="' + GOLD2 + '" stroke-width="3"/>' +
+        '<path d="M30 62q0-28 20-28t20 28z" fill="#3a2c12" stroke="' + GOLD + '" stroke-width="1.6"/>' +
+        '<circle cx="50" cy="68" r="5" fill="' + GOLD + '"/>';
+    },
+    mirror: function () {
+      return '<ellipse cx="50" cy="52" rx="24" ry="32" fill="#1b2733" stroke="' + GOLD + '" stroke-width="2"/>' +
+        '<path d="M38 40q8-8 16 0" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>';
+    },
+    clock: function () {
+      return '<circle cx="50" cy="52" r="26" fill="#211a13" stroke="' + GOLD + '" stroke-width="2"/>' +
+        '<path d="M50 52V36M50 52l12 8" stroke="' + GOLD + '" stroke-width="2.4" stroke-linecap="round"/>';
+    },
+    hammer: function () {
+      return '<rect x="42" y="40" width="12" height="52" rx="4" fill="#5a3f24" stroke="' + GOLD2 + '" stroke-width="1"/>' +
+        '<rect x="24" y="24" width="48" height="20" rx="5" fill="#4a4a4f" stroke="' + GOLD + '" stroke-width="1.4"/>';
+    },
+    ladder: function () {
+      return '<path d="M32 100V10M68 100V10" stroke="#6b4a26" stroke-width="5"/>' +
+        '<path d="M32 24h36M32 44h36M32 64h36M32 84h36" stroke="#6b4a26" stroke-width="4"/>';
+    },
+    bucket: function () {
+      return '<path d="M28 46h44l-6 44H34z" fill="#2f2a24" stroke="' + GOLD2 + '" stroke-width="1.3"/>' +
+        '<path d="M28 46q22-18 44 0" fill="none" stroke="' + GOLD2 + '" stroke-width="2"/>' +
+        '<path d="M34 60h32" stroke="rgba(120,190,255,.5)" stroke-width="3"/>';
+    },
+    lamp: function () {
+      return '<path d="M26 66q24 14 48 0l-6 10q-18 8-36 0z" fill="#7a4a1c" stroke="' + GOLD + '" stroke-width="1.4"/>' +
+        '<path d="M50 58q-8-12 0-22 8 10 0 22z" fill="' + GOLD + '" opacity=".95"/>';
+    },
+    match: function () {
+      return '<rect x="20" y="56" width="60" height="7" rx="3" fill="#c9b08a"/>' +
+        '<circle cx="80" cy="59" r="5" fill="#ff7a3d"/>';
+    },
+    cloth: function () {
+      return '<path d="M24 40q26-12 52 0l-4 46q-22 8-44 0z" fill="#3b2f3a" stroke="' + GOLD2 + '" stroke-width="1.2"/>';
+    },
+    coin: function () {
+      return '<circle cx="50" cy="56" r="20" fill="' + GOLD + '" stroke="' + GOLD2 + '" stroke-width="2"/>' +
+        '<circle cx="50" cy="56" r="12" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>';
+    },
+    flower: function () {
+      return '<path d="M50 100V64" stroke="#2c3a22" stroke-width="3"/>' +
+        '<circle cx="50" cy="52" r="7" fill="' + GOLD + '"/>' +
+        '<circle cx="38" cy="46" r="7" fill="#e8b45c"/><circle cx="62" cy="46" r="7" fill="#e8b45c"/>' +
+        '<circle cx="50" cy="36" r="7" fill="#e8b45c"/>';
+    },
+    statue: function () {
+      return '<rect x="34" y="86" width="32" height="14" rx="3" fill="#2a2419" stroke="' + GOLD2 + '" stroke-width="1"/>' +
+        '<path d="M50 86V46" stroke="' + GOLD2 + '" stroke-width="6"/>' +
+        '<circle cx="50" cy="36" r="10" fill="#3a3222" stroke="' + GOLD + '" stroke-width="1.3"/>';
+    },
+    torch: function () {
+      return '<rect x="46" y="52" width="8" height="46" rx="3" fill="#4a3520"/>' +
+        '<path d="M50 50q-10-12 0-26 10 14 0 26z" fill="' + GOLD + '"/>';
+    },
+    mask: function () {
+      return '<path d="M24 34h52q6 30-26 44Q18 64 24 34z" fill="#2d2118" stroke="' + GOLD + '" stroke-width="1.6"/>' +
+        '<circle cx="38" cy="52" r="4" fill="' + GOLD + '"/><circle cx="62" cy="52" r="4" fill="' + GOLD + '"/>';
+    }
+  };
+
+  /* ---------- levels ---------- */
+  var LEVELS = [
+    {
+      name: 'Band Darwaza', sky: '#0b0d12', wall: '#191410',
+      intro: 'Barish ki raat. Haveli ka bada darwaza band hai, aur tala zang laga hua.',
+      props: [
+        { id: 'door', type: 'door', x: 30, y: 30, w: 44 },
+        { id: 'lock', type: 'lock', x: 58, y: 56, w: 16, label: 'tala' },
+        { id: 'stone', type: 'stone', x: 8, y: 70, w: 20, take: true, name: 'patthar' },
+        { id: 'rope', type: 'rope', x: 76, y: 68, w: 18, take: true, name: 'rassi' }
+      ],
+      combos: [{ a: 'patthar', b: 'rassi', out: 'hathoda', text: 'Patthar rassi se kas gaya — ek mota hathoda ban gaya.' }],
+      solve: { item: 'hathoda', prop: 'lock', text: 'Ek zor ka vaar. Tala toot gaya, darwaza khul gaya.' },
+      story: 'Andar ki hawa thandi thi. Jaise haveli saalon se kisi ka intezaar kar rahi ho.'
+    },
+    {
+      name: 'Andhera Hall', sky: '#0a0a0e', wall: '#161210',
+      intro: 'Bada hall. Andhera itna hai ki apne kadam bhi nahi dikhte.',
+      props: [
+        { id: 'window', type: 'window', x: 12, y: 18, w: 26 },
+        { id: 'lamp', type: 'lamp', x: 44, y: 66, w: 18, take: true, name: 'diya' },
+        { id: 'match', type: 'match', x: 70, y: 72, w: 20, take: true, name: 'maachis' },
+        { id: 'door', type: 'door', x: 72, y: 34, w: 22 }
+      ],
+      combos: [{ a: 'diya', b: 'maachis', out: 'jala diya', text: 'Diya jal gaya. Hall mein sona sa roshni phail gayi.' }],
+      solve: { item: 'jala diya', prop: 'door', text: 'Roshni mein agla darwaza dikh gaya.' },
+      story: 'Deewaron par purane chitra the — jaise kisi ki poori zindagi deewar par likhi ho.'
+    },
+    {
+      name: 'Purani Library', sky: '#0a0c10', wall: '#15130f',
+      intro: 'Kitaabon ki almari, dhool, aur ek band sandook.',
+      props: [
+        { id: 'book', type: 'book', x: 10, y: 40, w: 22, take: true, name: 'kitaab' },
+        { id: 'chest', type: 'chest', x: 52, y: 58, w: 30 },
+        { id: 'clock', type: 'clock', x: 68, y: 16, w: 18, take: true, name: 'purani ghadi' }
+      ],
+      combos: [{ a: 'kitaab', b: 'purani ghadi', out: 'chhupa hua panna', text: 'Ghadi ke peeche ek purana panna chhupa tha — kitaab mein rakh kar padha.' }],
+      solve: { item: 'chhupa hua panna', prop: 'chest', text: 'Sandook ka raaz khul gaya. Andar chabi thi.' },
+      story: 'Panne par likha tha: "jo bhool gaya, wahi laut kar aata hai."'
+    },
+    {
+      name: 'Rasoi', sky: '#0c0a09', wall: '#181310',
+      intro: 'Chulha thanda hai, par matke abhi bhi geele hain.',
+      props: [
+        { id: 'pot', type: 'pot', x: 16, y: 62, w: 22, take: true, name: 'matka' },
+        { id: 'bucket', type: 'bucket', x: 56, y: 64, w: 20, take: true, name: 'balti' },
+        { id: 'well', type: 'well', x: 40, y: 74, w: 34 }
+      ],
+      combos: [{ a: 'matka', b: 'balti', out: 'paani', text: 'Matke mein balti se paani bhara.' }],
+      solve: { item: 'paani', prop: 'well', text: 'Paani daalte hi kuan ke neeche kuch chamka.' },
+      story: 'Kuan ke neeche ek chhoti si kursi thi, aur uspar ek udaas sa khilona.'
+    },
+    {
+      name: 'Kuan', sky: '#080a0c', wall: '#12100e',
+      intro: 'Aangan ka kuan. Rassi tooti hui hai, aur neeche kuch pada hai.',
+      props: [
+        { id: 'well', type: 'well', x: 30, y: 56, w: 40 },
+        { id: 'rope', type: 'rope', x: 74, y: 66, w: 18, take: true, name: 'rassi' },
+        { id: 'bucket', type: 'bucket', x: 8, y: 68, w: 18, take: true, name: 'balti' }
+      ],
+      combos: [{ a: 'rassi', b: 'balti', out: 'rassi wali balti', text: 'Balti rassi se bandh gayi — ab neeche ja sakti hai.' }],
+      solve: { item: 'rassi wali balti', prop: 'well', text: 'Balti neeche gayi aur ek chhoti chabi le aayi.' },
+      story: 'Chabi chhoti thi, par haath mein rakhne par garam lag rahi thi.'
+    },
+    {
+      name: 'Bagicha', sky: '#0a0f0b', wall: '#131710',
+      intro: 'Peechhe ka bagicha. Ek sookha ped, aur ek patthar par rakhi kaichi.',
+      props: [
+        { id: 'tree', type: 'tree', x: 22, y: 36, w: 34 },
+        { id: 'flower', type: 'flower', x: 62, y: 66, w: 18, take: true, name: 'phool' },
+        { id: 'cloth', type: 'cloth', x: 44, y: 74, w: 18, take: true, name: 'kapda' }
+      ],
+      combos: [{ a: 'phool', b: 'kapda', out: 'phool wala potli', text: 'Phool kapde mein lipta — halki khushbu hawa mein phail gayi.' }],
+      solve: { item: 'phool wala potli', prop: 'tree', text: 'Potli ped ki jad mein rakhi — ped par ek patta hil utha.' },
+      story: 'Sookhe ped ki jad se ek chhota sa jharna phoota. Haveli zinda thi.'
+    },
+    {
+      name: 'Seedhiyan', sky: '#0b0a09', wall: '#171310',
+      intro: 'Upar jaane wali seedhi toot chuki hai. Teen seedhiyan gayab hain.',
+      props: [
+        { id: 'stairs', type: 'stairs', x: 30, y: 34, w: 44 },
+        { id: 'wood', type: 'wood', x: 8, y: 74, w: 22, take: true, name: 'lakdi' },
+        { id: 'rope', type: 'rope', x: 72, y: 76, w: 18, take: true, name: 'rassi' }
+      ],
+      combos: [{ a: 'lakdi', b: 'rassi', out: 'seedhi', text: 'Lakdi aur rassi mil kar ek mazboot seedhi bani.' }],
+      solve: { item: 'seedhi', prop: 'stairs', text: 'Seedhi tik gayi. Ab upar ja sakte ho.' },
+      story: 'Upar se ek purani dhun a rahi thi — jaise koi dheere se ga raha ho.'
+    },
+    {
+      name: 'Chhat', sky: '#070a14', wall: '#12141c',
+      intro: 'Chhat par khuli raat. Aasman mein taare, aur ek purana doorbeen.',
+      props: [
+        { id: 'window', type: 'window', x: 34, y: 10, w: 30 },
+        { id: 'mirror', type: 'mirror', x: 12, y: 50, w: 22, take: true, name: 'sheesha' },
+        { id: 'torch', type: 'torch', x: 70, y: 56, w: 16, take: true, name: 'mashaal' }
+      ],
+      combos: [{ a: 'sheesha', b: 'mashaal', out: 'roshni ka sheesha', text: 'Mashaal ka noor sheeshe mein ghum kar taaron par pada.' }],
+      solve: { item: 'roshni ka sheesha', prop: 'window', text: 'Taaron ke beech ek seedha raasta dikha — neeche, tehkhane tak.' },
+      story: 'Us raaste par sirf ek naam tha. Tumhara naam.'
+    },
+    {
+      name: 'Tehkhana', sky: '#08080a', wall: '#141110',
+      intro: 'Tehkhana. Deewar par ek purana naksha, aur ek band sandook.',
+      props: [
+        { id: 'chest', type: 'chest', x: 26, y: 58, w: 30 },
+        { id: 'mask', type: 'mask', x: 66, y: 40, w: 22, take: true, name: 'mukhauta' },
+        { id: 'coin', type: 'coin', x: 12, y: 78, w: 16, take: true, name: 'sikka' }
+      ],
+      combos: [{ a: 'mukhauta', b: 'sikka', out: 'sikka wala mukhauta', text: 'Sikka mukhauta mein fit hua — sandook ki shakal badal gayi.' }],
+      solve: { item: 'sikka wala mukhauta', prop: 'chest', text: 'Sandook khula. Andar ek chhota diya aur ek chitthi thi.' },
+      story: 'Chitthi par likha tha: "jo yahan aaya, woh ghar lauta."'
+    },
+    {
+      name: 'Mandir', sky: '#0a0906', wall: '#171208',
+      intro: 'Haveli ke andar ek chhota mandir. Ghanti hai, par awaaz nahi aati.',
+      props: [
+        { id: 'bell', type: 'bell', x: 38, y: 24, w: 24 },
+        { id: 'statue', type: 'statue', x: 12, y: 56, w: 22 },
+        { id: 'lamp', type: 'lamp', x: 68, y: 66, w: 18, take: true, name: 'diya' },
+        { id: 'flower', type: 'flower', x: 20, y: 80, w: 16, take: true, name: 'phool' }
+      ],
+      combos: [{ a: 'diya', b: 'phool', out: 'phool wala diya', text: 'Phool diye mein rakha — roshni mein rang ghul gaye.' }],
+      solve: { item: 'phool wala diya', prop: 'bell', text: 'Ghanti baji. Poori haveli jag uthi.' },
+      story: 'Haveli ki kahani poori hui. Darwaza khula hai — bahar subah hai. Tum bahar nikle, aur peeche se awaaz aayi: "phir aana."'
+    }
+  ];
+
+  var FLOOR = 92;
+  (function place() {
+    var standing = ['door', 'chest', 'well', 'tree', 'pot', 'stairs', 'statue', 'bucket', 'stone', 'rope', 'wood', 'book', 'coin', 'flower', 'torch', 'match', 'cloth', 'lamp'];
+    LEVELS.forEach(function (L) {
+      L.props.forEach(function (p) {
+        p.w = Math.round((p.w || 20) * 1.12);
+        if (p.x + p.w > 96) p.x = Math.max(2, 96 - p.w);
+        if (standing.indexOf(p.type) >= 0) p.y = Math.max(14, FLOOR - p.w);
+      });
+    });
+  })();
+
+  var st = { lv: 0, inv: [], taken: {}, sel: null, done: false, locked: false };
+
+  function q(id) { return document.getElementById(id); }
+  function key() { return 'haveli'; }
+
+  function savedLevel() {
+    var n = parseInt(NX.getMeta(key(), 0), 10);
+    return isNaN(n) ? 0 : Math.max(0, Math.min(n, LEVELS.length - 1));
+  }
+
+  /* ---------- scene ---------- */
+  function scene(L) {
+    var out = [];
+    out.push('<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + L.sky + '"/><stop offset="1" stop-color="' + L.wall + '"/></linearGradient>' +
+      '<radialGradient id="vg" cx="50%" cy="45%" r="70%"><stop offset="55%" stop-color="rgba(0,0,0,0)"/>' +
+      '<stop offset="100%" stop-color="rgba(0,0,0,.75)"/></radialGradient>' +
+      '<radialGradient id="lampg" cx="50%" cy="40%" r="50%"><stop offset="0" stop-color="rgba(240,194,106,.22)"/>' +
+      '<stop offset="100%" stop-color="rgba(240,194,106,0)"/></radialGradient></defs>');
+    out.push('<rect width="100" height="118" fill="url(#skyg)"/>');
+    // wall panels
+    out.push('<rect x="6" y="8" width="88" height="80" rx="4" fill="none" stroke="rgba(240,194,106,.10)" stroke-width=".6"/>');
+    out.push('<path d="M50 8v80M6 48h88" stroke="rgba(240,194,106,.07)" stroke-width=".5"/>');
+    // floor + tiles
+    out.push('<rect y="92" width="100" height="26" fill="rgba(0,0,0,.5)"/>');
+    out.push('<path d="M0 92h100" stroke="rgba(240,194,106,.22)" stroke-width=".6"/>');
+    for (var t = 0; t < 4; t++) {
+      var yy = 96 + t * 6;
+      out.push('<path d="M0 ' + yy + 'h100" stroke="rgba(255,255,255,.035)" stroke-width=".5"/>');
+    }
+    for (var k = 0; k < 9; k++) {
+      out.push('<path d="M' + (k * 12 + 6) + ' 92L' + (k * 20 - 40) + ' 118" stroke="rgba(255,255,255,.03)" stroke-width=".5"/>');
+    }
+    // rug
+    out.push('<ellipse cx="50" cy="105" rx="32" ry="7" fill="rgba(120,60,30,.20)"/>');
+    // hanging lamp + glow
+    out.push('<path d="M50 0v10" stroke="rgba(240,194,106,.25)" stroke-width=".8"/>');
+    out.push('<path d="M43 10h14l-3 7h-8z" fill="rgba(240,194,106,.35)"/>');
+    out.push('<circle cx="50" cy="20" r="9" fill="rgba(240,194,106,.10)"/>');
+    // stone texture
+    for (var i = 0; i < 22; i++) {
+      var x = (i * 37) % 96, y = 8 + (i * 53) % 80;
+      out.push('<rect x="' + x + '" y="' + y + '" width="' + (4 + (i % 3) * 3) + '" height="2" rx="1" fill="rgba(255,255,255,.03)"/>');
+    }
+    out.push('<rect width="100" height="118" fill="url(#lampg)"/>');
+    out.push('<rect width="100" height="118" fill="url(#vg)"/>');
+    return out.join('');
+  }
+
+  function propSVG(p) {
+    var fn = P[p.type] || P.stone;
+    var w = p.w || 20;
+    var x = p.x, y = p.y;
+    var isGone = st.taken[p.id];
+    return '<g class="prop' + (isGone ? ' gone' : '') + '" data-prop="' + p.id + '" transform="translate(' + x + ',' + y + ') scale(' + (w / 100) + ')" ' +
+      'style="cursor:pointer">' + fn() + '</g>';
+  }
+
+  function render() {
+    var L = LEVELS[st.lv];
+    var svg = q('havScene');
+    if (!svg) return;
+    var body = scene(L);
+    L.props.forEach(function (p) { body += propSVG(p); });
+    svg.setAttribute('viewBox', '0 0 100 118');
+    svg.innerHTML = body;
+    q('havName').textContent = L.name;
+    q('havNum').textContent = 'Kamra ' + (st.lv + 1) + ' / ' + LEVELS.length;
+    q('havIntro').textContent = L.intro;
+    renderInv();
+    Array.prototype.forEach.call(svg.querySelectorAll('[data-prop]'), function (g) {
+      g.addEventListener('click', function () { onProp(g.getAttribute('data-prop')); });
+    });
+  }
+
+  function renderInv() {
+    var box = q('havInv');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!st.inv.length) {
+      box.innerHTML = '<span class="hav-empty">abhi kuch nahi uthaya</span>';
+      return;
+    }
+    st.inv.forEach(function (name) {
+      var b = document.createElement('button');
+      b.className = 'hav-item' + (st.sel === name ? ' sel' : '');
+      b.dataset.item = name;
+      b.innerHTML = '<span class="dot"></span>' + name;
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (st.sel && st.sel !== name) {
+          var c = findCombo(st.sel, name);
+          if (c) { doCombo(c); return; }
+          say(st.sel + ' aur ' + name + ' aapas mein nahi milte.');
+          NX.sfx('bad');
+        }
+        st.sel = (st.sel === name) ? null : name;
+        NX.sfx('tap');
+        renderInv();
+        hint();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function hint() {
+    var h = q('havHint');
+    if (!h) return;
+    if (st.sel) h.textContent = 'Chuna: ' + st.sel + ' — ab scene mein sahi jagah tap karo';
+    else h.textContent = 'Cheez uthao, do cheezein milao, phir sahi jagah lagao.';
+  }
+
+  function addItem(name) {
+    if (st.inv.indexOf(name) < 0) st.inv.push(name);
+    renderInv();
+  }
+
+  function onProp(id) {
+    if (st.done) return;
+    var L = LEVELS[st.lv];
+    var p = L.props.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+
+    if (p.take && !st.taken[id]) {
+      st.taken[id] = true;
+      addItem(p.name);
+      NX.sfx('good');
+      say('Uthaya: ' + p.name);
+      var g = q('havScene').querySelector('[data-prop="' + id + '"]');
+      if (g) g.classList.add('gone');
+      return;
+    }
+
+    if (st.sel) {
+      // use selected item on this prop
+      if (L.solve && L.solve.item === st.sel && L.solve.prop === id) {
+        solveLevel();
+        return;
+      }
+      // combine with a collectible prop name
+      if (p.take && p.name) {
+        var c = findCombo(st.sel, p.name);
+        if (c) { doCombo(c); return; }
+      }
+      NX.sfx('bad');
+      say('Yahan ' + st.sel + ' se kuch nahi hota.');
+      return;
+    }
+    say(p.label ? ('Yeh ' + p.label + ' hai.') : 'Kuch khaas nahi.');
+  }
+
+  function findCombo(a, b) {
+    var L = LEVELS[st.lv];
+    var list = L.combos || [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if ((c.a === a && c.b === b) || (c.a === b && c.b === a)) return c;
+    }
+    return null;
+  }
+
+  function doCombo(c) {
+    st.inv = st.inv.filter(function (x) { return x !== c.a && x !== c.b; });
+    st.inv.push(c.out);
+    st.sel = null;
+    NX.sfx('level');
+    say(c.text);
+    renderInv();
+    hint();
+  }
+
+  function combineFromInv(targetName) {
+    if (!st.sel || st.sel === targetName) return;
+    var c = findCombo(st.sel, targetName);
+    if (c) { doCombo(c); return true; }
+    say('Yeh do cheezein aapas mein nahi milti.');
+    NX.sfx('bad');
+    return false;
+  }
+
+  function solveLevel() {
+    var L = LEVELS[st.lv];
+    st.done = true;
+    NX.sfx('win');
+    var nextLevel = Math.min(st.lv + 1, LEVELS.length - 1);
+    if (st.lv + 1 > savedLevel()) NX.setMeta(key(), nextLevel);
+    showStory(L.story, st.lv + 1 < LEVELS.length);
+  }
+
+  function showStory(text, hasNext) {
+    var box = q('havStory');
+    box.innerHTML = '<div class="hav-storytext"></div>' +
+      (hasNext ? '<button class="btn mt" id="havNext">Agla kamra →</button>'
+        : '<button class="btn mt" id="havNext">Shuru se khelo</button>');
+    box.classList.add('on');
+    var t = box.querySelector('.hav-storytext');
+    var i = 0;
+    (function type() {
+      if (i > text.length) return;
+      t.textContent = text.slice(0, i);
+      i += 2;
+      setTimeout(type, 26);
+    })();
+    q('havNext').onclick = function () {
+      box.classList.remove('on');
+      if (hasNext) { st.lv = st.lv + 1; startLevel(); }
+      else { st.lv = 0; startLevel(); }
+    };
+  }
+
+  function say(msg) {
+    var s = q('havSay');
+    if (!s) return;
+    s.textContent = msg;
+    s.classList.add('on');
+    clearTimeout(s._t);
+    s._t = setTimeout(function () { s.classList.remove('on'); }, 2600);
+  }
+
+  function startLevel() {
+    st.inv = [];
+    st.taken = {};
+    st.sel = null;
+    st.done = false;
+    render();
+    hint();
+  }
+
+  function open() {
+    st.lv = savedLevel();
+    startLevel();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = q('havPlay2');
+    if (b) b.addEventListener('click', function () {
+      NX.sfx('tap');
+      q('havIntroPanel').style.display = 'none';
+      q('havPlay').style.display = 'block';
+      st.lv = savedLevel();
+      startLevel();
+    });
+    var r = q('havRestart');
+    if (r) r.addEventListener('click', function () {
+      st.lv = savedLevel();
+      startLevel();
+    });
+  });
+
+  window.NXHAVELI = {
+    open: function () {
+      var s = savedLevel();
+      q('havIntroPanel').style.display = 'block';
+      q('havPlay').style.display = 'none';
+      q('havProgress').textContent = s > 0 ? ('Ab tak ' + (s + 1) + ' kamre khule hain') : 'Shuru se';
+      q('havPlay2').textContent = s > 0 ? 'Wahin se chalo' : 'Shuru karo';
+    },
+    prepare: function () {
+      var s = savedLevel();
+      q('havIntroPanel').style.display = 'block';
+      q('havPlay').style.display = 'none';
+      q('havProgress').textContent = s > 0 ? ('Ab tak ' + (s + 1) + ' kamre khule hain') : 'Shuru se';
+    }
+  };
+})();
+
+</script>
+<script>
 /* js/quiz.js */
 /* NX Mind — KBC-style quiz: 4 options, spoken question (Hindi, female voice) */
 (function () {
@@ -2286,6 +2888,7 @@ window.NXQAUDIO = {
     { id: 'duel', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 18 18 6M15 6h3v3"/><path d="M6 6l12 12M18 15v3h-3"/></svg>', name: 'Duel', desc: 'Computer (bot) se race · real player nahi', best: function () { var d = NX.day(); return (d.duel.w + d.duel.l) ? d.duel.w + 'W · ' + d.duel.l + 'L' : '—'; } },
     { id: 'memory', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/></svg>', name: 'Memory Grid', desc: 'Pattern yaad karo, level badhao', best: function (p) { return p.memory ? 'level ' + p.memory : '—'; } },
     { id: 'faces', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><path d="M8.8 14.6q3.2 2.6 6.4 0"/></svg>', name: 'Face Finder', desc: 'Bahut chehron mein sahi chehra dhundho', best: function (p) { return p.faces ? p.faces + ' round' : '—'; } },
+    { id: 'haveli', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l9-6 9 6v10z"/><path d="M10 20v-6h4v6"/></svg>', name: 'Haveli', desc: 'Dheere-dheere puzzle · 10 kamre · koi timer nahi', best: function () { var n = NX.getMeta('haveli', 0); return (n > 0 ? 'kamra ' + (n + 1) : 'naya'); } },
     { id: 'puzzle', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 3.5h6v3.2a1.9 1.9 0 0 0 3.8 0V10h2v6h-3.2a1.9 1.9 0 0 0 0 3.8H14v2H8v-3.2a1.9 1.9 0 0 0-3.8 0V13H2V7h3.2A1.9 1.9 0 0 0 9 6.7z"/></svg>', name: 'Puzzle', desc: 'Series aur logic · 45 second', best: function (p) { return p.puzzle ? p.puzzle + ' sahi' : '—'; } }
   ];
 
@@ -2310,6 +2913,7 @@ window.NXQAUDIO = {
     if (screen === 'home') renderHome();
     if (screen === 'ai') { if (window.NXAI) NXAI.open(); }
     if (screen === 'quiz') NXQuiz.prepare();
+    if (screen === 'haveli') NXHAVELI.prepare();
     if (screen === 'maths') {
       q('mathsTitle').textContent = 'Speed Maths';
       q('mathsSub').textContent = '60 second · solo';
