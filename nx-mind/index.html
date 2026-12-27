@@ -702,8 +702,8 @@ body{
 /* NX Mind — storage, daily score, streak, sound */
 (function () {
   var KEY = 'nxmind.v1';
-  var VERSION = '1.1.2';
-  var VERSIONCODE = 13;
+  var VERSION = '1.1.3';
+  var VERSIONCODE = 14;
   var native = (typeof window.NXNative !== 'undefined') ? window.NXNative : null;
 
   function readRaw() {
@@ -3660,10 +3660,18 @@ window.NXQAUDIO = {
 
 /* js/hint.js — Hint: YouTube Short app ke andar hi embed hota hai, poora dekhne par hint */
 (function () {
-  var HINT_SHORT = 'au8zcFk7G5A';   /* config: jo Short chalana hai */
-  var HINT_SECONDS = 53;            /* us video ki length (fallback, API se bhi aata hai) */
+  /* config: hints ke liye Shorts — jispar views kam, woh pehle. Naye ID yahan add karo. */
+  var HINT_SHORTS = [
+    '5t3gbAc-1Zs',   /* Part 3 */
+    'RLMZmqBcXYQ',   /* Part 2 */
+    'au8zcFk7G5A',   /* Part 1 */
+    'vua_tUUHW_E',
+    'v1gBBFUoiG4',
+    'S951X6vjy8s'
+  ];
+  var K_IDX = 'nxmind.hintidx';
   var q = function (id) { return document.getElementById(id); };
-  var player = null, poll = null, pending = [], loading = false, gave = false, backOn = false;
+  var player = null, poll = null, pending = [], loading = false, gave = false, backOn = false, curIdxNow = 0;
 
   function online() { return navigator.onLine !== false; }
   function fmt(t) {
@@ -3680,20 +3688,36 @@ window.NXQAUDIO = {
   function closeSheet() { q('fsAd').classList.remove('on'); }
 
   /* ---------- video overlay ---------- */
+  function curIdx() {
+    var v = 0;
+    try { v = parseInt(localStorage.getItem(K_IDX) || '0', 10) || 0; } catch (e) {}
+    return ((v % HINT_SHORTS.length) + HINT_SHORTS.length) % HINT_SHORTS.length;
+  }
+  function bumpIdx(from) {
+    try { localStorage.setItem(K_IDX, String((from + 1) % HINT_SHORTS.length)); } catch (e) {}
+  }
+
   function openVideo() {
     closeSheet();
+    try { history.pushState({ fsAd: 1 }, ''); } catch (e) {}
+    startAt(curIdx(), 0);
+  }
+
+  function startAt(idx, tries) {
+    if (tries >= HINT_SHORTS.length) { fail('Abhi koi video nahin chal paya — thodi der baad try karo'); return; }
     gave = false; backOn = false;
+    curIdxNow = idx;
+    var id = HINT_SHORTS[idx];
     q('fsAdVid').classList.add('on');
     q('fsAdFrame').innerHTML = '<div id="fsAdPlayer"></div>';
     q('fsAdBar').style.width = '0%';
-    q('fsAdTime').textContent = '0:00 / ' + fmt(HINT_SECONDS);
+    q('fsAdTime').textContent = '0:00 / 0:00';
     q('fsAdBack').style.display = 'none';
     q('fsAdPlay').style.display = 'none';
     note('Poora video dekho — khatam hone par hint milega');
-    try { history.pushState({ fsAd: 1 }, ''); } catch (e) {}
     ensureAPI(function () {
       player = new window.YT.Player('fsAdPlayer', {
-        videoId: HINT_SHORT,
+        videoId: id,
         playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1, fs: 0, iv_load_policy: 3 },
         events: {
           onReady: function (e) { try { e.target.playVideo(); } catch (err) {} startPoll(); },
@@ -3701,7 +3725,7 @@ window.NXQAUDIO = {
             if (e.data === 1) q('fsAdPlay').style.display = 'none';
             if (e.data === 0) unlock();
           },
-          onError: function () { fail('Yeh video embed nahin ho raha — internet ya video badlo'); }
+          onError: function () { skipTo(idx, tries); }
         }
       });
     });
@@ -3729,7 +3753,7 @@ window.NXQAUDIO = {
     if (poll) clearInterval(poll);
     poll = setInterval(function () {
       if (!player || !player.getDuration) return;
-      var d = player.getDuration() || HINT_SECONDS, t = player.getCurrentTime() || 0;
+      var d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
       if (!d) return;
       q('fsAdBar').style.width = Math.max(0, Math.min(100, t / d * 100)).toFixed(1) + '%';
       q('fsAdTime').textContent = fmt(t) + ' / ' + fmt(d);
@@ -3756,9 +3780,16 @@ window.NXQAUDIO = {
     q('fsAdBack').style.display = 'none';
   }
 
+  function skipTo(idx, tries) {
+    stopAll();
+    q('fsAdFrame').innerHTML = '<div id="fsAdPlayer"></div>';
+    startAt((idx + 1) % HINT_SHORTS.length, tries + 1);
+  }
+
   function unlock() {
     if (gave) return;
     gave = true;
+    bumpIdx(curIdxNow);
     closeVideo();
     if (window.NXJUNGLE) window.NXJUNGLE.hint();
     if (window.NX && NX.toast) NX.toast('Video poora — hint mil gaya');
@@ -3798,7 +3829,7 @@ window.NXQAUDIO = {
     });
   });
 
-  window.NXHINT = { open: openVideo, short: HINT_SHORT };
+  window.NXHINT = { open: openVideo, list: HINT_SHORTS, idx: curIdx };
 })();
 
 </script>
