@@ -674,10 +674,20 @@ body{
       <div class="fs-hintcard">
         <div class="fs-hintic">+</div>
         <h3>Hint ke liye video</h3>
-        <p>YouTube par hamara Short khulega. Video <b>poora</b> dekh kar wapas aao &mdash; tab hint milega.</p>
-        <button class="btn" id="fsAdGo">Video kholo</button>
+        <p>Video app ke andar hi chalega. Poora dekhne par hint milega.</p>
+        <button class="btn" id="fsAdGo">Video chalao</button>
         <button class="btn ghost mt" id="fsAdNo">Rehne do</button>
         <div class="fs-msg" id="fsAdNote"></div>
+      </div>
+    </div>
+    <div class="fs-ad" id="fsAdVid">
+      <div class="fs-adbox">
+        <div class="fs-adhd"><span>NX LEGEND 435</span><span class="fs-adlock">poora dekho</span></div>
+        <div class="fs-adframe" id="fsAdFrame"></div>
+        <button class="fs-adplay" id="fsAdPlay" aria-label="chalao">&#9654;</button>
+        <div class="fs-adbar"><i id="fsAdBar"></i></div>
+        <div class="fs-adfoot"><span id="fsAdTime">0:00 / 0:53</span><span id="fsAdNote">Poora video dekho &mdash; khatam hone par hint milega</span></div>
+        <button class="fs-adback" id="fsAdBack">&#8592; Back</button>
       </div>
     </div>
   </section>
@@ -692,8 +702,8 @@ body{
 /* NX Mind — storage, daily score, streak, sound */
 (function () {
   var KEY = 'nxmind.v1';
-  var VERSION = '1.1.1';
-  var VERSIONCODE = 12;
+  var VERSION = '1.1.2';
+  var VERSIONCODE = 13;
   var native = (typeof window.NXNative !== 'undefined') ? window.NXNative : null;
 
   function readRaw() {
@@ -3648,24 +3658,19 @@ window.NXQAUDIO = {
   };
 })();
 
-/* js/hint.js — Hint: YouTube Short poora dekho (YouTube par hi, views wahin count hote hain), phir hint */
+/* js/hint.js — Hint: YouTube Short app ke andar hi embed hota hai, poora dekhne par hint */
 (function () {
-  var HINT_SHORT = 'au8zcFk7G5A';          /* config: jo Short chalana hai */
-  var HINT_SECONDS = 53;                    /* us video ki length (second) */
-  var HINT_URL = 'https://www.youtube.com/shorts/' + HINT_SHORT;
-  var K_RUN = 'nxmind.hintrun';
-  var K_WIN = 'nxmind.hintwin';
-
+  var HINT_SHORT = 'au8zcFk7G5A';   /* config: jo Short chalana hai */
+  var HINT_SECONDS = 53;            /* us video ki length (fallback, API se bhi aata hai) */
   var q = function (id) { return document.getElementById(id); };
-  function online() { return navigator.onLine !== false; }
-  function toast(t) { if (window.NX && NX.toast) NX.toast(t, 4000); }
+  var player = null, poll = null, pending = [], loading = false, gave = false, backOn = false;
 
-  function readRun() {
-    try { return JSON.parse(localStorage.getItem(K_RUN) || 'null'); } catch (e) { return null; }
+  function online() { return navigator.onLine !== false; }
+  function fmt(t) {
+    t = Math.max(0, Math.floor(t || 0));
+    return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2);
   }
-  function setRun(v) {
-    try { v ? localStorage.setItem(K_RUN, JSON.stringify(v)) : localStorage.removeItem(K_RUN); } catch (e) {}
-  }
+  function note(t) { var n = q('fsAdNote'); if (n) n.textContent = t; }
 
   function openSheet() {
     q('fsAd').classList.add('on');
@@ -3674,37 +3679,99 @@ window.NXQAUDIO = {
   }
   function closeSheet() { q('fsAd').classList.remove('on'); }
 
-  function goVideo() {
-    if (!online()) { q('fsAdNote').textContent = 'Internet chahiye — video YouTube par chalta hai'; return; }
-    setRun({ t0: Date.now(), dur: HINT_SECONDS });
-    location.href = HINT_URL;
+  /* ---------- video overlay ---------- */
+  function openVideo() {
+    closeSheet();
+    gave = false; backOn = false;
+    q('fsAdVid').classList.add('on');
+    q('fsAdFrame').innerHTML = '<div id="fsAdPlayer"></div>';
+    q('fsAdBar').style.width = '0%';
+    q('fsAdTime').textContent = '0:00 / ' + fmt(HINT_SECONDS);
+    q('fsAdBack').style.display = 'none';
+    q('fsAdPlay').style.display = 'none';
+    note('Poora video dekho — khatam hone par hint milega');
+    try { history.pushState({ fsAd: 1 }, ''); } catch (e) {}
+    ensureAPI(function () {
+      player = new window.YT.Player('fsAdPlayer', {
+        videoId: HINT_SHORT,
+        playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1, playsinline: 1, disablekb: 1, fs: 0, iv_load_policy: 3 },
+        events: {
+          onReady: function (e) { try { e.target.playVideo(); } catch (err) {} startPoll(); },
+          onStateChange: function (e) {
+            if (e.data === 1) q('fsAdPlay').style.display = 'none';
+            if (e.data === 0) unlock();
+          },
+          onError: function () { fail('Yeh video embed nahin ho raha — internet ya video badlo'); }
+        }
+      });
+    });
   }
 
-  /* wapas aane par: kitna waqt gaya */
-  function checkReturn() {
-    var run = readRun();
-    if (!run) { grantPending(); return; }
-    var secs = (Date.now() - run.t0) / 1000;
-    setRun(null);
-    if (secs >= (run.dur || HINT_SECONDS) - 2) {
-      try { localStorage.setItem(K_WIN, '1'); } catch (e) {}
-      grantPending();
-      toast('Video poora — hint mil gaya');
-    } else if (secs > 4) {
-      toast('Video poora nahin dekha — dobara try karo');
-    }
+  function ensureAPI(cb) {
+    if (window.YT && window.YT.Player) return cb();
+    pending.push(cb);
+    if (loading) return;
+    loading = true;
+    window.onYouTubeIframeAPIReady = function () {
+      var p = pending; pending = [];
+      p.forEach(function (f) { try { f(); } catch (e) {} });
+    };
+    var s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = function () { fail('Video load nahi hua — internet check karo'); };
+    document.head.appendChild(s);
+    setTimeout(function () {
+      if (!(window.YT && window.YT.Player)) fail('Video load nahi hua — internet check karo');
+    }, 8000);
   }
 
-  function grantPending() {
-    var win = null;
-    try { win = localStorage.getItem(K_WIN); } catch (e) {}
-    if (!win) return;
-    try { localStorage.removeItem(K_WIN); } catch (e) {}
+  function startPoll() {
+    if (poll) clearInterval(poll);
+    poll = setInterval(function () {
+      if (!player || !player.getDuration) return;
+      var d = player.getDuration() || HINT_SECONDS, t = player.getCurrentTime() || 0;
+      if (!d) return;
+      q('fsAdBar').style.width = Math.max(0, Math.min(100, t / d * 100)).toFixed(1) + '%';
+      q('fsAdTime').textContent = fmt(t) + ' / ' + fmt(d);
+      if (!backOn && t >= d - 2) {
+        backOn = true;
+        q('fsAdBack').style.display = 'inline-flex';
+        note('Aakhri 2 second — back mil gaya');
+      }
+      if (t >= d - 0.35 && d > 1) unlock();
+    }, 250);
+  }
+
+  function stopAll() {
+    if (poll) { clearInterval(poll); poll = null; }
+    try { if (player && player.stopVideo) player.stopVideo(); } catch (e) {}
+    try { if (player && player.destroy) player.destroy(); } catch (e) {}
+    player = null;
+  }
+
+  function closeVideo() {
+    stopAll();
+    q('fsAdVid').classList.remove('on');
+    q('fsAdFrame').innerHTML = '';
+    q('fsAdBack').style.display = 'none';
+  }
+
+  function unlock() {
+    if (gave) return;
+    gave = true;
+    closeVideo();
     if (window.NXJUNGLE) window.NXJUNGLE.hint();
+    if (window.NX && NX.toast) NX.toast('Video poora — hint mil gaya');
+  }
+
+  function fail(msg) {
+    gave = true;
+    closeVideo();
+    if (window.NX && NX.toast) NX.toast(msg || 'Internet chahiye — hint ke liye video chalta hai');
   }
 
   function tap() {
-    if (!online()) { toast('Internet chahiye — hint ke liye YouTube video chalta hai'); return; }
+    if (!online()) { if (window.NX && NX.toast) NX.toast('Internet chahiye — hint ke liye video chalta hai'); return; }
     openSheet();
   }
 
@@ -3712,15 +3779,26 @@ window.NXQAUDIO = {
     var b = q('fsHint');
     if (b) b.addEventListener('click', tap);
     var go = q('fsAdGo');
-    if (go) go.addEventListener('click', goVideo);
+    if (go) go.addEventListener('click', openVideo);
     var no = q('fsAdNo');
     if (no) no.addEventListener('click', closeSheet);
-    checkReturn();
-    window.addEventListener('pageshow', function (e) { if (e.persisted) checkReturn(); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkReturn(); });
+    var p = q('fsAdPlay');
+    if (p) p.addEventListener('click', function () {
+      try { player.playVideo(); } catch (e) {}
+      p.style.display = 'none';
+    });
+    var bk = q('fsAdBack');
+    if (bk) bk.addEventListener('click', function () { unlock(); });
+    window.addEventListener('popstate', function () {
+      var v = q('fsAdVid');
+      if (!v || !v.classList.contains('on')) return;
+      if (backOn) { unlock(); return; }
+      try { history.pushState({ fsAd: 1 }, ''); } catch (e) {}
+      if (window.NX && NX.toast) NX.toast('Video poora karo — phir back milega');
+    });
   });
 
-  window.NXHINT = { check: checkReturn, url: HINT_URL };
+  window.NXHINT = { open: openVideo, short: HINT_SHORT };
 })();
 
 </script>
