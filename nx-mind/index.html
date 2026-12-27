@@ -310,6 +310,7 @@ body{
 
 /* quiz: padhna band karo button */
 .qbox.quiz .speaker.stop{right:58px;font-size:11px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#e9dcc0}
+.clockchip.wait{opacity:.45}
 
 </style>
 </head>
@@ -577,8 +578,8 @@ body{
 /* NX Mind — storage, daily score, streak, sound */
 (function () {
   var KEY = 'nxmind.v1';
-  var VERSION = '1.0.8';
-  var VERSIONCODE = 9;
+  var VERSION = '1.0.9';
+  var VERSIONCODE = 10;
   var native = (typeof window.NXNative !== 'undefined') ? window.NXNative : null;
 
   function readRaw() {
@@ -3387,7 +3388,7 @@ window.NXQAUDIO = {
   ];
 
   var TOTAL = 15;
-  var st = { on: false, list: [], i: 0, score: 0, lock: false, voice: true, left: 0, timer: null, missed: [] };
+  var st = { on: false, list: [], i: 0, score: 0, lock: false, voice: true, left: 0, timer: null, missed: [], timing: false };
 
   /* easy -> hard ladder: first third of each group is easy, then medium, then hard */
   (function tag() {
@@ -3458,9 +3459,9 @@ window.NXQAUDIO = {
   }
 
   /* ek list ko ek ke baad ek bolo: [{t:'text', gap:500}, ...] */
-  function saySeq(list) {
+  function saySeq(list, onDone) {
     stopSay();
-    if (!st.voice || !list || !list.length) return;
+    if (!st.voice || !list || !list.length) { if (onDone) onDone(); return; }
     if (!audio) audio = q('quizAudio');
     var my = ++say.token;
     var map = window.NXQAUDIO || {};
@@ -3470,6 +3471,7 @@ window.NXQAUDIO = {
     function finish() {
       if (my !== say.token) return;
       stopBtn(false);
+      if (onDone) onDone();
     }
     function next() {
       if (my !== say.token) return;
@@ -3519,16 +3521,16 @@ window.NXQAUDIO = {
   }
 
   /* sawaal + char option, beech me halka pause */
-  function readQuestion() {
+  function readQuestion(onDone) {
     var item = st.list[st.i];
-    if (!item) return;
+    if (!item) { if (onDone) onDone(); return; }
     var L = ['A', 'B', 'C', 'D'];
     var blob = item.o.map(function (o, idx) { return 'Option ' + L[idx] + ', ' + o; }).join('. ') + '.';
     var map = window.NXQAUDIO || {};
     if (map[item.q]) {
-      saySeq([{ t: item.q, gap: 520 }, { t: blob, gap: 0 }]);
+      saySeq([{ t: item.q, gap: 520 }, { t: blob, gap: 0 }], onDone);
     } else {
-      saySeq([{ t: item.q + ' ' + blob, gap: 0 }]);
+      saySeq([{ t: item.q + ' ' + blob, gap: 0 }], onDone);
     }
   }
   function voiceNote() {
@@ -3624,6 +3626,22 @@ window.NXQAUDIO = {
   function clearTimer() {
     clearInterval(st.timer);
     st.timer = null;
+    st.timing = false;
+  }
+
+  /* timer padhna khatam hone ke baad shuru hota hai */
+  function beginTiming() {
+    if (!st.on || st.lock || st.timing) return;
+    startTimer();
+  }
+
+  function waitChip() {
+    var chip = q('quizClock');
+    if (!chip) return;
+    var lim = limitFor(st.i);
+    if (!lim) { chip.textContent = 'no timer'; chip.className = 'clockchip free'; return; }
+    chip.textContent = lim + 's';
+    chip.className = 'clockchip wait';
   }
 
   function startTimer() {
@@ -3633,6 +3651,7 @@ window.NXQAUDIO = {
     if (!chip) return;
     if (!lim) { chip.textContent = 'no timer'; chip.className = 'clockchip free'; return; }
     st.left = lim;
+    st.timing = true;
     chip.className = 'clockchip';
     chip.textContent = lim + 's';
     st.timer = setInterval(function () {
@@ -3685,9 +3704,14 @@ window.NXQAUDIO = {
       box.appendChild(b);
     });
     ladder();
-    startTimer();
+    st.timing = false;
+    waitChip();
     voiceNote();
-    readQuestion();
+    if (st.voice) {
+      readQuestion(function () { beginTiming(); });
+    } else {
+      beginTiming();
+    }
   }
 
   function answer(idx, btn) {
@@ -3797,12 +3821,12 @@ window.NXQAUDIO = {
       readQuestion();
     });
     var stp = q('quizStop');
-    if (stp) stp.addEventListener('click', function () { stopSay(); NX.sfx('tap'); });
+    if (stp) stp.addEventListener('click', function () { stopSay(); beginTiming(); NX.sfx('tap'); });
     var mute = q('quizMute');
     if (mute) mute.addEventListener('click', function () {
       st.voice = !st.voice;
       mute.textContent = st.voice ? '🔊' : '🔇';
-      if (!st.voice) stop();
+      if (!st.voice) { stopSay(); beginTiming(); }
       NX.sfx('tap');
     });
     window.addEventListener('online', voiceNote);
@@ -3817,6 +3841,7 @@ window.NXQAUDIO = {
       q('quizPlay').style.display = 'none';
       q('quizNum').textContent = 'Sawaal 1 / ' + TOTAL;
       q('quizScoreTop').textContent = '0 sahi';
+      waitChip();
       voiceNote();
       bankNote();
     }
