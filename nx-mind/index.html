@@ -520,7 +520,8 @@ body{
     <div class="ladder" id="quizLadder"></div>
     <div class="panel center" id="quizIntro">
       <div class="small muted">Har sawaal ek ladki ki awaaz me sunai dega, aur char option honge &mdash; ek sahi.
-        Poora ladder: 15 sawaal, shuru ke aasan aur phir dheere-dheere mushkil. Jawab dene ke baad do-teen second ka pause hoga, phir ladki ki awaaz me sahi ya galat bata degi. GK aur cricket, dono mila jula.</div>
+        Poora ladder: 15 sawaal, shuru ke aasan aur phir dheere-dheere mushkil. Jawab dene ke baad do-teen second ka pause hoga, phir ladki ki awaaz me sahi ya galat bata degi. GK, cricket aur maths, sab mila jula. Jo sawaal galat honge woh thodi der baad phir poochhe jayenge.</div>
+      <div class="small muted" id="quizBankNote" style="margin-top:10px"></div>
       <div class="small muted" id="quizVoiceNote" style="margin-top:10px"></div>
       <button class="btn mt" id="quizStart">Shuru karo</button>
     </div>
@@ -572,8 +573,8 @@ body{
 /* NX Mind — storage, daily score, streak, sound */
 (function () {
   var KEY = 'nxmind.v1';
-  var VERSION = '1.0.6';
-  var VERSIONCODE = 7;
+  var VERSION = '1.0.7';
+  var VERSIONCODE = 8;
   var native = (typeof window.NXNative !== 'undefined') ? window.NXNative : null;
 
   function readRaw() {
@@ -1949,7 +1950,7 @@ body{
     });
   });
 
-  window.NXAI = { open: open, ask: ask };
+  window.NXAI = { open: open, ask: ask, raw: post };
 })();
 
 </script>
@@ -2011,6 +2012,776 @@ window.NXQAUDIO = {
   "गलत है": "data:audio/mpeg;base64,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",
   "समय खत्म": "data:audio/mpeg;base64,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VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zMMS+AAADSAAAAABVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zMsS9AAADSAAAAABVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8zDEvgAAA0gAAAAAVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8zDEvgAAA0gAAAAAVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8zLEvQAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MwxL4AAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MwxL4AAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"
 };
+</script>
+<script>
+/* js/qbank.js */
+/* NX Mind — question bank. Sawaal structured data se bante hain, hand-written list se nahi. */
+(function () {
+  'use strict';
+
+  /* ---------- seeded random (taaki bank har load par same rahe) ---------- */
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pickN(arr, n, r) {
+    var c = arr.slice(), out = [];
+    while (out.length < n && c.length) out.push(c.splice(Math.floor(r() * c.length), 1)[0]);
+    return out;
+  }
+
+  /* ---------- duniya ke desh: [naam, rajdhani, currency, mahadeep, level] ---------- */
+  var C = [
+    ['भारत','नई दिल्ली','भारतीय रुपया','एशिया',1],
+    ['अमेरिका','वाशिंगटन डीसी','अमेरिकी डॉलर','उत्तरी अमेरिका',1],
+    ['ब्रिटेन','लंदन','पाउंड','यूरोप',1],
+    ['फ्रांस','पेरिस','यूरो','यूरोप',1],
+    ['जापान','टोक्यो','येन','एशिया',1],
+    ['चीन','बीजिंग','युआन','एशिया',1],
+    ['रूस','मॉस्को','रूबल','यूरोप',1],
+    ['जर्मनी','बर्लिन','यूरो','यूरोप',1],
+    ['इटली','रोम','यूरो','यूरोप',1],
+    ['कनाडा','ओटावा','कनाडाई डॉलर','उत्तरी अमेरिका',1],
+    ['ऑस्ट्रेलिया','कैनबरा','ऑस्ट्रेलियाई डॉलर','ऑस्ट्रेलिया',1],
+    ['पाकिस्तान','इस्लामाबाद','पाकिस्तानी रुपया','एशिया',1],
+    ['मिस्र','काहिरा','मिस्री पाउंड','अफ्रीका',1],
+    ['ब्राज़ील','ब्रासीलिया','रियल','दक्षिण अमेरिका',2],
+    ['अर्जेंटीना','ब्यूनस आयर्स','पेसो','दक्षिण अमेरिका',2],
+    ['मेक्सिको','मेक्सिको सिटी','पेसो','उत्तरी अमेरिका',2],
+    ['स्पेन','मैड्रिड','यूरो','यूरोप',2],
+    ['पुर्तगाल','लिस्बन','यूरो','यूरोप',2],
+    ['नीदरलैंड','एम्स्टर्डम','यूरो','यूरोप',2],
+    ['स्विट्ज़रलैंड','बर्न','स्विस फ्रैंक','यूरोप',2],
+    ['स्वीडन','स्टॉकहोम','क्रोना','यूरोप',2],
+    ['ग्रीस','एथेंस','यूरो','यूरोप',2],
+    ['तुर्की','अंकारा','लीरा','एशिया',2],
+    ['सऊदी अरब','रियाद','रियाल','एशिया',2],
+    ['संयुक्त अरब अमीरात','अबू धाबी','दिरहम','एशिया',2],
+    ['बांग्लादेश','ढाका','टका','एशिया',2],
+    ['नेपाल','काठमांडू','नेपाली रुपया','एशिया',2],
+    ['श्रीलंका','श्री जयवर्धनेपुरा कोटे','श्रीलंकाई रुपया','एशिया',2],
+    ['थाईलैंड','बैंकॉक','बात','एशिया',2],
+    ['मलेशिया','कुआलालंपुर','रिंगिट','एशिया',2],
+    ['सिंगापुर','सिंगापुर','सिंगापुर डॉलर','एशिया',2],
+    ['दक्षिण कोरिया','सियोल','वॉन','एशिया',2],
+    ['अफगानिस्तान','काबुल','अफगानी','एशिया',2],
+    ['दक्षिण अफ्रीका','प्रिटोरिया','रैंड','अफ्रीका',2],
+    ['न्यूजीलैंड','वेलिंगटन','न्यूजीलैंड डॉलर','ऑस्ट्रेलिया',2],
+    ['बेल्जियम','ब्रसेल्स','यूरो','यूरोप',3],
+    ['ऑस्ट्रिया','वियना','यूरो','यूरोप',3],
+    ['नॉर्वे','ओस्लो','क्रोन','यूरोप',3],
+    ['डेनमार्क','कोपेनहेगन','क्रोन','यूरोप',3],
+    ['फिनलैंड','हेलसिंकी','यूरो','यूरोप',3],
+    ['पोलैंड','वारसॉ','ज़्लॉटी','यूरोप',3],
+    ['आयरलैंड','डबलिन','यूरो','यूरोप',3],
+    ['ईरान','तेहरान','रियाल','एशिया',3],
+    ['इराक','बगदाद','दीनार','एशिया',3],
+    ['कतर','दोहा','रियाल','एशिया',3],
+    ['इज़राइल','यरुशलम','शेकेल','एशिया',3],
+    ['भूटान','थिम्पू','न्गुलत्रुम','एशिया',3],
+    ['म्यांमार','नायप्यीदॉ','क्यात','एशिया',3],
+    ['वियतनाम','हनोई','डोंग','एशिया',3],
+    ['इंडोनेशिया','जकार्ता','रुपिया','एशिया',3],
+    ['फिलीपींस','मनीला','पेसो','एशिया',3],
+    ['उत्तर कोरिया','प्योंगयांग','वॉन','एशिया',3],
+    ['मंगोलिया','उलानबातर','तुगरिक','एशिया',3],
+    ['नाइजीरिया','अबुजा','नाइरा','अफ्रीका',3],
+    ['केन्या','नैरोबी','शिलिंग','अफ्रीका',3],
+    ['इथियोपिया','अदिस अबाबा','बिर','अफ्रीका',3],
+    ['घाना','अक्रा','सेडी','अफ्रीका',3],
+    ['मोरक्को','रबात','दिरहम','अफ्रीका',3],
+    ['तंजानिया','दोदोमा','शिलिंग','अफ्रीका',3],
+    ['युगांडा','कंपाला','शिलिंग','अफ्रीका',3],
+    ['अल्जीरिया','अल्जीयर्स','दीनार','अफ्रीका',3],
+    ['सूडान','खार्तूम','पाउंड','अफ्रीका',3],
+    ['सेनेगल','डकार','फ्रैंक','अफ्रीका',3],
+    ['ज़ाम्बिया','लुसाका','क्वाचा','अफ्रीका',3],
+    ['ज़िम्बाब्वे','हरारे','डॉलर','अफ्रीका',3],
+    ['क्यूबा','हवाना','पेसो','उत्तरी अमेरिका',3],
+    ['चिली','सैंटियागो','पेसो','दक्षिण अमेरिका',3],
+    ['पेरू','लीमा','सोल','दक्षिण अमेरिका',3],
+    ['कोलंबिया','बोगोटा','पेसो','दक्षिण अमेरिका',3],
+    ['वेनेजुएला','काराकस','बोलीवर','दक्षिण अमेरिका',3],
+    ['हंगरी','बुडापेस्ट','फोरिंट','यूरोप',3],
+    ['चेक गणराज्य','प्राग','कोरुना','यूरोप',3],
+    ['रोमानिया','बुखारेस्ट','ल्यू','यूरोप',3],
+    ['यूक्रेन','कीव','ह्रिव्निया','यूरोप',3],
+    ['बुल्गारिया','सोफिया','लेव','यूरोप',3],
+    ['क्रोएशिया','ज़ाग्रेब','यूरो','यूरोप',3],
+    ['कजाकिस्तान','अस्ताना','तेंगे','एशिया',3],
+    ['उज़्बेकिस्तान','ताशकंद','सोम','एशिया',3],
+    ['अजरबैजान','बाकू','मनात','एशिया',3],
+    ['जॉर्जिया','त्बिलिसी','लारी','एशिया',3],
+    ['लेबनान','बेरूत','पाउंड','एशिया',3],
+    ['जॉर्डन','अम्मान','दीनार','एशिया',3],
+    ['कुवैत','कुवैत सिटी','दीनार','एशिया',3],
+    ['ओमान','मस्कट','रियाल','एशिया',3],
+    ['सीरिया','दमिश्क','पाउंड','एशिया',3],
+    ['लीबिया','त्रिपोली','दीनार','अफ्रीका',3],
+    ['सोमालिया','मोगादिशु','शिलिंग','अफ्रीका',3],
+    ['नामीबिया','विंडहोक','डॉलर','अफ्रीका',3]
+  ];
+
+  /* ---------- bharat ke rajya: [rajya, rajdhani, level] ---------- */
+  var S = [
+    ['आंध्र प्रदेश','अमरावती',2],['अरुणाचल प्रदेश','ईटानगर',3],['असम','दिसपुर',3],
+    ['बिहार','पटना',2],['छत्तीसगढ़','रायपुर',2],['गोवा','पणजी',3],
+    ['गुजरात','गांधीनगर',2],['हरियाणा','चंडीगढ़',3],['हिमाचल प्रदेश','शिमला',2],
+    ['झारखंड','रांची',2],['कर्नाटक','बेंगलुरु',2],['केरल','तिरुवनंतपुरम',2],
+    ['मध्य प्रदेश','भोपाल',2],['महाराष्ट्र','मुंबई',1],['मणिपुर','इंफाल',3],
+    ['मेघालय','शिलांग',3],['मिज़ोरम','आइजोल',3],['नागालैंड','कोहिमा',3],
+    ['ओडिशा','भुवनेश्वर',2],['पंजाब','चंडीगढ़',3],['राजस्थान','जयपुर',1],
+    ['सिक्किम','गंगटोक',3],['तमिलनाडु','चेन्नई',2],['तेलंगाना','हैदराबाद',2],
+    ['त्रिपुरा','अगरतला',3],['उत्तर प्रदेश','लखनऊ',1],['उत्तराखंड','देहरादून',3],
+    ['पश्चिम बंगाल','कोलकाता',2]
+  ];
+
+  /* ---------- elements: [naam, symbol, atomic number, metal/gas/nonmetal, level] ---------- */
+  var E = [
+    ['हाइड्रोजन','H',1,'गैस',1],['हीलियम','He',2,'गैस',1],['लिथियम','Li',3,'धातु',2],
+    ['बेरिलियम','Be',4,'धातु',3],['बोरॉन','B',5,'अधातु',3],['कार्बन','C',6,'अधातु',1],
+    ['नाइट्रोजन','N',7,'गैस',1],['ऑक्सीजन','O',8,'गैस',1],['फ्लोरीन','F',9,'गैस',2],
+    ['नियॉन','Ne',10,'गैस',2],['सोडियम','Na',11,'धातु',2],['मैग्नीशियम','Mg',12,'धातु',2],
+    ['एल्युमिनियम','Al',13,'धातु',2],['सिलिकॉन','Si',14,'अधातु',3],['फॉस्फोरस','P',15,'अधातु',2],
+    ['सल्फर','S',16,'अधातु',2],['क्लोरीन','Cl',17,'गैस',3],['आर्गन','Ar',18,'गैस',3],
+    ['पोटैशियम','K',19,'धातु',2],['कैल्शियम','Ca',20,'धातु',1],['टाइटेनियम','Ti',22,'धातु',3],
+    ['क्रोमियम','Cr',24,'धातु',3],['मैंगनीज़','Mn',25,'धातु',3],['आयरन','Fe',26,'धातु',1],
+    ['कोबाल्ट','Co',27,'धातु',3],['निकल','Ni',28,'धातु',3],['कॉपर','Cu',29,'धातु',1],
+    ['ज़िंक','Zn',30,'धातु',2],['ब्रोमीन','Br',35,'अधातु',3],['सिल्वर','Ag',47,'धातु',1],
+    ['टिन','Sn',50,'धातु',2],['आयोडीन','I',53,'अधातु',2],['बेरियम','Ba',56,'धातु',3],
+    ['गोल्ड','Au',79,'धातु',1],['मर्करी','Hg',80,'धातु',1],['लेड','Pb',82,'धातु',2],
+    ['यूरेनियम','U',92,'धातु',2],['प्लूटोनियम','Pu',94,'धातु',3],['टंगस्टन','W',74,'धातु',3],
+    ['प्लैटिनम','Pt',78,'धातु',2]
+  ];
+
+  /* ---------- cricketers: [naam, desh, ipl team, level] ---------- */
+  var K = [
+    ['विराट कोहली','भारत','रॉयल चैलेंजर्स बैंगलोर',1],
+    ['रोहित शर्मा','भारत','मुंबई इंडियंस',1],
+    ['सचिन तेंदुलकर','भारत','मुंबई इंडियंस',1],
+    ['एमएस धोनी','भारत','चेन्नई सुपर किंग्स',1],
+    ['युवराज सिंह','भारत','पंजाब किंग्स',2],
+    ['सौरव गांगुली','भारत','कोलकाता नाइट राइडर्स',2],
+    ['राहुल द्रविड़','भारत','राजस्थान रॉयल्स',2],
+    ['जसप्रीत बुमराह','भारत','मुंबई इंडियंस',2],
+    ['हार्दिक पांड्या','भारत','मुंबई इंडियंस',2],
+    ['ऋषभ पंत','भारत','दिल्ली कैपिटल्स',2],
+    ['केएल राहुल','भारत','लखनऊ सुपर जायंट्स',2],
+    ['शुभमन गिल','भारत','गुजरात टाइटन्स',2],
+    ['रवींद्र जडेजा','भारत','चेन्नई सुपर किंग्स',2],
+    ['सूर्यकुमार यादव','भारत','मुंबई इंडियंस',2],
+    ['शिखर धवन','भारत','पंजाब किंग्स',3],
+    ['गौतम गंभीर','भारत','कोलकाता नाइट राइडर्स',3],
+    ['वीरेंद्र सहवाग','भारत','दिल्ली डेयरडेविल्स',3],
+    ['मोहम्मद शमी','भारत','गुजरात टाइटन्स',3],
+    ['अजिंक्य रहाणे','भारत','चेन्नई सुपर किंग्स',3],
+    ['रविचंद्रन अश्विन','भारत','राजस्थान रॉयल्स',3],
+    ['स्टीव स्मिथ','ऑस्ट्रेलिया','दिल्ली कैपिटल्स',2],
+    ['डेविड वॉर्नर','ऑस्ट्रेलिया','दिल्ली कैपिटल्स',2],
+    ['पैट कमिंस','ऑस्ट्रेलिया','सनराइज़र्स हैदराबाद',2],
+    ['ग्लेन मैक्सवेल','ऑस्ट्रेलिया','रॉयल चैलेंजर्स बैंगलोर',2],
+    ['शेन वॉर्न','ऑस्ट्रेलिया','राजस्थान रॉयल्स',2],
+    ['मिशेल स्टार्क','ऑस्ट्रेलिया','कोलकाता नाइट राइडर्स',3],
+    ['रिकी पोंटिंग','ऑस्ट्रेलिया','मुंबई इंडियंस',3],
+    ['केन विलियमसन','न्यूजीलैंड','सनराइज़र्स हैदराबाद',2],
+    ['ट्रेंट बोल्ट','न्यूजीलैंड','राजस्थान रॉयल्स',3],
+    ['रॉस टेलर','न्यूजीलैंड','राजस्थान रॉयल्स',3],
+    ['बाबर आज़म','पाकिस्तान','पेशावर ज़ाल्मी',2],
+    ['शाहीन अफरीदी','पाकिस्तान','लाहौर कलंदर्स',3],
+    ['मोहम्मद रिज़वान','पाकिस्तान','मुल्तान सुल्तांस',3],
+    ['क्विंटन डी कॉक','दक्षिण अफ्रीका','लखनऊ सुपर जायंट्स',2],
+    ['फाफ डु प्लेसी','दक्षिण अफ्रीका','रॉयल चैलेंजर्स बैंगलोर',2],
+    ['एबी डिविलियर्स','दक्षिण अफ्रीका','रॉयल चैलेंजर्स बैंगलोर',1],
+    ['कागिसो रबाडा','दक्षिण अफ्रीका','राजस्थान रॉयल्स',3],
+    ['लसिथ मलिंगा','श्रीलंका','मुंबई इंडियंस',2],
+    ['कुमार संगकारा','श्रीलंका','राजस्थान रॉयल्स',3],
+    ['मुथैया मुरलीधरन','श्रीलंका','चेन्नई सुपर किंग्स',3],
+    ['जो रूट','इंग्लैंड','राजस्थान रॉयल्स',2],
+    ['बेन स्टोक्स','इंग्लैंड','चेन्नई सुपर किंग्स',2],
+    ['जोस बटलर','इंग्लैंड','राजस्थान रॉयल्स',2],
+    ['शाकिब अल हसन','बांग्लादेश','कोलकाता नाइट राइडर्स',3],
+    ['राशिद खान','अफगानिस्तान','गुजरात टाइटन्स',2],
+    ['मोहम्मद नबी','अफगानिस्तान','मुंबई इंडियंस',3]
+  ];
+
+  /* ---------- hand-written facts: [sawaal, sahi, galat1, galat2, galat3, level, type] ---------- */
+  var F = [
+    /* science + body */
+    ['सौर मंडल का सबसे बड़ा ग्रह कौन सा है?','बृहस्पति','शुक्र','मंगल','शनि',1,'gk'],
+    ['सूर्य के सबसे नज़दीक कौन सा ग्रह है?','बुध','शुक्र','पृथ्वी','मंगल',1,'gk'],
+    ['सबसे छोटा ग्रह कौन सा है?','बुध','मंगल','शुक्र','प्लूटो',1,'gk'],
+    ['पानी का रासायनिक सूत्र क्या है?','H2O','CO2','O2','NaCl',1,'gk'],
+    ['मानव शरीर में कितनी हड्डियाँ होती हैं?','206','186','216','226',1,'gk'],
+    ['प्रकाश की गति लगभग कितनी है?','3 लाख किमी प्रति सेकंड','30 हजार किमी प्रति सेकंड','3 हजार किमी प्रति सेकंड','3 करोड़ किमी प्रति सेकंड',1,'gk'],
+    ['एक घंटे में कितने सेकंड होते हैं?','3600','600','1200','2400',1,'gk'],
+    ['खून को शुद्ध करने का काम कौन सा अंग करता है?','गुर्दा','दिल','फेफड़े','लिवर',2,'gk'],
+    ['शरीर की सबसे बड़ी हड्डी कौन सी है?','फीमर','टिबिया','ह्यूमरस','रेडियस',2,'gk'],
+    ['शरीर का सबसे बड़ा अंग (अंदरूनी) कौन सा है?','लिवर','दिल','फेफड़ा','गुर्दा',2,'gk'],
+    ['दिल एक मिनट में आम तौर पर कितनी बार धड़कता है?','72 बार','32 बार','120 बार','200 बार',2,'gk'],
+    ['इंसान के शरीर में कितने दांत होते हैं (बड़े होकर)?','32','28','36','24',1,'gk'],
+    ['खून का रंग लाल किस वजह से होता है?','हीमोग्लोबिन','प्लाज्मा','प्लेटलेट','श्वेत रक्त कोशिका',2,'gk'],
+    ['पौधे हवा से कौन सी गैस लेते हैं?','कार्बन डाइऑक्साइड','ऑक्सीजन','नाइट्रोजन','हाइड्रोजन',1,'gk'],
+    ['पृथ्वी का एक चक्कर सूर्य के चारों ओर कितने दिन में पूरा होता है?','365 दिन','300 दिन','400 दिन','180 दिन',1,'gk'],
+    ['चंद्रमा पर सबसे पहले कौन पहुँचा था?','नील आर्मस्ट्रांग','यूरी गागरिन','बज़ एल्ड्रिन','एडविन हबल',1,'gk'],
+    ['अंतरिक्ष में जाने वाला पहला इंसान कौन था?','यूरी गागरिन','नील आर्मस्ट्रांग','राकेश शर्मा','जॉन ग्लेन',2,'gk'],
+    ['अंतरिक्ष में जाने वाला पहला भारतीय कौन था?','राकेश शर्मा','कल्पना चावला','सुनीता विलियम्स','विक्रम साराभाई',2,'gk'],
+    ['सूर्य किस तरह का तारा है?','पीला बौना तारा','लाल दानव','सफेद बौना','नीला दानव',3,'gk'],
+    ['दूध से दही बनाने में कौन सा जीवाणु मदद करता है?','लैक्टोबैसिलस','ई-कोली','साल्मोनेला','टिटैनस',3,'gk'],
+    ['बर्फ पानी पर क्यों तैरती है?','उसका घनत्व पानी से कम है','उसका घनत्व पानी से ज़्यादा है','बर्फ हल्की गैस है','बर्फ में हवा नहीं होती',2,'gk'],
+    ['आग बुझाने के लिए सबसे अच्छा क्या है?','ऑक्सीजन हटाना','हवा देना','तेल डालना','कागज़ डालना',2,'gk'],
+    ['बिजली के बल्ब में कौन सी गैस भरी जाती है?','आर्गन','ऑक्सीजन','हाइड्रोजन','कार्बन डाइऑक्साइड',3,'gk'],
+    ['मनुष्य का सामान्य शरीर तापमान कितना होता है?','37 डिग्री सेल्सियस','30 डिग्री सेल्सियस','42 डिग्री सेल्सियस','25 डिग्री सेल्सियस',1,'gk'],
+    ['कंप्यूटर का दिमाग़ किसे कहा जाता है?','CPU','मॉनिटर','कीबोर्ड','हार्ड डिस्क',1,'gk'],
+    ['इंटरनेट पर पेज देखने के प्रोग्राम को क्या कहते हैं?','ब्राउज़र','सर्वर','राउटर','मॉडेम',1,'gk'],
+    ['1 किलोबाइट में कितने बाइट होते हैं?','1024','100','1000','512',2,'gk'],
+    ['WWW का पूरा नाम क्या है?','वर्ल्ड वाइड वेब','वर्ल्ड वाइड वेयर','वेब वर्ल्ड वाइड','वाइड वर्ल्ड वेब',2,'gk'],
+    ['कंप्यूटर में डेटा स्थायी रूप से कहाँ रहता है?','हार्ड डिस्क','रैम','प्रोसेसर','मॉनिटर',2,'gk'],
+    ['भारत का पहला कंप्यूटर कहाँ लगा था?','बेंगलुरु','दिल्ली','मुंबई','कोलकाता',3,'gk'],
+    ['सबसे तेज़ इंटरनेट कनेक्शन किसे माना जाता है?','फाइबर','डायल-अप','2जी','3जी',2,'gk'],
+    /* india */
+    ['भारत की राजधानी कौन सी है?','नई दिल्ली','मुंबई','कोलकाता','चेन्नई',1,'gk'],
+    ['ताजमहल किस शहर में है?','आगरा','जयपुर','लखनऊ','भोपाल',1,'gk'],
+    ['भारत का राष्ट्रीय पशु कौन है?','बाघ','हाथी','शेर','मोर',1,'gk'],
+    ['भारत का राष्ट्रीय पक्षी कौन है?','मोर','तोता','कबूतर','बाज',1,'gk'],
+    ['भारत की सबसे लंबी नदी कौन सी है?','गंगा','यमुना','गोदावरी','नर्मदा',1,'gk'],
+    ['भारत का सबसे ऊँचा पर्वत शिखर कौन सा है?','कंचनजंगा','नंदा देवी','कामेट','सतोपंथ',2,'gk'],
+    ['भारत के पहले प्रधानमंत्री कौन थे?','जवाहरलाल नेहरू','सरदार पटेल','लाल बहादुर शास्त्री','राजेंद्र प्रसाद',1,'gk'],
+    ['भारत का संविधान कब लागू हुआ था?','26 जनवरी 1950','15 अगस्त 1947','26 नवंबर 1949','2 अक्टूबर 1948',1,'gk'],
+    ['भारत में सबसे ज़्यादा आबादी वाला राज्य कौन सा है?','उत्तर प्रदेश','महाराष्ट्र','बिहार','मध्य प्रदेश',1,'gk'],
+    ['भारत का सबसे बड़ा राज्य क्षेत्रफल में कौन सा है?','राजस्थान','मध्य प्रदेश','महाराष्ट्र','उत्तर प्रदेश',2,'gk'],
+    ['भारत की मुद्रा का नाम क्या है?','रुपया','टका','दिरहम','रियाल',1,'gk'],
+    ['भारत का राष्ट्रीय गीत कौन सा है?','वंदे मातरम्','जन गण मन','सारे जहाँ से अच्छा','ऐ मेरे वतन',2,'gk'],
+    ['भारत का राष्ट्रीय खेल किसे माना जाता है?','हॉकी','क्रिकेट','कबड्डी','फुटबॉल',1,'gk'],
+    ['भारत का सबसे बड़ा महासागर किनारा वाला शहर कौन सा है?','मुंबई','चेन्नई','कोलकाता','गोवा',3,'gk'],
+    ['भारत में सबसे पहली रेलगाड़ी कब चली थी?','1853','1900','1947','1920',2,'gk'],
+    ['भारत की सबसे ऊँची इमारत कौन सी है?','वर्ल्ड वन','बुर्ज खलीफा','लोटस टावर','इंपीरियल टावर्स',3,'gk'],
+    ['भारत का सबसे बड़ा रेगिस्तान कौन सा है?','थार','सहारा','गोबी','अटाकामा',1,'gk'],
+    ['भारत का सबसे छोटा राज्य क्षेत्रफल में कौन सा है?','गोवा','सिक्किम','त्रिपुरा','मणिपुर',2,'gk'],
+    ['भारत का सबसे लंबा समुद्र तट किस राज्य में है?','गुजरात','तमिलनाडु','केरल','ओडिशा',3,'gk'],
+    ['भारत का पहला राष्ट्रपति कौन थे?','डॉ. राजेंद्र प्रसाद','डॉ. राधाकृष्णन','जाकिर हुसैन','वी.वी. गिरि',2,'gk'],
+    ['भारत में हरियाणा की राजधानी कहाँ है?','चंडीगढ़','गुरुग्राम','फरीदाबाद','अंबाला',2,'gk'],
+    ['भारत की सबसे ऊँची झील कौन सी है?','गुरुडोंगमार','चिल्का','वुलर','सांभर',3,'gk'],
+    ['भारत में सबसे ज़्यादा वर्षा कहाँ होती है?','मेघालय','केरल','असम','गोवा',2,'gk'],
+    ['भारत का सबसे पुराना शहर माना जाता है?','वाराणसी','दिल्ली','पटना','मुंबई',2,'gk'],
+    ['भारत का सबसे बड़ा बंदरगाह कौन सा है?','मुंबई','चेन्नई','कोलकाता','कोच्चि',3,'gk'],
+    ['भारत में सबसे ज़्यादा चाय किस राज्य में बनती है?','असम','केरल','पश्चिम बंगाल','तमिलनाडु',2,'gk'],
+    ['भारत की सबसे लंबी सुरंग कौन सी है?','अटल सुरंग','जवाहर सुरंग','केबीआर सुरंग','पीर पंजाल',3,'gk'],
+    ['भारत का राष्ट्रीय फल कौन सा है?','आम','केला','सेब','अमरूद',1,'gk'],
+    ['भारत का राष्ट्रीय फूल कौन सा है?','कमल','गुलाब','सूरजमुखी','चमेली',1,'gk'],
+    ['भारत का राष्ट्रीय वृक्ष कौन सा है?','बरगद','आम','नीम','पीपल',2,'gk'],
+    ['भारत का सबसे पुराना पर्वत कौन सा है?','अरावली','हिमालय','विंध्य','सतपुड़ा',2,'gk'],
+    ['भारत का सबसे ऊँचा झरना कौन सा है?','जोग','दूधसागर','चित्रकूट','नोहकलिकाई',3,'gk'],
+    ['भारत में हीरे की सबसे बड़ी खदान कहाँ है?','मध्य प्रदेश','राजस्थान','आंध्र प्रदेश','छत्तीसगढ़',3,'gk'],
+    ['भारत का सबसे बड़ा तालाब कौन सा है?','चिल्का','सांभर','वुलर','लोकतक',3,'gk'],
+    ['भारत में सबसे पहला विश्वविद्यालय कहाँ था?','नालंदा','तक्षशिला','विक्रमशिला','उज्जैन',3,'gk'],
+    ['भारत का सबसे बड़ा राज्य आबादी में (2011 में) कौन था?','उत्तर प्रदेश','महाराष्ट्र','बिहार','पश्चिम बंगाल',1,'gk'],
+    ['भारत का सबसे प्रसिद्ध स्मारक जो प्रेम का प्रतीक है?','ताजमहल','कुतुब मीनार','इंडिया गेट','लाल किला',1,'gk'],
+    ['कुतुब मीनार किस शहर में है?','दिल्ली','आगरा','जयपुर','लखनऊ',1,'gk'],
+    ['इंडिया गेट किस शहर में है?','दिल्ली','मुंबई','कोलकाता','चेन्नई',1,'gk'],
+    ['गेटवे ऑफ इंडिया किस शहर में है?','मुंबई','गोवा','चेन्नई','कोच्चि',1,'gk'],
+    ['चारमीनार किस शहर में है?','हैदराबाद','दिल्ली','आगरा','भोपाल',2,'gk']
+  ];
+
+  /* ---------- world + history + cricket + misc ---------- */
+  var F2 = [
+    ['दुनिया का सबसे बड़ा महासागर कौन सा है?','प्रशांत','अटलांटिक','हिंद','आर्कटिक',1,'gk'],
+    ['दुनिया का सबसे बड़ा जानवर कौन है?','नीली व्हेल','हाथी','जिराफ़','शार्क',1,'gk'],
+    ['रेगिस्तान का जहाज़ किसे कहा जाता है?','ऊँट','घोड़ा','हाथी','गधा',1,'gk'],
+    ['दुनिया का सबसे ऊँचा पर्वत कौन सा है?','माउंट एवरेस्ट','के2','कंचनजंगा','मकालू',1,'gk'],
+    ['दुनिया की सबसे लंबी नदी कौन सी है?','नील','अमेज़न','गंगा','यांग्त्ज़े',2,'gk'],
+    ['दुनिया का सबसे बड़ा रेगिस्तान कौन सा है?','सहारा','थार','गोबी','अटाकामा',1,'gk'],
+    ['सात अजूबों में से एक ताजमहल किस देश में है?','भारत','पाकिस्तान','ईरान','तुर्की',1,'gk'],
+    ['दुनिया की सबसे ऊँची इमारत कौन सी है?','बुर्ज खलीफा','शंघाई टावर','ताइपे 101','वर्ल्ड ट्रेड सेंटर',1,'gk'],
+    ['बुर्ज खलीफा किस शहर में है?','दुबई','अबू धाबी','दोहा','रियाद',2,'gk'],
+    ['दुनिया का सबसे छोटा देश कौन सा है?','वेटिकन सिटी','मोनाको','नाउरू','मालदीव',2,'gk'],
+    ['दुनिया का सबसे बड़ा देश क्षेत्रफल में कौन सा है?','रूस','कनाडा','चीन','अमेरिका',1,'gk'],
+    ['दुनिया में सबसे ज़्यादा आबादी वाला देश कौन सा है?','भारत','चीन','अमेरिका','इंडोनेशिया',1,'gk'],
+    ['संयुक्त राष्ट्र का मुख्यालय कहाँ है?','न्यूयॉर्क','जेनेवा','पेरिस','लंदन',2,'gk'],
+    ['किस देश को सूर्योदय का देश कहा जाता है?','जापान','चीन','कोरिया','ऑस्ट्रेलिया',2,'gk'],
+    ['कंगारू किस देश में पाया जाता है?','ऑस्ट्रेलिया','न्यूजीलैंड','दक्षिण अफ्रीका','ब्राज़ील',1,'gk'],
+    ['पांडा किस देश का जानवर है?','चीन','जापान','नेपाल','भूटान',2,'gk'],
+    ['स्टोनहेंज किस देश में है?','इंग्लैंड','फ्रांस','आयरलैंड','स्कॉटलैंड',3,'gk'],
+    ['मोहनजोदड़ो किस देश में है?','पाकिस्तान','भारत','अफगानिस्तान','ईरान',3,'gk'],
+    ['एफिल टॉवर किस शहर में है?','पेरिस','लंदन','रोम','बर्लिन',1,'gk'],
+    ['कोलोसियम किस शहर में है?','रोम','एथेंस','पेरिस','मैड्रिड',2,'gk'],
+    ['स्टैच्यू ऑफ लिबर्टी किस शहर में है?','न्यूयॉर्क','वाशिंगटन','लॉस एंजिल्स','शिकागो',1,'gk'],
+    ['ग्रेट वॉल किस देश में है?','चीन','जापान','मंगोलिया','कोरिया',1,'gk'],
+    ['पिरामिड किस देश में हैं?','मिस्र','मेक्सिको','सूडान','इराक',1,'gk'],
+    ['दुनिया का सबसे गहरा महासागर कौन सा है?','प्रशांत','हिंद','अटलांटिक','आर्कटिक',3,'gk'],
+    ['सबसे ठंडा महाद्वीप कौन सा है?','अंटार्कटिका','यूरोप','एशिया','उत्तरी अमेरिका',1,'gk'],
+    ['सबसे बड़ा महाद्वीप कौन सा है?','एशिया','अफ्रीका','यूरोप','उत्तरी अमेरिका',1,'gk'],
+    ['दुनिया का सबसे बड़ा द्वीप कौन सा है?','ग्रीनलैंड','मेडागास्कर','बोर्नियो','न्यू गिनी',2,'gk'],
+    ['भूमध्य रेखा कितने महाद्वीपों से गुज़रती है?','तीन','दो','चार','पाँच',3,'gk'],
+    /* history */
+    ['दूसरा विश्व युद्ध कब खत्म हुआ था?','1945','1939','1918','1950',2,'gk'],
+    ['पहला विश्व युद्ध कब शुरू हुआ था?','1914','1918','1939','1905',2,'gk'],
+    ['भारत को आज़ादी कब मिली थी?','15 अगस्त 1947','26 जनवरी 1950','15 अगस्त 1945','26 जनवरी 1947',1,'gk'],
+    ['जलियाँवाला बाग हत्याकांड किस साल हुआ था?','1919','1905','1920','1930',2,'gk'],
+    ['महात्मा गांधी का जन्म कहाँ हुआ था?','पोरबंदर','अहमदाबाद','राजकोट','साबरमती',2,'gk'],
+    ['भारत छोड़ो आंदोलन किस साल शुरू हुआ था?','1942','1930','1920','1946',2,'gk'],
+    ['अशोक चक्र किस राजा ने बनवाया था?','अशोक','चंद्रगुप्त','समुद्रगुप्त','हर्षवर्धन',2,'gk'],
+    ['भारत का पहला स्वतंत्रता संग्राम (सिपाही विद्रोह) किस साल हुआ था?','1857','1757','1942','1885',1,'gk'],
+    ['कांग्रेस की स्थापना किस साल हुई थी?','1885','1905','1857','1920',2,'gk'],
+    ['जवाहरलाल नेहरू का जन्मदिन किस रूप में मनाया जाता है?','बाल दिवस','गणतंत्र दिवस','शिक्षक दिवस','योग दिवस',1,'gk'],
+    ['टीपू सुल्तान किस राज्य के शासक थे?','मैसूर','हैदराबाद','अवध','बंगाल',3,'gk'],
+    ['अकबर का सबसे प्रसिद्ध दरबारी संगीतकार कौन था?','तानसेन','बैजू बावरा','हरिदास','अमीर खुसरो',2,'gk'],
+    ['शाहजहाँ ने ताजमहल किसकी याद में बनवाया था?','मुमताज़ महल','नूरजहाँ','जहाँआरा','रोशनआरा',1,'gk'],
+    ['भारत में मुग़ल साम्राज्य की स्थापना किसने की थी?','बाबर','अकबर','हुमायूँ','शेरशाह',2,'gk'],
+    ['चंद्रगुप्त मौर्य का गुरु कौन था?','चाणक्य','बिंदुसार','अशोक','कनिष्क',2,'gk'],
+    ['रणजीत सिंह किस राज्य के शासक थे?','पंजाब','राजस्थान','गुजरात','बंगाल',3,'gk'],
+    ['स्वामी विवेकानंद ने किस शहर में प्रसिद्ध भाषण दिया था?','शिकागो','लंदन','पेरिस','न्यूयॉर्क',2,'gk'],
+    ['भगत सिंह को फांसी कब दी गई थी?','1931','1929','1935','1942',3,'gk'],
+    ['नेल्सन मंडेला किस देश के नेता थे?','दक्षिण अफ्रीका','नाइजीरिया','केन्या','घाना',1,'gk'],
+    ['अमेरिका के पहले राष्ट्रपति कौन थे?','जॉर्ज वाशिंगटन','अब्राहम लिंकन','जेफरसन','ओबामा',2,'gk'],
+    ['फ्रांस की क्रांति किस साल हुई थी?','1789','1689','1889','1750',3,'gk'],
+    ['चेरनोबिल हादसा किस देश में हुआ था?','यूक्रेन','रूस','बेलारूस','पोलैंड',3,'gk'],
+    ['भारत के पहले उपराष्ट्रपति कौन थे?','डॉ. राधाकृष्णन','नेहरू','राजेंद्र प्रसाद','जाकिर हुसैन',3,'gk'],
+    ['संविधान सभा के अध्यक्ष कौन थे?','डॉ. राजेंद्र प्रसाद','नेहरू','अंबेडकर','पटेल',3,'gk'],
+    ['भारत के संविधान के मुख्य शिल्पकार कौन थे?','डॉ. भीमराव अंबेडकर','नेहरू','पटेल','राजेंद्र प्रसाद',1,'gk'],
+    /* cricket */
+    ['क्रिकेट की एक टीम में कितने खिलाड़ी होते हैं?','11','9','10','12',1,'cricket'],
+    ['एक ओवर में कितनी गेंदें होती हैं?','6','4','5','8',1,'cricket'],
+    ['भारत ने पहला विश्व कप किस साल जीता था?','1983','1975','1996','2011',1,'cricket'],
+    ['सचिन तेंदुलकर ने अंतरराष्ट्रीय क्रिकेट में कितने शतक लगाए?','100','90','95','110',2,'cricket'],
+    ['आईपीएल किस साल शुरू हुआ था?','2008','2005','2007','2010',2,'cricket'],
+    ['किस खिलाड़ी को कप्तान कूल कहा जाता है?','एमएस धोनी','विराट कोहली','रोहित शर्मा','सौरव गांगुली',1,'cricket'],
+    ['विराट कोहली का जन्म किस शहर में हुआ था?','दिल्ली','मुंबई','चंडीगढ़','पुणे',2,'cricket'],
+    ['एक ही ओवर में लगातार तीन गेंदों पर तीन विकेट को क्या कहते हैं?','हैट्रिक','यॉर्कर','गोली','सिक्सर',1,'cricket'],
+    ['मुंबई का मशहूर क्रिकेट स्टेडियम कौन सा है?','वानखेड़े','ईडन गार्डन','चिन्नास्वामी','फिरोज शाह कोटला',2,'cricket'],
+    ['अंतरराष्ट्रीय क्रिकेट में सबसे ज़्यादा रन किसने बनाए हैं?','सचिन तेंदुलकर','रिकी पोंटिंग','कुमार संगकारा','विराट कोहली',1,'cricket'],
+    ['पहला टी20 विश्व कप 2007 में किसने जीता था?','भारत','पाकिस्तान','ऑस्ट्रेलिया','श्रीलंका',1,'cricket'],
+    ['क्रिकेट की गेंद का वज़न लगभग कितना होता है?','156 ग्राम','100 ग्राम','200 ग्राम','250 ग्राम',3,'cricket'],
+    ['दोनों विकेटों के बीच की दूरी कितनी होती है?','22 गज','20 गज','24 गज','26 गज',2,'cricket'],
+    ['2011 का विश्व कप जीतने वाली भारतीय टीम के कप्तान कौन थे?','एमएस धोनी','सचिन तेंदुलकर','युवराज सिंह','विराट कोहली',1,'cricket'],
+    ['क्रिकेट में डक का मतलब क्या होता है?','शून्य पर आउट','शतक','छक्का','रन आउट',1,'cricket'],
+    ['क्रिकेट का सबसे लंबा प्रारूप कौन सा है?','टेस्ट','टी20','वनडे','द हंड्रेड',1,'cricket'],
+    ['अंतरराष्ट्रीय क्रिकेट में सबसे ज़्यादा विकेट किसने लिए हैं?','मुथैया मुरलीधरन','शेन वॉर्न','जेम्स एंडरसन','अनिल कुंबले',2,'cricket'],
+    ['क्रिकेट में एलबीडब्ल्यू का पूरा मतलब क्या है?','लेग बिफोर विकेट','लॉन्ग बाउंड्री वाइड','लेट बैट विनर','लाइन बॉल वाइड',1,'cricket'],
+    ['भारत ने अपना पहला टेस्ट मैच किस साल खेला था?','1932','1928','1936','1947',3,'cricket'],
+    ['एक दिवसीय मैच में आमतौर पर कितने ओवर होते हैं?','50','40','45','60',1,'cricket'],
+    ['युवराज सिंह ने 2007 टी20 विश्व कप के एक मैच में कितने छक्के लगाए थे?','6','4','5','7',2,'cricket'],
+    ['क्रिकेट में विकेट पर कितने स्टंप्स होते हैं?','3','2','4','5',1,'cricket'],
+    ['क्रिकेट में जब गेंद बल्लेबाज़ के पैर पर लगे और वह आउट हो, उसे क्या कहते हैं?','एलबीडब्ल्यू','कैच आउट','रन आउट','स्टंप्ड',1,'cricket'],
+    ['क्रिकेट में सबसे ज़्यादा विश्व कप किस देश ने जीते हैं?','ऑस्ट्रेलिया','भारत','वेस्टइंडीज़','इंग्लैंड',2,'cricket'],
+    ['भारत ने दूसरा विश्व कप किस साल जीता था?','2011','2003','2007','1996',2,'cricket'],
+    ['विश्व कप 2011 का फाइनल किस शहर में खेला गया था?','मुंबई','दिल्ली','कोलकाता','चेन्नई',2,'cricket'],
+    ['रोहित शर्मा ने वनडे में कितने दोहरे शतक लगाए हैं?','3','1','2','4',3,'cricket'],
+    ['किस गेंदबाज़ ने एक ही पारी में 10 विकेट लिए थे?','अनिल कुंबले','शेन वॉर्न','मुरलीधरन','जिम लेकर',3,'cricket'],
+    ['आईपीएल में सबसे ज़्यादा खिताब किस टीम ने जीते हैं?','मुंबई इंडियंस','चेन्नई सुपर किंग्स','कोलकाता नाइट राइडर्स','राजस्थान रॉयल्स',2,'cricket'],
+    ['क्रिकेट में पावरप्ले किस पारी के हिस्से में होता है?','शुरुआती ओवर','आखिरी ओवर','बीच के ओवर','कभी नहीं',2,'cricket'],
+    ['भारत का घरेलू क्रिकेट टूर्नामेंट कौन सा है?','रणजी ट्रॉफी','आईपीएल','बीबीएल','सीपीएल',2,'cricket'],
+    ['क्रिकेट में नो बॉल पर बल्लेबाज़ को कितने रन मिलते हैं (कम से कम)?','1','0','2','4',2,'cricket'],
+    ['वनडे में सबसे तेज़ शतक किसने लगाया था?','एबी डिविलियर्स','सचिन तेंदुलकर','रोहित शर्मा','क्रिस गेल',3,'cricket']
+  ];
+
+  var F3 = [
+    /* sports + awards + misc */
+    ['ओलंपिक खेल कितने साल में एक बार होते हैं?','4 साल','2 साल','3 साल','5 साल',1,'gk'],
+    ['फुटबॉल की एक टीम में कितने खिलाड़ी मैदान में होते हैं?','11','9','10','12',1,'gk'],
+    ['फीफा विश्व कप कितने साल में होता है?','4 साल','2 साल','3 साल','5 साल',1,'gk'],
+    ['भारत को पहला ओलंपिक स्वर्ण किसने दिलाया था?','अभिनव बिंद्रा','मिल्खा सिंह','पी.टी. उषा','सुशील कुमार',2,'gk'],
+    ['कबड्डी में एक टीम में कितने खिलाड़ी होते हैं?','7','5','6','9',2,'gk'],
+    ['हॉकी में गोल के लिए गेंद को क्या कहते हैं?','पक','बॉल','शटल','डिस्क',3,'gk'],
+    ['सचिन तेंदुलकर को भारत रत्न किस साल मिला?','2014','2011','2008','2019',3,'gk'],
+    ['भारत का सर्वोच्च नागरिक सम्मान कौन सा है?','भारत रत्न','पद्म विभूषण','पद्म भूषण','परमवीर चक्र',1,'gk'],
+    ['परमवीर चक्र किस क्षेत्र में दिया जाता है?','सेना','साहित्य','विज्ञान','कला',2,'gk'],
+    ['नोबेल पुरस्कार किस देश से शुरू हुआ था?','स्वीडन','नॉर्वे','अमेरिका','इंग्लैंड',2,'gk'],
+    ['भारत का पहला नोबेल विजेता कौन था?','रवींद्रनाथ टैगोर','सी.वी. रमन','मदर टेरेसा','अमर्त्य सेन',1,'gk'],
+    ['ऑस्कर पुरस्कार किस क्षेत्र में दिया जाता है?','फिल्म','संगीत','खेल','साहित्य',1,'gk'],
+    ['भारत का सबसे बड़ा फिल्म पुरस्कार कौन सा है?','राष्ट्रीय फिल्म पुरस्कार','फिल्मफेयर','आईफा','स्टारडस्ट',2,'gk'],
+    ['दादा साहेब फाल्के पुरस्कार किसे दिया जाता है?','फिल्म जगत','संगीत','खेल','शिक्षा',2,'gk'],
+    ['अशोक चक्र किस काम के लिए दिया जाता है?','बहादुरी','खेल','साहित्य','विज्ञान',2,'gk'],
+    /* units + abbreviations */
+    ['दूरी नापने की सबसे छोटी इकाई कौन सी है?','मिलीमीटर','सेंटीमीटर','मीटर','किलोमीटर',1,'gk'],
+    ['1 किलोमीटर में कितने मीटर होते हैं?','1000','100','10000','500',1,'gk'],
+    ['1 मीटर में कितने सेंटीमीटर होते हैं?','100','10','1000','50',1,'gk'],
+    ['तापमान नापने की इकाई क्या है?','डिग्री','मीटर','लीटर','ग्राम',1,'gk'],
+    ['बिजली की खपत किसमें नापी जाती है?','यूनिट (kWh)','लीटर','न्यूटन','वाट',2,'gk'],
+    ['भारत में वाहन किस तरफ चलते हैं?','बाईं','दाईं','बीच में','दोनों',1,'gk'],
+    ['भारत में राष्ट्रीय राजमार्ग का नंबर किस रंग में लिखा होता है?','पीले','सफेद','लाल','नीले',3,'gk'],
+    ['भारत में आपातकालीन नंबर कौन सा है?','112','100','108','101',2,'gk'],
+    ['भारत की राष्ट्रीय भाषा (राजभाषा) कौन सी है?','हिंदी','अंग्रेज़ी','संस्कृत','उर्दू',2,'gk'],
+    ['भारत में कुल कितने राज्य हैं?','28','29','27','30',2,'gk'],
+    ['भारत में कुल कितने केंद्रशासित प्रदेश हैं?','8','7','9','6',3,'gk'],
+    /* animals + food + nature */
+    ['सबसे तेज़ दौड़ने वाला जानवर कौन है?','चीता','शेर','घोड़ा','कंगारू',1,'gk'],
+    ['सबसे बड़ा स्तनपायी कौन है?','नीली व्हेल','हाथी','जिराफ़','भालू',1,'gk'],
+    ['सबसे लंबी गर्दन वाला जानवर कौन है?','जिराफ़','ऊँट','हाथी','घोड़ा',1,'gk'],
+    ['मधुमक्खी से क्या मिलता है?','शहद','दूध','रेशम','मक्खन',1,'gk'],
+    ['रेशम किससे मिलता है?','रेशम के कीड़े','भेड़','बकरी','गाय',2,'gk'],
+    ['दूध से क्या नहीं बनता?','चीनी','दही','पनीर','मक्खन',2,'gk'],
+    ['भारत में सबसे ज़्यादा कौन सा अनाज उगता है?','चावल','गेहूँ','मक्का','बाजरा',3,'gk'],
+    ['पौधे अपना भोजन किस क्रिया से बनाते हैं?','प्रकाश संश्लेषण','श्वसन','वाष्पीकरण','अपघटन',2,'gk'],
+    ['किस पेड़ को वृक्षों का राजा कहा जाता है?','बरगद','पीपल','नीम','आम',3,'gk'],
+    ['नींबू में कौन सा अम्ल होता है?','सिट्रिक','एसिटिक','लैक्टिक','फॉर्मिक',2,'gk'],
+    ['समुद्री पानी खारा क्यों होता है?','उसमें नमक घुला है','वह गंदा है','उसमें रेत है','उसमें मछलियाँ हैं',1,'gk'],
+    ['बारिश किससे होती है?','बादलों से','नदी से','समुद्र से','हवा से',1,'gk'],
+    ['इंद्रधनुष में कितने रंग होते हैं?','7','5','6','9',1,'gk'],
+    ['सबसे ठंडा पदार्थ कौन सा है?','बर्फ','पानी','भाप','लोहा',1,'gk'],
+    ['सूर्य ग्रह है या तारा?','तारा','ग्रह','उपग्रह','धूमकेतु',1,'gk'],
+    ['पृथ्वी का उपग्रह कौन सा है?','चंद्रमा','सूर्य','मंगल','शुक्र',1,'gk'],
+    ['साल में सबसे छोटा दिन कब होता है (उत्तरी गोलार्ध)?','21 दिसंबर','21 जून','1 जनवरी','21 मार्च',3,'gk'],
+    ['भारत में मानसून आम तौर पर किस महीने से शुरू होता है?','जून','जनवरी','मार्च','अक्टूबर',2,'gk'],
+    ['भारत में सबसे लंबा दिन कब होता है?','21 जून','21 दिसंबर','1 जनवरी','21 मार्च',3,'gk'],
+    ['हमारी आकाशगंगा का नाम क्या है?','मिल्की वे','एंड्रोमेडा','मेसियर 87','प्लीएडीज़',2,'gk'],
+    ['सूर्य से पृथ्वी तक प्रकाश कितने समय में पहुँचता है?','8 मिनट','1 मिनट','1 घंटा','8 सेकंड',2,'gk'],
+    ['सबसे बड़ा ज्वालामुखी किस देश में है?','अमेरिका','जापान','इंडोनेशिया','इटली',3,'gk'],
+    ['सबसे ज़्यादा भूकंप किस देश में आते हैं?','जापान','भारत','अमेरिका','चिली',2,'gk'],
+    ['दुनिया का सबसे ठंडा स्थान कौन सा है?','अंटार्कटिका','साइबेरिया','ग्रीनलैंड','कनाडा',1,'gk'],
+    ['दुनिया का सबसे गर्म रेगिस्तान कौन सा है?','सहारा','थार','गोबी','अटाकामा',2,'gk'],
+    ['भारत में सबसे बड़ा राज्य (क्षेत्रफल) कौन है, यह चुनो','राजस्थान','गोवा','केरल','पंजाब',1,'gk'],
+    ['सबसे लंबा समुद्र तट किस देश के पास है?','कनाडा','रूस','ऑस्ट्रेलिया','इंडोनेशिया',3,'gk'],
+    ['भारत के झंडे में कितने रंग हैं?','3','2','4','5',1,'gk'],
+    ['भारत के झंडे के बीच में क्या है?','अशोक चक्र','तारा','सूर्य','पहाड़',1,'gk'],
+    ['अशोक चक्र में कितनी तीलियाँ हैं?','24','12','16','32',2,'gk'],
+    ['भारत का राष्ट्रीय ध्वज किसने डिज़ाइन किया?','पिंगली वेंकैया','नेहरू','टैगोर','गांधी',3,'gk'],
+    ['तिरंगा शब्द का मतलब क्या है?','तीन रंग','तीन धारियाँ','तीन कोने','तीन गोले',1,'gk']
+  ];
+
+  /* ================= bank banane ka engine ================= */
+  var ALL = null, BYID = null, STATS = null;
+
+  function shufOpts(right, wrongs, seed) {
+    var r = rng(seed);
+    var arr = [right].concat(wrongs);
+    // dedupe + shuffle
+    var seen = {}, out = [];
+    arr.forEach(function (v) { if (!seen[v]) { seen[v] = 1; out.push(v); } });
+    for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
+    return { o: out, a: out.indexOf(right) };
+  }
+
+  function add(list, item) { list.push(item); }
+
+  function gkFromCountries(list) {
+    var caps = C.map(function (x) { return x[1]; });
+    var curs = C.map(function (x) { return x[2]; });
+    var cons = ['एशिया', 'यूरोप', 'अफ्रीका', 'उत्तरी अमेरिका', 'दक्षिण अमेरिका', 'ऑस्ट्रेलिया'];
+    var capCount = {};
+    caps.forEach(function (c) { capCount[c] = (capCount[c] || 0) + 1; });
+    C.forEach(function (row, i) {
+      var name = row[0], cap = row[1], cur = row[2], con = row[3], lv = row[4];
+      var w1 = pickN(caps.filter(function (x) { return x !== cap; }), 3, rng(1000 + i));
+      add(list, withOpts('c' + i + 'a', name + ' की राजधानी कौन सी है?', cap, w1, lv, 'gk', 2000 + i));
+      var w2 = pickN(curs.filter(function (x) { return x !== cur; }), 3, rng(3000 + i));
+      add(list, withOpts('c' + i + 'b', name + ' की करंसी (मुद्रा) क्या है?', cur, w2, lv, 'gk', 4000 + i));
+      var w3 = pickN(cons.filter(function (x) { return x !== con; }), 3, rng(5000 + i));
+      add(list, withOpts('c' + i + 'c', name + ' किस महाद्वीप में है?', con, w3, lv, 'gk', 6000 + i));
+      if (capCount[cap] === 1) {
+        var w4 = pickN(C.map(function (x) { return x[0]; }).filter(function (x) { return x !== name; }), 3, rng(7000 + i));
+        add(list, withOpts('c' + i + 'd', cap + ' किस देश की राजधानी है?', name, w4, lv, 'gk', 8000 + i));
+      }
+      var w5 = pickN(C.map(function (x) { return x[0]; }).filter(function (x) { return x !== name; }), 3, rng(9000 + i));
+      add(list, withOpts('c' + i + 'e', cur + ' किस देश की मुद्रा है?', name, w5, lv, 'gk', 10000 + i));
+    });
+  }
+
+  function gkFromStates(list) {
+    var caps = S.map(function (x) { return x[1]; });
+    var cnt = {};
+    caps.forEach(function (c) { cnt[c] = (cnt[c] || 0) + 1; });
+    var names = S.map(function (x) { return x[0]; });
+    S.forEach(function (row, i) {
+      var st = row[0], cap = row[1], lv = row[2];
+      var w1 = pickN(caps.filter(function (x) { return x !== cap; }), 3, rng(11000 + i));
+      add(list, withOpts('s' + i + 'a', st + ' की राजधानी कौन सी है?', cap, w1, lv, 'gk', 12000 + i));
+      if (cnt[cap] === 1) {
+        var w2 = pickN(names.filter(function (x) { return x !== st; }), 3, rng(13000 + i));
+        add(list, withOpts('s' + i + 'b', cap + ' किस राज्य की राजधानी है?', st, w2, lv, 'gk', 14000 + i));
+      }
+    });
+  }
+
+  function gkFromElements(list) {
+    var syms = E.map(function (x) { return x[1]; });
+    var names = E.map(function (x) { return x[0]; });
+    var cats = ['धातु', 'अधातु', 'गैस'];
+    E.forEach(function (row, i) {
+      var nm = row[0], sym = row[1], z = row[2], cat = row[3], lv = row[4];
+      var w1 = pickN(syms.filter(function (x) { return x !== sym; }), 3, rng(15000 + i));
+      add(list, withOpts('e' + i + 'a', nm + ' का रासायनिक सूत्र (symbol) क्या है?', sym, w1, lv, 'gk', 16000 + i));
+      var zs = [String(z - 1), String(z + 1), String(z + 2), String(z - 2), String(z + 3)].filter(function (x) { return x !== String(z) && +x > 0; });
+      add(list, withOpts('e' + i + 'b', nm + ' का परमाणु क्रमांक (atomic number) कितना है?', String(z), pickN(zs, 3, rng(17000 + i)), lv, 'gk', 18000 + i));
+      var w2 = pickN(names.filter(function (x) { return x !== nm; }), 3, rng(19000 + i));
+      add(list, withOpts('e' + i + 'c', sym + ' किस तत्व का सूत्र है?', nm, w2, lv, 'gk', 20000 + i));
+      if (lv <= 2) {
+        var w3 = pickN(cats.filter(function (x) { return x !== cat; }), 2, rng(21000 + i));
+        add(list, withOpts('e' + i + 'd', nm + ' किस तरह का पदार्थ है?', cat, w3, 2, 'gk', 22000 + i));
+      }
+    });
+  }
+
+  function gkFromCricket(list) {
+    var countries = ['भारत', 'ऑस्ट्रेलिया', 'इंग्लैंड', 'पाकिस्तान', 'दक्षिण अफ्रीका', 'न्यूजीलैंड', 'श्रीलंका', 'बांग्लादेश', 'वेस्टइंडीज़', 'अफगानिस्तान'];
+    var teams = ['मुंबई इंडियंस', 'चेन्नई सुपर किंग्स', 'रॉयल चैलेंजर्स बैंगलोर', 'कोलकाता नाइट राइडर्स', 'दिल्ली कैपिटल्स', 'राजस्थान रॉयल्स', 'सनराइज़र्स हैदराबाद', 'पंजाब किंग्स', 'गुजरात टाइटन्स', 'लखनऊ सुपर जायंट्स'];
+    K.forEach(function (row, i) {
+      var nm = row[0], con = row[1], team = row[2], lv = row[3];
+      add(list, withOpts('k' + i + 'a', nm + ' किस देश के लिए क्रिकेट खेलते हैं?', con, pickN(countries.filter(function (x) { return x !== con; }), 3, rng(23000 + i)), lv, 'cricket', 24000 + i));
+      if (team) {
+        add(list, withOpts('k' + i + 'b', nm + ' आईपीएल में किस टीम के लिए खेलते हैं?', team, pickN(teams.filter(function (x) { return x !== team; }), 3, rng(25000 + i)), Math.max(2, lv), 'cricket', 26000 + i));
+      }
+    });
+  }
+
+  function withOpts(id, text, right, wrongs, level, type, seed) {
+    var s = shufOpts(right, wrongs, seed);
+    return { id: id, q: text, o: s.o, a: s.a, d: level, t: type };
+  }
+
+  function gkFromFixed(list) {
+    F.concat(F2, F3).forEach(function (row, i) {
+      var s = shufOpts(row[1], [row[2], row[3], row[4]], 31000 + i);
+      add(list, { id: 'f' + i, q: row[0], o: s.o, a: s.a, d: row[5], t: row[6] });
+    });
+  }
+
+  /* ---------- maths: har baar naye number ---------- */
+  function gkMaths(list, target) {
+    var r = rng(4242);
+    var made = 0, guard = 0, seen = {};
+    function ri(n) { return Math.floor(r() * n); }
+    function add1(text, right, wrongs, lv, seed) {
+      var key = text.replace(/\s+/g, ' ').trim();
+      if (seen[key]) return false;
+      seen[key] = 1;
+      list.push(withOpts('m' + seed, key, String(right), wrongs.map(String), lv, 'maths', seed));
+      made++;
+      return true;
+    }
+    function near(v, seed) {
+      var rr = rng(seed), out = [], used = {};
+      used[v] = 1;
+      var spread = Math.max(2, Math.round(Math.abs(v) * 0.12));
+      var tries = 0;
+      while (out.length < 3 && tries < 60) {
+        tries++;
+        var cand = v + (Math.floor(rr() * (spread * 2 + 1)) - spread);
+        if (cand < 0) cand = Math.abs(cand) + 1;
+        if (!used[cand]) { used[cand] = 1; out.push(cand); }
+      }
+      while (out.length < 3) { var f = v + out.length + 1; if (!used[f]) { used[f] = 1; out.push(f); } }
+      return out;
+    }
+    var G = [
+      /* ---- aasan ---- */
+      function (seed) { var a = 2 + ri(18), b = 2 + ri(18); return [a + ' + ' + b + ' = kitna?', a + b, 1, seed]; },
+      function (seed) { var a = 10 + ri(40), b = 1 + ri(a - 1); return [a + ' - ' + b + ' = kitna?', a - b, 1, seed]; },
+      function (seed) { var a = 2 + ri(9), b = 2 + ri(9); return [a + ' × ' + b + ' = kitna?', a * b, 1, seed]; },
+      function (seed) { var v = 2 * (2 + ri(60)); return [v + ' ka aadha kitna hai?', v / 2, 1, seed]; },
+      function (seed) { var v = 10 * (1 + ri(20)); return [v + ' ka 10% kitna hai?', v / 10, 1, seed]; },
+      function (seed) { var a = 2 + ri(49); return [a + ' ka double kitna hai?', a * 2, 1, seed]; },
+      function (seed) { var a = 5 + ri(45), b = 5 + ri(45); return [a + ' + ' + b + ' = kitna?', a + b, 1, seed]; },
+      function (seed) { var a = 20 + ri(60), b = 2 + ri(8); return [a + ' - ' + b + ' = kitna?', a - b, 1, seed]; },
+      /* ---- madhya ---- */
+      function (seed) { var a = 20 + ri(80), b = 10 + ri(90); return [a + ' + ' + b + ' = kitna?', a + b, 2, seed]; },
+      function (seed) { var a = 50 + ri(100), b = 10 + ri(40); return [a + ' - ' + b + ' = kitna?', a - b, 2, seed]; },
+      function (seed) { var a = 12 + ri(88), b = 2 + ri(8); return [a + ' × ' + b + ' = kitna?', a * b, 2, seed]; },
+      function (seed) { var b = 2 + ri(8), q = 2 + ri(19); return [(b * q) + ' ÷ ' + b + ' = kitna?', q, 2, seed]; },
+      function (seed) { var a = 11 + ri(10); return [a + ' ka varg (square) kitna hai?', a * a, 2, seed]; },
+      function (seed) { var v = 4 * (1 + ri(50)); return [v + ' ka 25% kitna hai?', v / 4, 2, seed]; },
+      function (seed) { var a = 10 + ri(60), v = 10 + ri(40); return ['? + ' + a + ' = ' + (a + v) + '. ? kya hai?', v, 2, seed]; },
+      function (seed) { var a = 1 + ri(9), d = 2 + ri(9); return [a + ', ' + (a + d) + ', ' + (a + 2 * d) + ', ' + (a + 3 * d) + ', ? — agla number?', a + 4 * d, 2, seed]; },
+      function (seed) { var a = 10 + ri(40), b = 10 + ri(40), c = 3 * (3 + ri(15)); var s = a + b + c; var v = s / 3; if (v !== Math.floor(v)) return null; return [a + ', ' + b + ' aur ' + c + ' ka average kitna hai?', v, 2, seed]; },
+      function (seed) { var v = 5 * (1 + ri(20)); return [v + ' ka 20% kitna hai?', v / 5, 2, seed]; },
+      function (seed) { var a = 3 + ri(20), b = 3 + ri(20); return [a + ' × ' + b + ' = kitna?', a * b, 2, seed]; },
+      /* ---- kathin ---- */
+      function (seed) { var a = 12 + ri(38), b = 11 + ri(9); return [a + ' × ' + b + ' = kitna?', a * b, 3, seed]; },
+      function (seed) { var a = 21 + ri(20); return [a + ' ka varg kitna hai?', a * a, 3, seed]; },
+      function (seed) { var v = 4 * (2 + ri(50)); return [v + ' ka 3/4 kitna hai?', v * 3 / 4, 3, seed]; },
+      function (seed) { var a = 2 + ri(9), b = 2 + ri(9), c = 2 + ri(9); return [a + ' + ' + b + ' × ' + c + ' = kitna?', a + b * c, 3, seed]; },
+      function (seed) { var a = 2 + ri(11), b = 2 + ri(11); var l = lcm(a, b); return [a + ' aur ' + b + ' ka LCM kitna hai?', l, 3, seed]; },
+      function (seed) { var a = 4 + ri(16), b = 4 + ri(16); return [a + ' aur ' + b + ' ka HCF kitna hai?', gcd(a, b), 3, seed]; },
+      function (seed) { var a = 2 + ri(13); return [a + ' ka cube kitna hai?', a * a * a, 3, seed]; },
+      function (seed) { var v = 20 * (1 + ri(20)); return [v + ' ka 15% kitna hai?', v * 15 / 100, 3, seed]; },
+      function (seed) { var b = 2 + ri(10), q = 10 + ri(40); return [(b * q) + ' ÷ ' + b + ' = kitna?', q, 3, seed]; },
+      function (seed) { var a = 1 + ri(5), k = 2 + ri(2); return [a + ', ' + (a * k) + ', ' + (a * k * k) + ', ' + (a * k * k * k) + ', ? — agla number?', a * k * k * k * k, 3, seed]; },
+      function (seed) { var a = 2 + ri(9), b = 2 + ri(9), c = 2 + ri(9); return ['(' + a + ' + ' + b + ') × ' + c + ' = kitna?', (a + b) * c, 3, seed]; },
+      function (seed) { var a = 100 + ri(400), b = 10 + ri(90); return [a + ' - ' + b + ' = kitna?', a - b, 3, seed]; }
+    ];
+    function gcd(x, y) { while (y) { var t = x % y; x = y; y = t; } return x; }
+    function lcm(x, y) { return x * y / gcd(x, y); }
+    var seed = 5000;
+    while (made < target && guard < target * 40) {
+      guard++;
+      seed++;
+      var g = G[seed % G.length];
+      var res = null;
+      try { res = g(seed); } catch (e) { res = null; }
+      if (!res) continue;
+      var text = res[0], right = res[1], lv = res[2];
+      add1(text, right, near(right, seed), lv, seed);
+    }
+  }
+
+  /* ---------- build ---------- */
+  function build() {
+    if (ALL) return ALL;
+    var list = [];
+    gkFromCountries(list);
+    gkFromStates(list);
+    gkFromElements(list);
+    gkFromCricket(list);
+    gkFromFixed(list);
+    gkMaths(list, 4200);
+    // dedupe by sawaal ka text, saaf options
+    var seen = {}, out = [];
+    list.forEach(function (it) {
+      if (!it || !it.q || !it.o || it.o.length < 4 || it.a < 0) return;
+      var key = it.q.replace(/\s+/g, ' ').trim();
+      if (seen[key]) return;
+      seen[key] = 1;
+      it.q = key;
+      out.push(it);
+    });
+    ALL = out;
+    BYID = {};
+    out.forEach(function (it) { BYID[it.id] = it; });
+    var st = { total: out.length, gk: 0, cricket: 0, maths: 0, d1: 0, d2: 0, d3: 0 };
+    out.forEach(function (it) {
+      if (it.t === 'maths') st.maths++; else if (it.t === 'cricket') st.cricket++; else st.gk++;
+      if (it.d === 1) st.d1++; else if (it.d === 2) st.d2++; else st.d3++;
+    });
+    STATS = st;
+    return ALL;
+  }
+
+  function all() { return build(); }
+  function byId(id) { build(); return BYID[id] || null; }
+  function stats() { build(); return STATS; }
+
+  /* ---------- ek round ke 15 sawaal ---------- */
+  function round(o) {
+    o = o || {};
+    var size = o.size || 15;
+    var per = Math.floor(size / 3);
+    var list = build();
+    var seen = {};
+    (o.seen || []).forEach(function (id) { seen[id] = 1; });
+    var used = {};
+    var r = rng((Date.now() % 100000) + 13);
+
+    var gk = { 1: [], 2: [], 3: [] }, ck = { 1: [], 2: [], 3: [] }, mt = { 1: [], 2: [], 3: [] };
+    list.forEach(function (it) {
+      if (seen[it.id]) return;
+      if (it.t === 'maths') mt[it.d].push(it);
+      else if (it.t === 'cricket') ck[it.d].push(it);
+      else gk[it.d].push(it);
+    });
+    function shuf(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+    var out = [];
+    function takeFrom(pool, n, tier) {
+      var got = 0;
+      while (got < n && pool.length) {
+        var it = pool.pop();
+        if (used[it.id]) continue;
+        used[it.id] = 1;
+        out.push(it);
+        got++;
+      }
+      // agar pool khatam ho gaya to doosre pool se bharo
+      return got;
+    }
+
+    [1, 2, 3].forEach(function (d) {
+      shuf(gk[d]); shuf(ck[d]); shuf(mt[d]);
+      var wantMt = 2, wantCk = 1, wantGk = per - wantMt - wantCk;
+      if (!ck[d].length) { wantGk += wantCk; wantCk = 0; }
+      var start = out.length;
+      var a = takeFrom(gk[d], wantGk, d);
+      var c = takeFrom(ck[d], wantCk, d);
+      var b = takeFrom(mt[d], wantMt, d);
+      var got = a + c + b;
+      // kuch pool khatam ho gaya to baaki se bharo
+      if (got < per) got += takeFrom(gk[d], per - got, d);
+      if (got < per) got += takeFrom(mt[d], per - got, d);
+      if (got < per) got += takeFrom(ck[d], per - got, d);
+      // tier ke andar mix
+      var slice = out.splice(start, got);
+      shuf(slice);
+      slice.forEach(function (x) { out.push(x); });
+    });
+
+    // galat jawab wale sawaal thodi der baad dobara
+    var wr = o.wrong || {};
+    var roundNo = o.round || 0;
+    var due = [];
+    Object.keys(wr).forEach(function (id) {
+      var w = wr[id] || {};
+      if (!BYID[id]) return;
+      if (used[id]) return;
+      if (roundNo - (w.last || 0) < 2) return;
+      due.push({ id: id, n: w.n || 1 });
+    });
+    due.sort(function (x, y) { return y.n - x.n; });
+    due.slice(0, 3).forEach(function (dd) {
+      var item = BYID[dd.id];
+      // usi tier ka sabse aakhri sawaal hatao jo maths ho (GK ki jagah nahi)
+      for (var i = out.length - 1; i >= 0; i--) {
+        if (out[i].d === item.d && out[i].t === 'maths' && !out[i].keep) {
+          out[i] = item;
+          used[item.id] = 1;
+          return;
+        }
+      }
+      for (var j = out.length - 1; j >= 0; j--) {
+        if (out[j].d === item.d) { out[j] = item; used[item.id] = 1; return; }
+      }
+    });
+
+    return out.slice(0, size);
+  }
+
+  /* ---------- AI se aaye naye sawaal (optional, internet ho to) ---------- */
+  function addExtra(items) {
+    var list = build();
+    var added = 0;
+    (items || []).forEach(function (it) {
+      try {
+        if (!it || typeof it.q !== 'string' || it.q.length < 8) return;
+        if (!it.o || it.o.length !== 4) return;
+        var a = parseInt(it.a, 10);
+        if (!(a >= 0 && a <= 3)) return;
+        var d = parseInt(it.d, 10);
+        if (!(d >= 1 && d <= 3)) d = 2;
+        var key = it.q.replace(/\s+/g, ' ').trim();
+        for (var i = 0; i < list.length; i++) if (list[i].q === key) return;
+        var id = 'x' + Math.abs(hash(key));
+        if (BYID[id]) return;
+        var tt = (it.t === 'gk' || it.t === 'cricket' || it.t === 'maths') ? it.t : 'ai';
+        var obj = { id: id, q: key, o: it.o.map(String), a: a, d: d, t: tt };
+        list.push(obj);
+        BYID[id] = obj;
+        STATS.total++;
+        if (d === 1) STATS.d1++; else if (d === 2) STATS.d2++; else STATS.d3++;
+        added++;
+      } catch (e) { }
+    });
+    return added;
+  }
+
+  function hash(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return h;
+  }
+
+  window.NXQBANK = {
+    all: all,
+    stats: stats,
+    byId: byId,
+    round: round,
+    addExtra: addExtra,
+    total: function () { return stats().total; }
+  };
+})();
+
 </script>
 <script>
 /* js/haveli.js */
@@ -2612,7 +3383,7 @@ window.NXQAUDIO = {
   ];
 
   var TOTAL = 15;
-  var st = { on: false, list: [], i: 0, score: 0, lock: false, voice: true, left: 0, timer: null };
+  var st = { on: false, list: [], i: 0, score: 0, lock: false, voice: true, left: 0, timer: null, missed: [] };
 
   /* easy -> hard ladder: first third of each group is easy, then medium, then hard */
   (function tag() {
@@ -2620,6 +3391,19 @@ window.NXQAUDIO = {
     var ck = Q.filter(function (x) { return x.t === 'cricket'; });
     gk.forEach(function (x, i) { x.d = i < 9 ? 1 : (i < 17 ? 2 : 3); });
     ck.forEach(function (x, i) { x.d = i < 8 ? 1 : (i < 17 ? 2 : 3); });
+  })();
+
+  /* purane 50 sawaal (jin ki awaaz pehle se bake hui hai) bank me daal do,
+     aur jo sawaal AI se pehle aaye the woh bhi wapas load karo */
+  (function wireBank() {
+    if (!window.NXQBANK) return;
+    try {
+      NXQBANK.addExtra(Q.map(function (x) {
+        return { q: x.q, o: x.o, a: x.a, d: x.d || 2, t: x.t === 'cricket' ? 'cricket' : 'gk' };
+      }));
+      var saved = NX.getMeta('quizai', []) || [];
+      if (saved && saved.length) NXQBANK.addExtra(saved);
+    } catch (e) { }
   })();
 
   function q(id) { return document.getElementById(id); }
@@ -2632,10 +3416,23 @@ window.NXQAUDIO = {
 
   /* ---- voice: cloud Google Hindi (natural female) first, Android TTS as fallback ---- */
   var audio = null;
+  function speakText(t) {
+    return String(t || '')
+      .replace(/\s*\?\s*/g, ' kya hai? ')
+      .replace(/×/g, ' guna ')
+      .replace(/÷/g, ' bhag ')
+      .replace(/\+/g, ' plus ')
+      .replace(/ - /g, ' minus ')
+      .replace(/=/g, ' barabar ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function speak(text) {
     if (!st.voice) return;
     if (!audio) audio = q('quizAudio');
     var map = window.NXQAUDIO || {};
+    var said = speakText(text);
     if (map[text]) {
       try {
         audio.pause();
@@ -2649,13 +3446,13 @@ window.NXQAUDIO = {
     if (online) {
       try {
         audio.pause();
-        audio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q=' + encodeURIComponent(text);
+        audio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q=' + encodeURIComponent(said);
         var p = audio.play();
-        if (p && p.catch) p.catch(function () { nativeSpeak(text); });
+        if (p && p.catch) p.catch(function () { nativeSpeak(said); });
         return;
       } catch (e) { }
     }
-    nativeSpeak(text);
+    nativeSpeak(said);
   }
   function nativeSpeak(text) {
     try { if (window.NXSpeak && window.NXSpeak.speak) window.NXSpeak.speak(text); } catch (e) { }
@@ -2666,21 +3463,69 @@ window.NXQAUDIO = {
     var online = (typeof navigator.onLine === 'undefined') ? true : navigator.onLine;
     var baked = !!(window.NXQAUDIO && Object.keys(window.NXQAUDIO).length);
     var hasNative = !!(window.NXSpeak && window.NXSpeak.hindiReady && window.NXSpeak.hindiReady());
-    el.textContent = baked ? 'Awaaz: app ke andar ki female voice — internet ki zaroorat nahi' :
+    el.textContent = baked ? 'Awaaz: purane sawaal app ki apni female voice me, naye sawaal internet ya phone ki Hindi voice me' :
       online ? 'Awaaz: online voice' :
       hasNative ? 'Offline: phone ki Hindi voice' : 'Internet nahi hai aur phone me Hindi voice nahi — sawaal padh lo';
   }
 
+  var AI_SEEN = 'quizai', AI_LAST = 'quizailast';
+
+  function fetchFresh() {
+    try {
+      if (navigator.onLine === false) return;
+      if (!window.NXAI || !window.NXAI.raw) return;
+      var last = NX.getMeta(AI_LAST, 0) || 0;
+      if (Date.now() - last < 30 * 60 * 1000) return;   // 30 min me ek baar
+      NX.setMeta(AI_LAST, Date.now());
+      var ask = 'Sirf JSON array do, koi text nahi. 10 aise GK sawaal (Hinglish/Hindi) jo India ke aam aadmi ko pata hon — history, geography, science, cricket, Bollywood, sports. ' +
+        'Har object: {"q":"sawaal","o":["option1","option2","option3","option4"],"a":0,"d":2}. ' +
+        '"a" sahi option ka index (0-3), "d" mushkil level (1=aasan, 2=madhya, 3=kathin). Char option hamesha, ek sahi, teen galat. Koi sawaal aisa na ho jiska jawab badal sakta ho.';
+      NXAI.raw([{ role: 'system', content: 'Tu ek quiz banane wala hai. Sirf valid JSON array deta hai, kabhi kuch aur nahi.' },
+                { role: 'user', content: ask }], 1400, 0.8).then(function (txt) {
+        var m = String(txt || '').match(/\[[\s\S]*\]/);
+        if (!m) return;
+        var arr = JSON.parse(m[0]);
+        if (!arr || !arr.length) return;
+        var ok = [];
+        arr.forEach(function (it) {
+          if (!it || typeof it.q !== 'string' || !it.o || it.o.length !== 4) return;
+          var a = parseInt(it.a, 10);
+          if (!(a >= 0 && a <= 3)) return;
+          ok.push({ q: it.q, o: it.o.map(String), a: a, d: parseInt(it.d, 10) || 2, t: 'gk' });
+        });
+        if (!ok.length) return;
+        NXQBANK.addExtra(ok);
+        var saved = NX.getMeta(AI_SEEN, []) || [];
+        saved = ok.concat(saved).slice(0, 160);
+        NX.setMeta(AI_SEEN, saved);
+        bankNote();
+      }).catch(function () { });
+    } catch (e) { }
+  }
+
+  function bankNote() {
+    var el = q('quizBankNote');
+    if (!el) return;
+    var n = 0;
+    try { n = NXQBANK.total(); } catch (e) { }
+    el.textContent = n ? ('Bank me ' + n.toLocaleString('en-IN') + ' sawaal — har round naye 15, purane dohraaye nahi jaate.') : '';
+  }
+
   function pick() {
+    var meta = NX.getMeta('quiz', {}) || {};
+    if (window.NXQBANK) {
+      return NXQBANK.round({
+        seen: meta.seen || [],
+        wrong: meta.wrong || {},
+        round: meta.round || 0,
+        size: TOTAL
+      });
+    }
+    // bank na ho to purane 50 se hi kaam chalao
     var out = [];
     [1, 2, 3].forEach(function (tier) {
-      var gk = shuffle(Q.filter(function (x) { return x.d === tier && x.t === 'gk'; }).slice());
-      var ck = shuffle(Q.filter(function (x) { return x.d === tier && x.t === 'cricket'; }).slice());
-      for (var i = 0; i < 5; i++) {
-        var first = (i % 2 === 0) ? gk.pop() : ck.pop();
-        var second = (i % 2 === 0) ? ck.pop() : gk.pop();
-        out.push(first || second);
-      }
+      var pool = shuffle(Q.filter(function (x) { return x.d === tier; }));
+      for (var i = 0; i < 5 && pool.length; i++) out.push(pool.pop());
     });
     return out;
   }
@@ -2736,6 +3581,7 @@ window.NXQAUDIO = {
     var item = st.list[st.i];
     var buttons = Array.prototype.slice.call(q('quizOpts').children);
     NX.sfx('bad');
+    if (item && item.id) st.missed.push(item.id);
     buttons[item.a].classList.add('good');
     q('quizQ').insertAdjacentHTML('afterend', '<div class="timeoutline">Samay khatam</div>');
     speak('समय खत्म');
@@ -2789,6 +3635,7 @@ window.NXQAUDIO = {
         NX.sfx('good');
         speak('सही है');
       } else {
+        if (item.id) st.missed.push(item.id);
         btn.classList.add('bad');
         buttons[item.a].classList.add('good');
         NX.sfx('bad');
@@ -2803,9 +3650,34 @@ window.NXQAUDIO = {
     }, 2500);
   }
 
+  function saveRound() {
+    try {
+      var meta = NX.getMeta('quiz', {}) || {};
+      var ids = st.list.map(function (x) { return x.id; }).filter(Boolean);
+      meta.seen = ids.concat(meta.seen || []).slice(0, 220);
+      meta.round = (meta.round || 0) + 1;
+      var w = meta.wrong || {};
+      st.missed.forEach(function (id) {
+        var cur = w[id] || { n: 0, last: 0 };
+        cur.n = (cur.n || 0) + 1;
+        cur.last = meta.round - 1;
+        w[id] = cur;
+      });
+      // sirf 200 galat yaad rakho, sabse purane nikaal do
+      var keys = Object.keys(w);
+      if (keys.length > 200) {
+        keys.sort(function (a, b) { return (w[a].last || 0) - (w[b].last || 0); });
+        keys.slice(0, keys.length - 200).forEach(function (k) { delete w[k]; });
+      }
+      meta.wrong = w;
+      NX.setMeta('quiz', meta);
+    } catch (e) { }
+  }
+
   function finish(completed) {
     st.on = false;
     clearTimer();
+    saveRound();
     var gained = NX.record('quiz', st.score);
     NX.sfx(st.score >= 7 ? 'win' : 'level');
     NX.result({
@@ -2825,11 +3697,12 @@ window.NXQAUDIO = {
   }
 
   function start() {
-    st.on = true; st.i = 0; st.score = 0; st.lock = false;
+    st.on = true; st.i = 0; st.score = 0; st.lock = false; st.missed = [];
     st.list = pick();
     q('quizIntro').style.display = 'none';
     q('quizPlay').style.display = 'block';
     show();
+    fetchFresh();
   }
 
   function stop() {
@@ -2868,6 +3741,7 @@ window.NXQAUDIO = {
       q('quizNum').textContent = 'Sawaal 1 / ' + TOTAL;
       q('quizScoreTop').textContent = '0 sahi';
       voiceNote();
+      bankNote();
     }
   };
 })();
@@ -2884,7 +3758,7 @@ window.NXQAUDIO = {
   var CARDS = [
     { id: 'ai', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M18 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>', name: 'Nirav AI', desc: 'Kuchh bhi poochho — game, padhai, koi bhi sawaal', tag: 'internet', best: function () { return 'AI'; } },
     { id: 'maths', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M13 2 5 13h5l-1 9 8-11h-5z"/></svg>', name: 'Speed Maths', desc: '60 second · jitne sahi jawab ho sake', best: function (p) { return p.maths ? p.maths + ' sahi' : '—'; } },
-    { id: 'quiz', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.6 2.5c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/></svg>', name: 'Quiz (KBC style)', desc: 'Sawaal awaaz me · 4 option · GK aur cricket', best: function (p) { return p.quiz ? p.quiz + '/15' : '—'; } },
+    { id: 'quiz', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.6 2.5c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/></svg>', name: 'Quiz (KBC style)', desc: 'Sawaal awaaz me · 4 option · GK, cricket, maths', best: function (p) { return p.quiz ? p.quiz + '/15' : '—'; } },
     { id: 'duel', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 18 18 6M15 6h3v3"/><path d="M6 6l12 12M18 15v3h-3"/></svg>', name: 'Duel', desc: 'Computer (bot) se race · real player nahi', best: function () { var d = NX.day(); return (d.duel.w + d.duel.l) ? d.duel.w + 'W · ' + d.duel.l + 'L' : '—'; } },
     { id: 'memory', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="currentColor"/></svg>', name: 'Memory Grid', desc: 'Pattern yaad karo, level badhao', best: function (p) { return p.memory ? 'level ' + p.memory : '—'; } },
     { id: 'faces', ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><path d="M8.8 14.6q3.2 2.6 6.4 0"/></svg>', name: 'Face Finder', desc: 'Bahut chehron mein sahi chehra dhundho', best: function (p) { return p.faces ? p.faces + ' round' : '—'; } },
