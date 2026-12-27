@@ -308,6 +308,9 @@ body{
   font-family:Georgia,'Times New Roman',serif;min-height:80px}
 .hav-story .btn{max-width:320px;margin:22px auto 0}
 
+/* quiz: padhna band karo button */
+.qbox.quiz .speaker.stop{right:58px;font-size:11px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);color:#e9dcc0}
+
 </style>
 </head>
 <body>
@@ -529,6 +532,7 @@ body{
       <div class="qbox quiz">
         <div class="q" id="quizQ">&mdash;</div>
         <button class="speaker" id="quizRepeat" aria-label="phir se suno">&#128266;</button>
+        <button class="speaker stop" id="quizStop" aria-label="padhna band karo" style="display:none">&#9632;</button>
       </div>
       <div class="optgrid" id="quizOpts"></div>
     </div>
@@ -573,8 +577,8 @@ body{
 /* NX Mind — storage, daily score, streak, sound */
 (function () {
   var KEY = 'nxmind.v1';
-  var VERSION = '1.0.7';
-  var VERSIONCODE = 8;
+  var VERSION = '1.0.8';
+  var VERSIONCODE = 9;
   var native = (typeof window.NXNative !== 'undefined') ? window.NXNative : null;
 
   function readRaw() {
@@ -3428,34 +3432,104 @@ window.NXQAUDIO = {
       .trim();
   }
 
-  function speak(text) {
-    if (!st.voice) return;
-    if (!audio) audio = q('quizAudio');
-    var map = window.NXQAUDIO || {};
-    var said = speakText(text);
-    if (map[text]) {
-      try {
-        audio.pause();
-        audio.src = map[text];
-        var pp = audio.play();
-        if (pp && pp.catch) pp.catch(function () { });
-        return;
-      } catch (e) { }
-    }
-    var online = (typeof navigator.onLine === 'undefined') ? true : navigator.onLine;
-    if (online) {
-      try {
-        audio.pause();
-        audio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q=' + encodeURIComponent(said);
-        var p = audio.play();
-        if (p && p.catch) p.catch(function () { nativeSpeak(said); });
-        return;
-      } catch (e) { }
-    }
-    nativeSpeak(said);
+  /* ---------- awaaz: sawaal, phir char option, ek ke baad ek ---------- */
+  var say = { token: 0, timer: null, on: false };
+
+  function ttsUrl(said) {
+    return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=hi&q=' + encodeURIComponent(said);
   }
   function nativeSpeak(text) {
     try { if (window.NXSpeak && window.NXSpeak.speak) window.NXSpeak.speak(text); } catch (e) { }
+  }
+  function stopBtn(on) {
+    say.on = !!on;
+    var b = q('quizStop');
+    if (b) b.style.display = on ? 'grid' : 'none';
+  }
+  function stopSay() {
+    say.token++;
+    clearTimeout(say.timer);
+    say.timer = null;
+    if (audio) {
+      try { audio.onended = null; audio.pause(); } catch (e) { }
+    }
+    try { if (window.NXSpeak && window.NXSpeak.stop) window.NXSpeak.stop(); } catch (e) { }
+    stopBtn(false);
+  }
+
+  /* ek list ko ek ke baad ek bolo: [{t:'text', gap:500}, ...] */
+  function saySeq(list) {
+    stopSay();
+    if (!st.voice || !list || !list.length) return;
+    if (!audio) audio = q('quizAudio');
+    var my = ++say.token;
+    var map = window.NXQAUDIO || {};
+    var i = 0;
+    stopBtn(true);
+
+    function finish() {
+      if (my !== say.token) return;
+      stopBtn(false);
+    }
+    function next() {
+      if (my !== say.token) return;
+      if (i >= list.length) return finish();
+      var it = list[i++];
+      var gap = (it.gap === 0) ? 0 : (it.gap || 260);
+      var said = speakText(it.t);
+      var after = function () {
+        if (my !== say.token) return;
+        say.timer = setTimeout(next, gap);
+      };
+      var viaNative = function () {
+        if (my !== say.token) return;
+        if (window.NXSpeak && window.NXSpeak.speak) {
+          nativeSpeak(said);
+          say.timer = setTimeout(after, Math.min(9000, 700 + said.length * 55));
+        } else {
+          after();
+        }
+      };
+      if (map[it.t]) {
+        try {
+          audio.onended = after;
+          audio.src = map[it.t];
+          var p0 = audio.play();
+          if (p0 && p0.catch) p0.catch(viaNative);
+          return;
+        } catch (e) { }
+      }
+      var online = (typeof navigator.onLine === 'undefined') ? true : navigator.onLine;
+      if (online) {
+        try {
+          audio.onended = after;
+          audio.src = ttsUrl(said);
+          var p1 = audio.play();
+          if (p1 && p1.catch) p1.catch(viaNative);
+          return;
+        } catch (e) { }
+      }
+      viaNative();
+    }
+    next();
+  }
+
+  function speak(text) {
+    saySeq([{ t: text, gap: 0 }]);
+  }
+
+  /* sawaal + char option, beech me halka pause */
+  function readQuestion() {
+    var item = st.list[st.i];
+    if (!item) return;
+    var L = ['A', 'B', 'C', 'D'];
+    var blob = item.o.map(function (o, idx) { return 'Option ' + L[idx] + ', ' + o; }).join('. ') + '.';
+    var map = window.NXQAUDIO || {};
+    if (map[item.q]) {
+      saySeq([{ t: item.q, gap: 520 }, { t: blob, gap: 0 }]);
+    } else {
+      saySeq([{ t: item.q + ' ' + blob, gap: 0 }]);
+    }
   }
   function voiceNote() {
     var el = q('quizVoiceNote');
@@ -3578,6 +3652,7 @@ window.NXQAUDIO = {
   function timeUp() {
     if (!st.on || st.lock) return;
     st.lock = true;
+    stopSay();
     var item = st.list[st.i];
     var buttons = Array.prototype.slice.call(q('quizOpts').children);
     NX.sfx('bad');
@@ -3612,12 +3687,13 @@ window.NXQAUDIO = {
     ladder();
     startTimer();
     voiceNote();
-    speak(item.q);
+    readQuestion();
   }
 
   function answer(idx, btn) {
     if (!st.on || st.lock) return;
     st.lock = true;
+    stopSay();
     clearTimer();
     var item = st.list[st.i];
     var buttons = Array.prototype.slice.call(q('quizOpts').children);
@@ -3677,6 +3753,7 @@ window.NXQAUDIO = {
   function finish(completed) {
     st.on = false;
     clearTimer();
+    stopSay();
     saveRound();
     var gained = NX.record('quiz', st.score);
     NX.sfx(st.score >= 7 ? 'win' : 'level');
@@ -3708,8 +3785,7 @@ window.NXQAUDIO = {
   function stop() {
     st.on = false;
     clearTimer();
-    try { if (audio) { audio.pause(); audio.src = ''; } } catch (e) { }
-    try { if (window.NXSpeak && window.NXSpeak.stop) window.NXSpeak.stop(); } catch (e) { }
+    stopSay();
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -3718,9 +3794,10 @@ window.NXQAUDIO = {
     var rep = q('quizRepeat');
     if (rep) rep.addEventListener('click', function () {
       if (!st.list.length) return;
-      var item = st.list[st.i];
-      speak(item.q);
+      readQuestion();
     });
+    var stp = q('quizStop');
+    if (stp) stp.addEventListener('click', function () { stopSay(); NX.sfx('tap'); });
     var mute = q('quizMute');
     if (mute) mute.addEventListener('click', function () {
       st.voice = !st.voice;
