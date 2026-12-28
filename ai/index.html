@@ -1483,7 +1483,7 @@ function privWipe(){
 }
 document.getElementById('lpriv').onclick=privOpen;
 document.getElementById('mpriv').onclick=function(){mmClose();privOpen()};
-document.getElementById('mwipe').onclick=function(){mmClose();privOpen()};
+document.getElementById('mwipe').onclick=function(){mmClose();privWipe()};
 (function(){var x=document.getElementById('privX'),w=document.getElementById('privWipe');if(x)x.onclick=privClose;if(w)w.onclick=privWipe;})();
 document.getElementById('mcred').onclick=()=>{mmClose();add('Credits: Intro video footage: Wikimedia Commons, Taj Mahal.webm (CC BY-SA 4.0); Ganga Aarti at Rishikesh.webm (CC BY-SA 4.0); Diwali at IITB.webm (CC BY 3.0); Jodhpur Holi Ger Fagun And Dhoond.webm (CC BY-SA 4.0).','b')};
 document.getElementById('mremtest').onclick=()=>{try{NiravTTS.testReminder();toast('Test notification bhej raha hoon, 10 second me aayega (notification allow hona chahiye).')}catch(e){toast('Ye purane app me nahi hai, v2.2 install karo.')}};
