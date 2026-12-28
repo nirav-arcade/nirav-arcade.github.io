@@ -3378,7 +3378,14 @@ transform: translateX(-50%) translateY(0);
 body.nx-booting #authScreen{display:none !important;}
 body.nx-booting{background:#fff;}
 body.nx-booting::after{content:"";position:fixed;inset:0;z-index:300000;background:#fff url(./icon-192.png) center/84px 84px no-repeat;}
-body.auth-locked > :not(#authScreen):not(script) {
+#nxPrivacy{position:fixed;inset:0;z-index:200000;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px}
+#nxPrivacy .box{background:#fff;color:#262626;border-radius:14px;width:100%;max-width:440px;max-height:82vh;overflow:auto;padding:18px 18px 14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.55}
+#nxPrivacy h3{margin:0 0 10px;font-size:17px}
+#nxPrivacy p{margin:0 0 9px}
+#nxPrivacy button{margin-top:10px;padding:9px 16px;border:0;border-radius:8px;background:#0095f6;color:#fff;font-weight:700;cursor:pointer;font-size:14px}
+.auth-priv-link{background:none;border:0;color:#737373;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:6px 0;margin-top:2px;font-family:inherit}
+.auth-parent-line{font-size:12px;color:#737373;margin-top:8px;line-height:1.45}
+body.auth-locked > :not(#authScreen):not(#nxPrivacy):not(script) {
 
 display: none !important;
 
@@ -4085,9 +4092,17 @@ max-width: 100%;
 
 </div>
 
+<div id="authAgeWrap">
+<label class="auth-label" for="authAge">Age</label>
+<input class="auth-input" id="authAge" name="age" type="number" inputmode="numeric" min="1" max="99" placeholder="Tumhari age (jaise 14)">
+</div>
+
 <button class="auth-submit" id="authSubmitButton" type="submit">Create account</button>
 
 </form>
+
+<div class="auth-parent-line" id="authParentLine">18 se kam ho to mummy-papa se poochhkar account banao.</div>
+<button type="button" class="auth-priv-link" id="authPrivOpen">Privacy - tumhara data kaise use hota hai</button>
 
 <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
 
@@ -8059,7 +8074,7 @@ body.dark-mode #nxAuth .box{background:#121212;border-color:#262626}
 </style>
 <div id="nxFollowList"><div class="box"><h3 id="nxFLTitle"></h3><div id="nxFLRows"></div></div></div>
 <button id="nxMembersBtn">👥 Members</button>
-<div id="nxMembers"><div class="box"><h3 id="nxMTitle">Members</h3><div id="nxMList"></div><button id="nxMClose">Close</button><button id="nxLogout" style="background:#ed4956;color:#fff">Log out</button><button id="nxDelete" style="background:#eee;color:#8e8e8e">Delete my account</button></div></div>
+<div id="nxMembers"><div class="box"><h3 id="nxMTitle">Members</h3><div id="nxMList"></div><button id="nxMClose">Close</button><button id="nxPrivOpenBtn" style="background:#efefef;color:#262626">Privacy</button><button id="nxLogout" style="background:#ed4956;color:#fff">Log out</button><button id="nxDelete" style="background:#eee;color:#8e8e8e">Delete my account</button></div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -8080,19 +8095,23 @@ window.__nxSetMode=function(m){mode=m==="login"?"login":"signup";const su=mode==
  $("authSignupTab").classList.toggle("active",su);$("authLoginTab").classList.toggle("active",!su);
  $("authSignupTab").setAttribute("aria-selected",String(su));$("authLoginTab").setAttribute("aria-selected",String(!su));
  $("authSubtitle").textContent=su?"A little space for your people.":"Welcome back to NXgram.";
- $("authSubmitButton").textContent=su?"Create account":"Log in";$("authPassword").placeholder=su?"At least 6 characters":"Your password";$("authPassword").setAttribute("autocomplete",su?"new-password":"current-password");showMsg("");};
+ $("authSubmitButton").textContent=su?"Create account":"Log in";$("authPassword").placeholder=su?"At least 6 characters":"Your password";$("authPassword").setAttribute("autocomplete",su?"new-password":"current-password");showMsg("");try{var aw=$("authAgeWrap");if(aw)aw.style.display=su?"":"none";var apl=$("authParentLine");if(apl)apl.style.display=su?"":"none";}catch(e){}};
 function fail(e){const c=e.code||"";if(c.includes("email-already-in-use")){window.__nxSetMode("login");showMsg("This username already has an account. Use Log in (you are on it now), type your password.");return;}showMsg(c.includes("invalid-credential")||c.includes("wrong-password")||c.includes("user-not-found")?"Wrong username or password.":c.includes("weak-password")?"Password is too weak (min 6 characters).":c.includes("too-many")?"Too many tries, wait a bit.":c.includes("permission")?"That username is taken. Try another one.":(e.message||"Something went wrong"));}
 window.__nxSubmit=async function(){
  const u=$("authUsername").value.trim().toLowerCase(),p=$("authPassword").value;
  if(!/^[a-z0-9._]{3,20}$/.test(u)){showMsg("Username: 3-20 letters, numbers, . or _");return;}
  if(p.length<6){showMsg("Password must be at least 6 characters.");return;}
+ let ageN=0;
+ if(mode==="signup"){const ae=$("authAge");ageN=parseInt(((ae&&ae.value)||"").trim(),10);
+  if(!(ageN>0&&ageN<120)){showMsg("Apni age likho (jaise 14).");return;}
+  if(ageN<13){showMsg("13 se kam umar ka account nahi ban sakta. Mummy-papa se baat karo.");return;}}
  const btn=$("authSubmitButton");btn.disabled=true;showMsg("");
  try{
   if(mode==="login"){await signInWithEmailAndPassword(auth,toEmail(u),p);}
   else{
    const cred=await createUserWithEmailAndPassword(auth,toEmail(u),p);
    try{const b=writeBatch(db);b.set(doc(db,"usernames",u),{uid:cred.user.uid});
-    b.set(doc(db,"users",cred.user.uid),{username:u,usernameLower:u,fullName:u,bio:"",createdAt:serverTimestamp()});await b.commit();
+    b.set(doc(db,"users",cred.user.uid),{username:u,usernameLower:u,fullName:u,bio:"",age:ageN,under18:ageN<18,createdAt:serverTimestamp()});await b.commit();
    }catch(e){try{await deleteUser(cred.user);}catch(_){}throw e;}
    await boot(cred.user);
   }
@@ -8139,11 +8158,40 @@ $("nxMembersBtn").onclick=()=>{$("nxMembers").style.display="flex";};
 $("nxMClose").onclick=()=>{$("nxMembers").style.display="none";};
 $("nxLogout").onclick=async()=>{$("nxMembers").style.display="none";unsubs.forEach(f=>f());unsubs=[];await signOut(auth);$("nxMembersBtn").style.display="none";me=null;document.body.classList.add("auth-locked");};
 $("nxDelete").onclick=async()=>{
- if(!confirm("Delete your account and all your posts? This can't be undone."))return;
- try{const qs=await getDocs(query(collection(db,"posts"),where("uid","==",me.uid)));for(const d of qs.docs)await deleteDoc(d.ref);
-  await deleteDoc(doc(db,"users",me.uid));
-  unsubs.forEach(f=>f());unsubs=[];await deleteUser(auth.currentUser);me=null;$("nxMembers").style.display="none";$("nxMembersBtn").style.display="none";document.body.classList.add("auth-locked");
- }catch(e){alert("Couldn't delete: "+(e.message||e));}};
+ if(!me)return;
+ if(!confirm("Account aur uska saara data delete karna hai? (posts, comments, messages, stories, reels, followers) Ye wapas nahi aayega."))return;
+ const btn=$("nxDelete"),oldLabel=btn.textContent;btn.disabled=true;btn.textContent="Delete ho raha hai...";
+ const failed=[];
+ const kill=async(label,q)=>{try{const qs=await getDocs(q);for(const d of qs.docs)await deleteDoc(d.ref);}catch(e){failed.push(label);}};
+ try{
+  try{const myPosts=await getDocs(query(collection(db,"posts"),where("uid","==",me.uid)));
+   for(const p of myPosts.docs){try{const cs=await getDocs(collection(db,"posts",p.id,"comments"));for(const c of cs.docs)await deleteDoc(c.ref);}catch(e){}
+    try{await deleteDoc(p.ref);}catch(e){failed.push("post");}}}catch(e){failed.push("posts");}
+  await kill("reels",query(collection(db,"reels"),where("uid","==",me.uid)));
+  await kill("stories",query(collection(db,"stories"),where("uid","==",me.uid)));
+  try{const ms=await getDocs(query(collection(db,"dms"),where("members","array-contains",me.uid)));
+   for(const d of ms.docs){if((d.data()||{}).from===me.uid)try{await deleteDoc(d.ref);}catch(e){failed.push("message");}}}catch(e){failed.push("messages");}
+  await kill("notification",query(collection(db,"notifs"),where("toUid","==",me.uid)));
+  await kill("notification",query(collection(db,"notifs"),where("fromUid","==",me.uid)));
+  await kill("saved post",query(collection(db,"saves"),where("uid","==",me.uid)));
+  await kill("following",query(collection(db,"follows"),where("follower","==",me.uid)));
+  await kill("following",query(collection(db,"follows"),where("followee","==",me.uid)));
+  await kill("subscriber",query(collection(db,"subs"),where("follower","==",me.uid)));
+  await kill("subscriber",query(collection(db,"subs"),where("followee","==",me.uid)));
+  try{await deleteDoc(doc(db,"usernames",me.username));}catch(e){failed.push("username");}
+  try{await deleteDoc(doc(db,"verified",me.uid));}catch(e){}
+  try{await deleteDoc(doc(db,"users",me.uid));}catch(e){failed.push("profile");}
+  unsubs.forEach(f=>f());unsubs=[];await deleteUser(auth.currentUser);me=null;
+  $("nxMembers").style.display="none";$("nxMembersBtn").style.display="none";document.body.classList.add("auth-locked");
+  if(failed.length)alert("Account delete ho gaya. Kuch cheezein server rule ki wajah se nahi hat payin: "+failed.join(", ")+". Nirav ko bata do.");
+ }catch(e){alert("Couldn't delete: "+(e.message||e));btn.disabled=false;btn.textContent=oldLabel;}};
+
+// ---- privacy page ----
+function nxPrivOpen(){var el=$("nxPrivacy");if(el)el.style.display="flex";}
+function nxPrivClose(){var el=$("nxPrivacy");if(el)el.style.display="none";}
+(function(){var a=$("authPrivOpen"),b=$("nxPrivOpenBtn"),c=$("nxPrivClose");
+ if(a)a.onclick=nxPrivOpen;if(b)b.onclick=nxPrivOpen;if(c)c.onclick=nxPrivClose;
+ var ov=$("nxPrivacy");if(ov)ov.addEventListener("click",function(e){if(e.target===ov)nxPrivClose();});})();
 
 // ---- follow system ----
 let myFollowers=0,mySubs=0,profUnsubs=[],profToken=0;
@@ -8580,6 +8628,20 @@ async function persistAvatar(){const av=appState.currentUser&&appState.currentUs
  me.avatar=av;try{await updateDoc(doc(db,"users",me.uid),{avatar:av});localStorage.setItem("nx_profile_"+me.uid,JSON.stringify({username:me.username,fullName:me.fullName,bio:me.bio,website:me.website,avatar:av}));}catch(e){showToast("Couldn't save photo online");}}
 
 </script>
+
+<div id="nxPrivacy" role="dialog" aria-modal="true" aria-labelledby="nxPrivTitle">
+<div class="box">
+<h3 id="nxPrivTitle">Privacy - tumhara data kahan jaata hai</h3>
+<p>NXgram ye cheezein leta hai: username, password, naam, bio, website, profile photo, posts, reels, stories, comments, messages (DM), likes aur followers.</p>
+<p>Ye sab Google Firebase (Google ke server) mein save hota hai. Password Google sambhalta hai, hum use dekh nahi sakte.</p>
+<p>Photo, post aur story sabko dikhti hai. DM sirf tum aur saamne wala dekh sakta hai.</p>
+<p>Hum tumhara data kisi ko bechte nahi. Koi ads nahi, koi tracking nahi.</p>
+<p>Admin (Nirav) sabke username dekh sakta hai.</p>
+<p>Account delete karne se tumhara saara data hat jaata hai.</p>
+<p>Kuch poochhna ho to: niravrokde6@gmail.com</p>
+<button type="button" id="nxPrivClose">Band karo</button>
+</div>
+</div>
 
 </body>
   <script src="./shorts.js"></script>
