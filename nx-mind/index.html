@@ -358,6 +358,7 @@ body{
   overflow:hidden;filter:none;box-shadow:0 14px 30px rgba(0,0,0,.45)}
 .fs-slotout{position:absolute;border-radius:12px;border:1px dashed rgba(240,194,106,.2);background:rgba(255,255,255,.015)}
 .fs-piece{position:absolute;left:0;top:0;border-radius:12px;cursor:grab;touch-action:none;will-change:transform;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   background:linear-gradient(160deg,#5f7d3c,#40582a 58%,#33471f);
   border:1px solid rgba(18,30,10,.6);
   box-shadow:0 10px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);
@@ -370,6 +371,9 @@ body{
 .fs-seamlet span{display:block;font-family:Georgia,serif;font-weight:700;color:#0e1807;opacity:0;
   transition:opacity .22s,color .22s,text-shadow .22s}
 .fs-seamlet.on span{opacity:1;color:#fff6de;text-shadow:0 0 14px rgba(240,194,106,.9),0 1px 2px rgba(0,0,0,.6)}
+.fs-pl{position:relative;z-index:4;font-family:Georgia,"Times New Roman",serif;font-weight:700;
+  color:#f7ecd2;text-shadow:0 2px 10px rgba(0,0,0,.75),0 0 18px rgba(240,194,106,.4);line-height:1;
+  transition:opacity .2s}
 
 /* --- hint button + video overlay --- */
 .fs-hintbtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:46;
@@ -705,8 +709,8 @@ body{
 /* NX Mind — storage, daily score, streak, sound */
 (function () {
   var KEY = 'nxmind.v1';
-  var VERSION = '1.2.0';
-  var VERSIONCODE = 15;
+  var VERSION = '1.2.1';
+  var VERSIONCODE = 16;
   var native = (typeof window.NXNative !== 'undefined') ? window.NXNative : null;
 
   function readRaw() {
@@ -3285,6 +3289,7 @@ window.NXQAUDIO = {
     setTimeout(function () {
       host.classList.remove('bad');
       st.filled = [];
+      q('fsBank').querySelectorAll('.fs-chip.used').forEach(function (c) { c.classList.remove('used'); });
       drawSlots();
     }, 620);
   }
@@ -3368,10 +3373,27 @@ window.NXQAUDIO = {
       });
     });
 
-    /* scene letter taps */
-    q('fsCard').querySelectorAll('.fs-letter').forEach(function (g) {
-      g.addEventListener('click', function () { onLetterTap(g); });
-    });
+    /* scene letter taps — card par ek hi handler, taaki upar ki decorative layer tap na roke */
+    var cardEl = q('fsCard');
+    if (cardEl.dataset.tapBound !== '1') {
+      cardEl.dataset.tapBound = '1';
+      cardEl.addEventListener('click', function (ev) {
+        if (st.solved) return;
+        var letters = cardEl.querySelectorAll('.fs-letter');
+        var best = null, bestD = 1e9;
+        for (var i = 0; i < letters.length; i++) {
+          var g = letters[i];
+          if (g.classList.contains('found')) continue;
+          var h = g.querySelector('.hit') || g;
+          var rr = h.getBoundingClientRect();
+          var cx = rr.left + rr.width / 2, cy = rr.top + rr.height / 2;
+          var dx = ev.clientX - cx, dy = ev.clientY - cy;
+          var dd = Math.sqrt(dx * dx + dy * dy);
+          if (dd < bestD) { bestD = dd; best = g; }
+        }
+        if (best && bestD <= 36) onLetterTap(best);
+      });
+    }
 
     drawSlots();
     setMsg(lv.w.length + ' letter scene mein chhipe hain — dhundho');
@@ -3469,6 +3491,7 @@ window.NXQAUDIO = {
 
   function render() {
     var lv = CLEV[J.i], host = q('fsCard');
+    lv.n = lv.w.length;
     J.lv = lv; J.host = host; J.solved = false;
     J.placed = []; J.order = []; J.pieces = [];
     host.className = 'fs-card fs-join';
@@ -3476,7 +3499,7 @@ window.NXQAUDIO = {
     var n = lv.n;
     var pw = Math.floor(Math.min(88, (W - 10) / n));
     var ph = Math.round(pw * 1.2);
-    var rowY = 142;
+    var rowY = Math.round(ph + 26);
     var totalW = pw * n;
     var x0 = Math.round((W - totalW) / 2);
     J.pw = pw; J.ph = ph; J.x0 = x0; J.rowY = rowY;
@@ -3498,16 +3521,14 @@ window.NXQAUDIO = {
       d.className = 'fs-piece';
       d.style.width = pw + 'px'; d.style.height = ph + 'px';
       d.dataset.i = i;
-      var cell = Math.max(pw + 2, Math.floor((W - 6) / Math.min(n, Math.ceil(n / 2))));
-      var perRow = Math.max(1, Math.floor((W - 6) / cell));
-      var row = Math.floor(i / perRow), col = i % perRow;
-      var sx = 3 + col * cell + Math.random() * 6;
-      var sy = 6 + row * (ph * 0.55) + Math.random() * 14;
+      var cell = Math.floor((W - 6) / n);
+      var sx = 3 + i * cell + Math.random() * 4;
+      var sy = 6 + Math.random() * 10;
       sx = Math.max(2, Math.min(W - pw - 2, sx));
-      sy = Math.max(2, Math.min(rowY - ph * 0.62, sy));
+      sy = Math.max(2, Math.min(rowY - ph - 8, sy));
       d.style.transform = 'translate3d(' + N(sx) + 'px,' + N(sy) + 'px,0) rotate(' + N((Math.random() - .5) * 14) + 'deg)';
       /* half letters: left edge = right half of previous letter, right edge = left half of own letter */
-      d.innerHTML = veins() + (i < n - 1 ? seamlet(word[i], pw) : '');
+      d.innerHTML = veins() + '<div class="fs-pl" style="font-size:' + Math.round(pw * .58) + 'px">' + word[i] + '</div>';
       host.appendChild(d);
       J.pieces.push(d);
       bindDrag(d, i);
@@ -3523,7 +3544,7 @@ window.NXQAUDIO = {
     q('fsSlots').innerHTML = word.map(function () { return '<div class="fs-slot"></div>'; }).join('');
     q('fsPlank').classList.remove('done');
     q('fsPlank').querySelectorAll('.btn').forEach(function (b) { b.remove(); });
-    setMsg('Patte drag karke sahi jagah par jodo');
+    setMsg('Patte drag karke sahi kram mein jodo — clue dekho');
     dots();
   }
 
@@ -3550,9 +3571,15 @@ window.NXQAUDIO = {
       var px = m ? parseFloat(m[1]) : 0, py = m ? parseFloat(m[2]) : 0;
       st = null;
       el.classList.remove('drag');
-      var sx = J.x0 + i * J.pw, sy = J.rowY;
-      if (Math.abs(px - sx) < J.pw * 0.55 && Math.abs(py - sy) < J.ph * 0.55) snap(el, i, sx, sy);
-      else { el.style.transition = 'transform .16s ease'; el.style.zIndex = 20; }
+      var sy = J.rowY;
+      var slot = Math.round((px - J.x0) / J.pw);
+      slot = Math.max(0, Math.min(J.lv.n - 1, slot));
+      var nearRow = Math.abs(py - sy) < J.ph * 0.75;
+      if (nearRow && slot === i) snap(el, i, J.x0 + i * J.pw, sy);
+      else {
+        el.style.transition = 'transform .2s ease'; el.style.zIndex = 20;
+        if (nearRow) setMsg('Yeh letter is jagah nahi — sahi kram mein rakho', 'bad');
+      }
     }
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
@@ -3565,7 +3592,16 @@ window.NXQAUDIO = {
     el.classList.add('placed');
     J.placed[i] = true;
     NX.sfx('tap');
-    setTimeout(function () { el.style.transition = ''; reveal(); }, 180);
+    setTimeout(function () { el.style.transition = ''; }, 180);
+    var word = J.lv.w.split('');
+    var slotEl = q('fsSlots').querySelectorAll('.fs-slot')[i];
+    if (slotEl) { slotEl.textContent = word[i]; slotEl.classList.add('on'); }
+    var chip = q('fsBank').querySelectorAll('.fs-chip')[i];
+    if (chip) { chip.classList.add('got'); chip.classList.add('pop'); setTimeout(function () { chip.classList.remove('pop'); }, 320); }
+    var done = 0;
+    for (var k = 0; k < J.lv.n; k++) if (J.placed[k]) done++;
+    if (done === J.lv.n) win();
+    else setMsg(done + ' / ' + J.lv.n + ' patte lage — kram sahi rakho');
   }
 
   function reveal() {
