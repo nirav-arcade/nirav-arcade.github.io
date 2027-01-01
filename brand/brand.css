@@ -1,0 +1,9 @@
+/* Nirav brand mark (flame N) - shared by all his sites */
+.nxmark{width:30px;height:30px;display:inline-block;vertical-align:middle;object-fit:contain}
+.logo.nx-logo{background:#0a0a0a!important;box-shadow:0 0 14px rgba(219,20,60,.42)!important}
+.nx-splash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#050505;pointer-events:none;animation:nxSplashOut .45s ease .75s forwards}
+.nx-splash>img{width:150px;height:auto;display:block;animation:nxSplashPulse 1.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 22px rgba(219,20,60,.35))}
+@keyframes nxSplashOut{to{opacity:0;visibility:hidden}}
+@keyframes nxSplashPulse{from{transform:scale(1);opacity:.9}to{transform:scale(1.045);opacity:1}}
+@media (prefers-reduced-motion:reduce){.nx-splash>img{animation:none;filter:none}}
+.nxmark--hero{width:72px;height:72px;margin:0 0 16px;filter:drop-shadow(0 6px 22px rgba(219,20,60,.35))}
