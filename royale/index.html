@@ -290,6 +290,105 @@ function damage(f,d,by){
  f.hp-=d;
  if(f.isP)G.shake=Math.min(8,G.shake+3);
  if(f.hp<=0){
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NIRAV ROYALE</title>
+
+<style>
+html,body{margin:0;height:100%;background:#070b18;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style><link rel="stylesheet" href="/brand/brand.css">
+<link rel="icon" href="/brand/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+</head><body>
+<div class="nx-splash" aria-hidden="true"><img src="/brand/nx-logo-lockup.png" alt=""></div>
+<canvas id="c"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+const MAP=5000,N_BOTS=39;
+const WEAPONS={
+ fist:{name:'Fists',dmg:8,rate:.45,spd:0,range:34,pel:1,spread:0,col:'#ccc',melee:true},
+ pistol:{name:'Pistol',dmg:14,rate:.38,spd:620,range:420,pel:1,spread:.04,col:'#ffd54a'},
+ smg:{name:'SMG',dmg:9,rate:.1,spd:640,range:360,pel:1,spread:.12,col:'#4ad8ff'},
+ shotgun:{name:'Shotgun',dmg:9,rate:.85,spd:560,range:240,pel:6,spread:.32,col:'#ff7a45'},
+ rifle:{name:'Rifle',dmg:26,rate:.32,spd:900,range:640,pel:1,spread:.02,col:'#b06bff'}
+};
+const BOT_NAMES=['Ghost','Viper','Rocky','Blaze','Shadow','Titan','Ninja','Hawk','Storm','Raven','Joker','Bolt'];
+
+// ---- India-shaped battleground ----
+const IND=[[74.5,37],[77,35.6],[79,34.4],[78.9,32.5],[80.2,30.8],[81,30.2],[80.1,28.8],[81.9,27.9],[84,27.3],[88.1,26.5],[88.8,27.3],[92,27.8],[94.5,29.2],[96.1,28.3],[97.3,28],[95.5,26.5],[94.5,25],[93.3,23.8],[92.4,22.6],[92.2,24],[91.5,25.2],[89.8,25.3],[89,26.3],[88.2,25],[88.9,23.2],[89,21.7],[87,21.5],[86.5,20],[85,19.2],[83,17.5],[81.5,16.3],[80.3,15.5],[80.2,13.4],[79.9,11.2],[79.3,10.3],[78.2,8.9],[77.5,8.1],[76.5,9],[76.3,9.9],[75,12],[74.4,14.5],[73.7,16],[72.8,19],[72.8,21],[72,21.1],[70.5,20.8],[69,22.3],[68.2,23.7],[69.5,24.5],[70.1,25.8],[71,27.8],[73,29.8],[74.6,31],[74.2,32.8],[73.6,34.5]];
+const PTS=IND.map(p=>[(p[0]-68)/30*(MAP-300)+150,(37.5-p[1])/31*(MAP-300)+150]);
+const CELL=25,GN=Math.ceil(MAP/CELL);
+const MASK=new Uint8Array(GN*GN);
+(function(){
+ const m=document.createElement('canvas');m.width=GN;m.height=GN;const c=m.getContext('2d',{willReadFrequently:true});
+ c.fillStyle='#fff';c.beginPath();PTS.forEach((p,i)=>i?c.lineTo(p[0]/CELL,p[1]/CELL):c.moveTo(p[0]/CELL,p[1]/CELL));c.closePath();c.fill();
+ const d=c.getImageData(0,0,GN,GN).data;for(let i=0;i<GN*GN;i++)MASK[i]=d[i*4+3]>200?1:0;
+})();
+function land(x,y){if(x<0||y<0||x>=MAP||y>=MAP)return false;return MASK[(y/CELL|0)*GN+(x/CELL|0)]===1}
+function indiaPath(c){c.beginPath();PTS.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()}
+const CEN=[(79-68)/30*(MAP-300)+150,(37.5-21.5)/31*(MAP-300)+150];
+let state='title',G=null,keys={},mouse={x:0,y:0,down:false};
+let best=+localStorage.getItem('nr_best')||0;
+// touch controls
+const joy={id:null,ox:0,oy:0,x:0,y:0,dx:0,dy:0};
+const fireBtn={id:null,down:false};
+function btnPos(){return{x:W-Math.min(90,W*.14)-20,y:H-Math.min(90,H*.2)-24,r:Math.min(58,Math.max(44,H*.11))}}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function dist(a,b,c,d){return Math.hypot(a-c,b-d)}
+// obstacles
+function makeWorld(){
+ const obs=[];
+ for(let i=0;i<190;i++){
+  const w=rnd(60,150),h=rnd(60,150),x=rnd(80,MAP-80-w),y=rnd(80,MAP-80-h);
+  if(!land(x,y)||!land(x+w,y)||!land(x,y+h)||!land(x+w,y+h)||!land(x+w/2,y+h/2)){i--;continue}
+  obs.push({x,y,w,h,t:Math.random()<.55?'house':'rock'});
+ }
+ const trees=[];for(let i=0;i<420;i++){const x=rnd(40,MAP-40),y=rnd(40,MAP-40);if(!land(x,y)||!land(x+30,y)||!land(x-30,y)||!land(x,y+30)||!land(x,y-30)){i--;continue}trees.push({x,y,r:rnd(16,30)})}
+ return{obs,trees};
+}
+function blocked(x,y,r,obs){
+ if(!land(x,y)||!land(x+r,y)||!land(x-r,y)||!land(x,y+r)||!land(x,y-r))return true;
+ for(const o of obs){if(x>o.x-r&&x<o.x+o.w+r&&y>o.y-r&&y<o.y+o.h+r)return true}
+ return false;
+}
+function freeSpot(obs){let x,y,t=0;do{x=rnd(120,MAP-120);y=rnd(120,MAP-120);t++}while(blocked(x,y,26,obs)&&t<200);return{x,y}}
+function newFighter(name,isP,obs,col){
+ const p=freeSpot(obs);
+ return{name,isP,x:p.x,y:p.y,hp:100,shield:0,w:'fist',ammo:0,cd:0,ang:rnd(0,6.28),alive:true,col,kills:0,
+  tx:p.x,ty:p.y,think:0,flash:0,vx:0,vy:0,reload:0};
+}
+function startGame(){
+ const wd=makeWorld();
+ G={obs:wd.obs,trees:wd.trees,bullets:[],loot:[],parts:[],fx:[],t:0,
+  zone:{x:CEN[0],y:CEN[1],r:3300,tx:CEN[0],ty:CEN[1],tr:3300,phase:0,timer:25,shrinking:false,spd:0},
+  feed:[],shake:0};
+ const cols=['#ff4d6d','#ffa94d','#69db7c','#4dabf7','#da77f2','#ffd43b','#3bc9db','#f783ac','#a9e34b','#ff8787','#74c0fc','#e599f7'];
+ G.f=[newFighter('NIRAV',true,G.obs,'#00e5ff')];
+ const names=BOT_NAMES.slice().sort(()=>Math.random()-.5);
+ for(let i=0;i<N_BOTS;i++)G.f.push(newFighter(i<names.length?names[i]:BOT_NAMES[i%BOT_NAMES.length]+(10+i),false,G.obs,cols[i%cols.length]));
+ G.me=G.f[0];
+ // loot
+ const kinds=['pistol','pistol','smg','smg','shotgun','shotgun','rifle','med','med','shield','shield'];
+ for(let i=0;i<230;i++){const p=freeSpot(G.obs);G.loot.push({x:p.x,y:p.y,k:kinds[i%kinds.length],bob:rnd(0,6)})}
+ // spread bots a bit from the player
+ for(const f of G.f)if(!f.isP&&dist(f.x,f.y,G.me.x,G.me.y)<400){const p=freeSpot(G.obs);f.x=p.x;f.y=p.y}
+ G.zone.timer=25;
+ state='play';
+}
+function feed(s){G.feed.unshift({s,t:4});if(G.feed.length>4)G.feed.pop()}
+function damage(f,d,by){
+ if(!f.alive)return;
+ f.flash=.12;
+ if(f.shield>0){const a=Math.min(f.shield,d);f.shield-=a;d-=a}
+ f.hp-=d;
+ if(f.isP)G.shake=Math.min(8,G.shake+3);
+ if(f.hp<=0){
   f.alive=false;
   if(by&&by!==f){by.kills++;feed(by.name+' eliminated '+f.name)}else feed(f.name+' died in the storm');
   for(let i=0;i<14;i++)G.parts.push({x:f.x,y:f.y,vx:rnd(-160,160),vy:rnd(-160,160),life:.7,c:f.col});
