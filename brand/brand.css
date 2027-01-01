@@ -7,3 +7,5 @@
 @keyframes nxSplashPulse{from{transform:scale(1);opacity:.9}to{transform:scale(1.045);opacity:1}}
 @media (prefers-reduced-motion:reduce){.nx-splash>img{animation:none;filter:none}}
 .nxmark--hero{width:72px;height:72px;margin:0 0 16px;filter:drop-shadow(0 6px 22px rgba(219,20,60,.35))}
+/* NXgram still points its own header and sign-up logo at ./icon-192.png; swap in the brand mark there */
+.brand-mark,.auth-brand img{content:url("/brand/icon-192.png")}
