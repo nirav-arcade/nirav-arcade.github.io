@@ -468,6 +468,481 @@ function btn(label,x,y,w,h,c1,c2,fs,sub,dim){
  const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;rr(x,y,w,h,Math.min(12,h/2));ctx.fill();ctx.restore();
  if(dim){ctx.fillStyle='rgba(20,16,40,.55)';rr(x,y,w,h,Math.min(12,h/2));ctx.fill()}
  ctx.fillStyle=dim?'rgba(255,255,255,.55)':'#fff';ctx.font='800 '+(fs||Math.round(h*.3))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
+
+<title>NX Arcade — browser games by Nirav Rokde</title>
+<meta property="og:site_name" content="Nirav Rokde">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"NX Arcade","alternateName":["Nirav Rokde","NX LEGEND 435"],"url":"https://nirav-arcade.github.io/","description":"Nirav Rokde ke browser games - Nirav Haunted Dorm aur Nirav Royale.","author":{"@id":"https://niravrokde.netlify.app/#person"},"publisher":{"@id":"https://niravrokde.netlify.app/#person"},"inLanguage":"en"}
+</script>
+<style>
+html,body{margin:0;height:100%;background:#0b0a1a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style><meta name="description" content="NX Arcade - Nirav Rokde (NX LEGEND 435) ke browser games: Haunted Dorm wala horror game aur Nirav Royale battle royale.">
+<link rel="canonical" href="https://nirav-arcade.github.io/">
+<meta property="og:title" content="NX Arcade — browser games by Nirav Rokde">
+<meta property="og:description" content="NX Arcade - Nirav Rokde (NX LEGEND 435) ke browser games: Haunted Dorm wala horror game aur Nirav Royale battle royale.">
+<link rel="stylesheet" href="/brand/brand.css">
+<link rel="icon" href="/brand/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+</head><body>
+<div class="nx-splash" aria-hidden="true"><img src="/brand/nx-logo-lockup.png" alt=""></div>
+<canvas id="c"></canvas>
+<script>
+'use strict';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const titleGhost=new Image();titleGhost.src='data:image/jpeg;base64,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';
+let W,H,DPR;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);layout()}
+addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,120));
+
+// ---------- layout ----------
+const HUD=56;
+let corX,corW,roomW,rowH,mapH,roomGap=8,PLY=-1;
+function layout(){
+ mapH=H-HUD;
+ corW=Math.max(50,Math.min(70,W*.17));
+ corX=(W-corW)/2;
+ roomGap=Math.max(6,Math.min(10,W*.025));
+ roomW=corX-roomGap*1.5;
+ rowH=mapH/5;
+}
+// rooms: i = side*5 + row ; side 0 = left, 1 = right
+function roomRect(i){
+ const s=(i>=5)?1:0,r=i%5;
+ return{x:s?corX+corW+roomGap:roomGap*.5,y:HUD+r*rowH+roomGap*.5,w:roomW,h:rowH-roomGap,side:s,row:r};
+}
+// Fallback camera: zoom into the player's room in defense, and let touch drags pan the map.
+let mapCam={x:180,y:428,zoom:1.62,manual:false};
+function resetMapCamera(){mapCam={x:W/2,y:HUD+mapH/2,zoom:1.62,manual:false}}
+function syncMapCamera(){if(!mapCam.manual){mapCam.zoom=1.62;if(state==='play'&&PLY>=0){const r=roomRect(PLY);mapCam.x=r.x+r.w/2;mapCam.y=r.y+r.h/2}else{mapCam.x=W/2;mapCam.y=HUD+mapH/2}}}
+function worldTransform(){const cx=W/2,cy=HUD+mapH/2;ctx.beginPath();ctx.rect(0,HUD,W,mapH);ctx.clip();ctx.translate(cx,cy);ctx.scale(mapCam.zoom,mapCam.zoom);ctx.translate(-mapCam.x,-mapCam.y)}
+function screenToWorld(x,y){return{x:mapCam.x+(x-W/2)/mapCam.zoom,y:mapCam.y+(y-(HUD+mapH/2))/mapCam.zoom}}
+function clampMapCamera(){const z=mapCam.zoom;mapCam.x=Math.max(W/2-W/(2*z),Math.min(W/2+W/(2*z),mapCam.x));mapCam.y=Math.max(HUD+mapH/2-mapH/(2*z),Math.min(HUD+mapH/2+mapH/(2*z),mapCam.y))}
+function doorPos(rm){
+ const r=roomRect(rm);
+ // The opening sits directly on the corridor/room boundary and is wide enough for the ghost to pass.
+ const x=r.side?corX+corW:r.x+r.w-22;
+ return{x:x,y:r.y+r.h/2-23,w:22,h:46,cx:x+11,cy:r.y+r.h/2};
+}
+function bedPos(rm){
+ const r=roomRect(rm);
+ const bw=Math.min(64,r.w*.42),bh=Math.min(46,r.h*.4);
+ const x=r.side?r.x+r.w-bw-8:r.x+8;
+ return{x:x,y:r.y+r.h-bh-8,w:bw,h:bh,cx:x+bw/2,cy:r.y+r.h-bh/2-8};
+}
+function turretPos(rm,k){
+ const r=roomRect(rm);
+ const bp=bedPos(rm);
+ const xs=r.side?[r.x+r.w-30,r.x+r.w-58,r.x+34]:[r.x+30,r.x+58,r.x+r.w-34];
+ const ys=k===2?r.y+26:(k===0?r.y+r.h*.42:r.y+r.h*.62);
+ return{x:xs[k],y:ys};
+}
+
+// ---------- data ----------
+const BEDINC=[2,4,7,11,16,24],BEDCOST=[40,90,180,360,640];
+const DOORHP=[200,420,800,1500,2600],DOORCOST=[40,90,180,360];
+const TURLV=[{dmg:100,cost:30},{dmg:150,cost:60},{dmg:225,cost:120},{dmg:340,cost:220},{dmg:510}];
+const NAMES=['NIRAV','RAHUL','PRIYA','AMAN','POOJA','ROHAN','SIMRAN','VIKRAM','NEHA','KABIR'];
+const GLV=[null];for(let i=1;i<=14;i++)GLV.push({hp:Math.round(2600*Math.pow(1.5,i-1)),dmg:+(11*Math.pow(1.34,i-1)).toFixed(1),spd:30+3*i});
+
+// ---------- state ----------
+let state='title',G=null,sheet=null,parts=[],texts=[],banner=null,AC=null,audioOn=localStorage.getItem('nhd3_mute')!=='1',ambience=null,ambienceNodes=[];
+let stick={x:0,y:0},movePointer=null,pDown=null,panPointer=null,panOrigin=null,panMoved=false;
+const PLAYER_R=7,MOVE_LIMIT=22,SETTLE_TIME=1.15,JOY_R=42;
+let best=+localStorage.getItem('nhd3_best')||0;
+function ensureAudio(){try{if(!audioOn)return false;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});return AC.state==='running'||AC.state==='suspended'}catch(e){audioOn=false;return false}}
+function beep(f,d,type,v,slide){if(!ensureAudio())return;try{const o=AC.createOscillator(),g=AC.createGain(),now=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,now);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),now+d);g.gain.setValueAtTime(v||.05,now);g.gain.exponentialRampToValueAtTime(.0001,now+d);o.connect(g);g.connect(AC.destination);o.start(now);o.stop(now+d+.01)}catch(e){}}
+function startAmbience(){if(!ensureAudio()||ambience)return;try{const now=AC.currentTime,master=AC.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.018,now+1.8);master.connect(AC.destination);ambienceNodes=[master];for(const [freq,vol,wave] of [[55,.55,'sine'],[82.4,.28,'triangle'],[110,.12,'sine']]){const o=AC.createOscillator(),g=AC.createGain();o.type=wave;o.frequency.value=freq;g.gain.value=vol;o.connect(g);g.connect(master);o.start(now);ambienceNodes.push(o,g)}ambience=master}catch(e){ambience=null;ambienceNodes=[]}}
+function stopAmbience(){if(!AC||!ambience)return;const now=AC.currentTime,old=ambience,nodes=ambienceNodes;try{old.gain.cancelScheduledValues(now);old.gain.setTargetAtTime(.0001,now,.18);setTimeout(()=>{for(const n of nodes)if(n!==old)try{n.stop()}catch(e){};try{old.disconnect()}catch(e){}},700)}catch(e){}ambience=null;ambienceNodes=[]}
+function updateSound(dt){if(!audioOn||!G||state!=='play')return;const rm=player();if(!rm||!rm.alive)return;G.coinSoundT=(G.coinSoundT||0)+dt;if(G.coinSoundT>=1){G.coinSoundT-=1;beep(880,.055,'sine',.025,1.35)}const gh=G.ghost,dp=doorPos(rm.i),dist=Math.hypot(gh.x-dp.cx,gh.y-dp.cy),near=gh.mode==='travel'||gh.mode==='attack';if(near&&dist<rowH*3){G.heartCd=(G.heartCd||0)-dt;if(G.heartCd<=0){const intensity=1-dist/(rowH*3);beep(58+intensity*12,.11,'sine',.025+intensity*.035,.78);setTimeout(()=>beep(52+intensity*10,.10,'sine',.018+intensity*.026,.82),130);G.heartCd=.95-intensity*.43}}else G.heartCd=0}
+function setAudioEnabled(on){audioOn=!!on;try{localStorage.setItem('nhd3_mute',audioOn?'0':'1')}catch(e){}if(!audioOn)stopAmbience();else{ensureAudio();if(state==='play')startAmbience()}syncAudioUI()}
+const audioToggle=document.createElement('button');audioToggle.type='button';if(audioToggle.style){audioToggle.style.cssText='position:fixed;left:10px;bottom:12px;z-index:5;width:42px;height:38px;border:1px solid #8e74c8;border-radius:12px;background:linear-gradient(145deg,#43346a,#211a3d);color:#fff;font:800 17px system-ui;box-shadow:0 0 12px rgba(170,115,255,.3);touch-action:manipulation;display:none'}if(audioToggle.setAttribute)audioToggle.setAttribute('aria-label','Toggle sound');if(audioToggle.addEventListener)audioToggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setAudioEnabled(!audioOn)});if(document.body.appendChild&&audioToggle.addEventListener)document.body.appendChild(audioToggle);
+const shopShortcut=document.createElement('button');shopShortcut.type='button';shopShortcut.textContent='🛒 SHOP';if(shopShortcut.style){shopShortcut.style.cssText='position:fixed;right:10px;bottom:12px;z-index:5;width:86px;height:38px;border:1px solid #d894ff;border-radius:12px;background:linear-gradient(145deg,#be48ef,#6729a6);color:#fff;font:800 13px system-ui;box-shadow:0 0 14px rgba(190,72,239,.48);touch-action:manipulation;display:none'}if(shopShortcut.setAttribute)shopShortcut.setAttribute('aria-label','Open shop');if(shopShortcut.addEventListener)shopShortcut.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(state==='play'&&PLY>=0&&!sheet){openSheet(player());beep(500,.06,'sine',.04)}});if(document.body.appendChild&&shopShortcut.addEventListener)document.body.appendChild(shopShortcut);
+function syncAudioUI(){if(!audioToggle||!shopShortcut||!audioToggle.style||!shopShortcut.style)return;const show=state==='play'&&PLY>=0&&!sheet;audioToggle.style.display=show?'block':'none';shopShortcut.style.display=show?'block':'none';audioToggle.textContent=audioOn?'🔊':'🔇';if(audioToggle.setAttribute)audioToggle.setAttribute('aria-label',audioOn?'Mute sound':'Unmute sound')}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function ri(a,b){return Math.floor(rnd(a,b+1))}
+function ftext(x,y,s,c){texts.push({x,y,s,c:c||'#ffe36e',t:1.2})}
+function say(s,c){banner={s,c:c||'#ff8fa0',t:2.6}}
+
+function newGame(){
+ resetMapCamera();ensureAudio();stopAmbience();
+ const names=['RAHUL','PRIYA','AMAN','POOJA','ROHAN','SIMRAN','VIKRAM','NEHA','KABIR'];
+ const order=Array.from({length:10},(_,i)=>i);for(let i=order.length-1;i>0;i--){const j=ri(0,i);[order[i],order[j]]=[order[j],order[i]]}
+ const vacancy=order.pop(),destinations=order,rooms=[];
+ for(let i=0;i<10;i++)rooms.push({i,row:i%5,name:'KHALI',occupied:false,alive:true,door:{lv:1,hp:DOORHP[0],max:DOORHP[0]},bedLv:1,
+  coins:0,turrets:[null,null,null],smart:rnd(.35,1),actT:rnd(0,1.5),sleepPh:rnd(0,6),isPlayer:false,gone:0,aiId:null});
+ PLY=-1;
+ const aiRunners=names.map((name,k)=>({id:k,name,dest:destinations[k],x:corX+corW/2+rnd(-9,9),y:HUD+mapH*(.07+k*.105),walk:rnd(0,6),done:false,room:-1,path:[],step:0,color:[[.82,.27,.20],[.18,.48,.72],[.36,.66,.37],[.77,.50,.19],[.55,.36,.76],[.18,.63,.59],[.75,.34,.49],[.72,.68,.24],[.38,.45,.73]][k]}));
+ G={t:0,rooms,lastPlyAtk:-99,aiRunners,
+  ghost:{lv:1,hp:GLV[1].hp,max:GLV[1].hp,x:W/2,y:-40,mode:'spawn',target:-1,lastTarget:-1,ph:0,att:0,fl:0,regenCd:0,ax:W/2,ay:HUD+30},
+  lvTimer:50,shake:0,aliveCount:10,dmgDone:0,thud:0,phaseTimer:MOVE_LIMIT,emptyIndex:vacancy,runner:{x:W/2,y:H-44,coins:120,walk:0,settleT:0,fromX:0,fromY:0,toX:0,toY:0}};
+ for(const a of aiRunners)routeAI(a,a.dest,a.x,a.y,false);
+ parts=[];texts=[];sheet=null;stick={x:0,y:0};movePointer=null;
+ say('Sab corridor mein bhaag rahe hain - apna room chuno!','#9ad7ff');state='move';
+}
+function routeAI(a,dest,sx,sy,relocate){
+ const rm=G.rooms[dest],dp=doorPos(dest),cp=corridorDoorPoint(rm),ip=insideDoorPoint(rm),bp=bedPos(dest),center=corX+corW/2;
+ a.dest=dest;a.done=false;a.room=relocate?a.room:-1;a.step=0;a.relocate=!!relocate;
+ if(relocate){const old=a.room,odp=doorPos(old),ocp=corridorDoorPoint(G.rooms[old]),oip=insideDoorPoint(G.rooms[old]),obp=bedPos(old);a.path=[{x:oip.x,y:oip.y},{x:odp.cx,y:odp.cy},{x:ocp.x,y:ocp.y},{x:center,y:ocp.y},{x:center,y:cp.y},{x:cp.x,y:cp.y},{x:dp.cx,y:dp.cy},{x:ip.x,y:ip.y},{x:bp.cx,y:bp.cy}];}
+ else a.path=[{x:center,y:dp.cy},{x:cp.x,y:cp.y},{x:dp.cx,y:dp.cy},{x:ip.x,y:ip.y},{x:bp.cx,y:bp.cy}];
+}
+function freeRoom(exclude,exceptAI){return G.rooms.find(r=>r.i!==exclude&&!r.occupied&&!G.aiRunners.some(a=>a.id!==exceptAI&&!a.done&&a.dest===r.i))||null}
+function rerouteAIForPlayer(idx){
+ const a=G.aiRunners.find(q=>q.dest===idx&&q.id!==-1);if(!a)return;
+ const free=freeRoom(idx,a.id);if(!free)return;
+ if(a.done&&a.room===idx){
+  const fromRoom=a.room,src=G.rooms[idx],dst=free;
+  for(const k of ['name','door','bedLv','coins','turrets','smart','actT','sleepPh','gone'])dst[k]=src[k];
+  dst.occupied=false;dst.aiId=a.id;const bp=bedPos(idx);a.x=bp.cx;a.y=bp.cy;a.room=fromRoom;src.aiId=null;routeAI(a,dst.i,a.x,a.y,true);return;
+ }
+ routeAI(a,free.i,a.x,a.y,false);
+}
+function settleAI(a){const r=G.rooms[a.dest];r.occupied=true;r.name=a.name;r.aiId=a.id;r.isPlayer=false;a.done=true;a.room=r.i;a.x=bedPos(r.i).cx;a.y=bedPos(r.i).cy}
+function updateAIRunners(dt){if(!G||!G.aiRunners)return;for(const a of G.aiRunners){if(a.done)continue;const p=a.path[a.step];if(!p){settleAI(a);continue}const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy),step=96*dt;a.walk+=dt*10;if(d<=step+1){a.x=p.x;a.y=p.y;a.step++;if(a.step>=a.path.length)settleAI(a)}else{a.x+=dx/d*step;a.y+=dy/d*step}}}
+
+function startDefense(){
+ if(PLY<0){const empty=G.rooms.find(r=>!r.occupied),idx=empty?empty.i:G.emptyIndex,rm=G.rooms[idx],cp=corridorDoorPoint(rm),ip=insideDoorPoint(rm);G.runner.autoRoom=idx;G.runner.path=[cp,ip];G.runner.pathIndex=0;state='autoenter';return}
+ state='play';G.phaseTimer=0;G.lastPlyAtk=-99;startAmbience();
+ G.ghost.mode='spawn';G.ghost.x=W/2;G.ghost.y=-40;G.ghost.target=-1;G.ghost.lastTarget=-1;
+ G.lvTimer=50;say('Defense shuru! Bhoot tumhare peeche aayega!','#ffbd5b');
+}
+function claimRoom(idx,automatic=false){
+ if(PLY>=0||idx<0||idx>=10)return;
+ mapCam.manual=false;
+ const target=G.rooms[idx],vacancy=G.rooms.find(r=>!r.occupied);
+ if(!target||!target.alive)return;
+ rerouteAIForPlayer(idx);
+ if(target.occupied&&vacancy&&vacancy!==target){
+  for(const k of ['name','alive','door','bedLv','coins','turrets','smart','actT','sleepPh','gone'])vacancy[k]=target[k];
+  vacancy.occupied=false;vacancy.isPlayer=false;
+ }
+ target.occupied=true;target.alive=true;target.isPlayer=true;target.name='NIRAV';
+ target.coins=Math.max(120,G.runner.coins);target.door={lv:1,hp:DOORHP[0],max:DOORHP[0]};target.bedLv=1;target.turrets=[null,null,null];
+ target.smart=1;target.actT=0;target.gone=0;PLY=idx;G.emptyIndex=vacancy&&vacancy!==target?vacancy.i:-1;
+ const bp=bedPos(idx);G.runner.fromX=G.runner.x;G.runner.fromY=G.runner.y;G.runner.toX=bp.cx;G.runner.toY=bp.cy;G.runner.settleT=0;
+ state='settle';stick={x:0,y:0};movePointer=null;
+ say(automatic?'Room mil gaya - defense shuru!':'NIRAV andar aa gaya - room set ho raha hai!','#ffe36e');
+}
+function roomForPoint(x,y){
+ if(x>=corX&&x<=corX+corW)return -1;
+ const row=Math.max(0,Math.min(4,Math.floor((y-HUD)/rowH)));
+ const i=(x>corX+corW?5:0)+row,r=roomRect(i);
+ return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h?i:-1;
+}
+function moveRunner(dt){
+ if(!G)return;
+ if(state==='autoenter'){const p=G.runner,path=p.path||[],goal=path[p.pathIndex];if(goal){const dx=goal.x-p.x,dy=goal.y-p.y,d=Math.hypot(dx,dy),step=105*dt;p.walk+=dt*10;if(d<=step+1){p.x=goal.x;p.y=goal.y;p.pathIndex++;if(p.pathIndex>=path.length)claimRoom(p.autoRoom,true)}else{p.x+=dx/d*step;p.y+=dy/d*step}}for(const rm of G.rooms)if(rm.occupied&&!rm.isPlayer)aiTick(rm,dt);return}
+ if(state!=='move')return;
+ let dx=stick.x,dy=stick.y;
+ if(moveKeys.left)dx-=1;if(moveKeys.right)dx+=1;if(moveKeys.up)dy-=1;if(moveKeys.down)dy+=1;
+ const mag=Math.hypot(dx,dy);if(mag>1){dx/=mag;dy/=mag}
+ const p=G.runner,spd=112;
+ if(mag>.08){p.walk+=dt*10;const nx=Math.max(PLAYER_R,Math.min(W-PLAYER_R,p.x+dx*spd*dt));let allowX=true;
+  const left=corX,right=corX+corW,row=Math.max(0,Math.min(4,Math.floor((p.y-HUD)/rowH))),gateY=HUD+rowH*(row+.5),gate=Math.abs(p.y-gateY)<=22-PLAYER_R;
+  const inCorr=p.x>=left-PLAYER_R&&p.x<=right+PLAYER_R;
+  if(inCorr&&nx<left+PLAYER_R&&!gate)allowX=false;
+  if(inCorr&&nx>right-PLAYER_R&&!gate)allowX=false;
+  if(!inCorr){const side=p.x<left?-1:1,bound=side<0?left:right;
+   if(side<0&&nx>bound-PLAYER_R&&!gate)allowX=false;
+   if(side>0&&nx<bound+PLAYER_R&&!gate)allowX=false;
+  }
+  if(allowX)p.x=nx;
+  let ny=p.y+dy*spd*dt;const zone=roomForPoint(p.x,p.y);
+  if(zone<0)ny=Math.max(HUD+PLAYER_R,Math.min(H-PLAYER_R,ny));
+  else{const rr=roomRect(zone);ny=Math.max(rr.y+PLAYER_R,Math.min(rr.y+rr.h-PLAYER_R,ny));
+   const minX=rr.side?corX+corW+PLAYER_R:PLAYER_R,maxX=rr.side?W-PLAYER_R:corX-PLAYER_R;
+   p.x=Math.max(minX,Math.min(maxX,p.x));}
+  p.y=ny;
+  const idx=roomForPoint(p.x,p.y);if(idx>=0)claimRoom(idx,false);
+ }else p.walk*=.85;
+ G.runner.coins+=2*dt;
+ G.phaseTimer-=dt;
+ for(const rm of G.rooms)if(rm.occupied&&!rm.isPlayer)aiTick(rm,dt);
+ updateAIRunners(dt);
+ if(G.phaseTimer<=0&&state==='move')startDefense();
+}
+
+function aliveRooms(){return G.rooms.filter(r=>r.alive&&r.occupied)}
+function player(){return PLY>=0?G.rooms[PLY]:null}
+function turDmg(t){return TURLV[t.lv-1].dmg}
+
+// ---------- economy / actions (shared shape for player + AI) ----------
+function income(rm){return BEDINC[rm.bedLv-1]}
+function canPay(rm,c){return rm.coins>=c}
+function pay(rm,c){if(rm.coins<c)return false;rm.coins-=c;return true}
+function upgBed(rm){
+ const c=BEDCOST[rm.bedLv-1];if(c===undefined||!pay(rm,c))return false;
+ rm.bedLv++;return true;
+}
+function upgDoor(rm){
+ const c=DOORCOST[rm.door.lv-1];if(c===undefined||!pay(rm,c))return false;
+ rm.door.lv++;rm.door.max=DOORHP[rm.door.lv-1];rm.door.hp=rm.door.max;return true;
+}
+function repairDoor(rm){if(!rm||rm.door.hp>0)return false;const cost=DOORCOST[Math.max(0,Math.min(DOORCOST.length-1,rm.door.lv-1))];if(!pay(rm,cost))return false;rm.door.hp=rm.door.max;return true}
+function buildTur(rm,k){
+ if(rm.turrets[k])return false;
+ if(!pay(rm,TURLV[0].cost))return false;
+ rm.turrets[k]={lv:1,cd:0,kick:0};return true;
+}
+function upgTur(rm,k){
+ const t=rm.turrets[k];if(!t)return false;
+ const nx=TURLV[t.lv];if(!nx||nx.cost===undefined)return false;
+ if(!pay(rm,nx.cost))return false;
+ t.lv++;return true;
+}
+// player wrappers with feedback
+function ownAct(fn,okMsg){
+ const rm=player();if(!rm.alive)return;
+ if(fn(rm)){beep(520,.15,'sine',.07);const r=roomRect(PLY);ftext(r.x+r.w/2,r.y+18,okMsg,'#9dffb0')}
+ else{beep(120,.15,'square',.05);ftext(W/2,H*.5,'Coins kam hain!','#ff8f8f')}
+}
+
+// ---------- AI ----------
+function aiTick(rm,dt){
+ if(!rm.occupied||rm.isPlayer)return;
+ rm.coins+=income(rm)*dt;
+ rm.actT-=dt;
+ if(rm.actT>0)return;
+ rm.actT=rnd(.9,1.8);
+ if(Math.random()>rm.smart)return; // dumb AIs hesitate
+ const gh=G.ghost;
+ const threatened=(gh.target===rm.i&&(gh.mode==='attack'||gh.mode==='travel'))||rm.door.hp<rm.door.max*.55;
+ // priorities
+ if(!rm.turrets[0]){buildTur(rm,0);return}
+ if(rm.bedLv<2){upgBed(rm);return}
+ if(!rm.turrets[1]){buildTur(rm,1);return}
+ if(threatened&&rm.door.lv<5&&rm.door.lv<rm.bedLv+2){if(upgDoor(rm))return}
+ if(rm.bedLv<3&&rm.smart>.5){upgBed(rm);return}
+ if(!rm.turrets[2]&&rm.smart>.45){buildTur(rm,2);return}
+ if(threatened&&rm.door.lv<5){if(upgDoor(rm))return}
+ // upgrade turrets
+ const tu=rm.turrets.map((t,k)=>t?{t,k}:null).filter(Boolean).sort((a,b)=>a.t.lv-b.t.lv)[0];
+ if(tu&&tu.t.lv<(rm.smart>.75?4:2)){if(upgTur(rm,tu.k))return}
+ if(rm.bedLv<4&&rm.smart>.7){upgBed(rm);return}
+ if(rm.door.lv<3){upgDoor(rm)}
+}
+
+// ---------- ghost ----------
+// Every route between corridor and room passes through the broken doorway.
+function corridorDoorPoint(rm){
+ const dp=doorPos(rm.i);
+ return{x:rm.i>=5?corX+corW-18:corX+18,y:dp.cy};
+}
+function insideDoorPoint(rm){
+ const dp=doorPos(rm.i),dir=rm.i>=5?1:-1;
+ return{x:dp.cx+dir*(dp.w/2+14),y:dp.cy};
+}
+function moveGhostTo(x,y,speed,dt){
+ const gh=G.ghost,dx=x-gh.x,dy=y-gh.y,d=Math.hypot(dx,dy);
+ const step=speed*dt;
+ if(d<=step+1){gh.x=x;gh.y=y;return true}
+ gh.x+=dx/d*step;gh.y+=dy/d*step;return false;
+}
+function setAtk(rm){
+ const gh=G.ghost,cp=corridorDoorPoint(rm);
+ gh.target=rm.i;gh.lastTarget=rm.i;
+ gh.ax=cp.x;gh.ay=cp.y; // approach and attack from inside the corridor
+ gh.mode='travel';
+ if(rm.isPlayer){G.lastPlyAtk=G.t;say('BHOOT TUMHARE ROOM KI TARAF!','#ff5d78');beep(140,.5,'sawtooth',.08,.5)}
+}
+function pickTarget(){
+ const gh=G.ghost,alive=aliveRooms();if(!alive.length)return;
+ const pm=player();
+ // the ghost comes for YOU regularly - first target is always the player, then at least every ~30s
+ if(pm&&pm.alive&&G.t-G.lastPlyAtk>40){setAtk(pm);return}
+ let bestRm=null,bestSc=1e9;
+ for(const rm of alive){
+  if(rm.isPlayer&&gh.lastTarget===PLY)continue; // just hit you - give you a breather, hit someone else
+  let sc=rm.door.hp+rnd(0,140);
+  const tdps=rm.turrets.filter(Boolean).reduce((s,t)=>s+turDmg(t),0);
+  sc+=tdps*22;
+  if(rm.isPlayer)sc-=70;
+  if(sc<bestSc){bestSc=sc;bestRm=rm}
+ }
+ if(!bestRm)bestRm=pm.alive?pm:alive[0];
+ setAtk(bestRm);
+}
+function hurtGhost(d,silent){
+ const gh=G.ghost;if(state!=='play')return;
+ gh.hp-=d;G.dmgDone+=d;if(!silent)gh.fl=.08;
+ if(gh.hp<=0){gh.hp=0;finish(true)}
+}
+function updateGhost(dt){
+ const gh=G.ghost,gl=GLV[gh.lv];
+ gh.ph+=dt*4;if(gh.fl>0)gh.fl-=dt;
+ G.lvTimer-=dt;if(G.lvTimer<=0){G.lvTimer=50;lvlUp()}
+ switch(gh.mode){
+  case 'spawn':{
+   gh.y+=(HUD+mapH*.5-gh.y)*Math.min(1,dt*.9);
+   if(gh.y>HUD+mapH*.4){gh.mode='roam';gh.rt=3.5;gh.ty=HUD+rnd(mapH*.2,mapH*.8)}
+   break}
+  case 'roam':{
+   gh.rt-=dt;
+   gh.y+=Math.sign(gh.ty-gh.y)*gl.spd*dt;
+   if(Math.abs(gh.ty-gh.y)<8){gh.ty=HUD+rnd(mapH*.08,mapH*.92)}
+   if(gh.rt<=0){gh.x+=(W/2-gh.x)*Math.min(1,dt*6);pickTarget()}
+   break}
+  case 'travel':{
+   const dx=gh.ax-gh.x,dy=gh.ay-gh.y,d=Math.hypot(dx,dy);
+   if(d<6){gh.mode='attack';gh.att=0;gh.holdT=0;if(gh.target===PLY)G.lastPlyAtk=G.t;break}
+   gh.x+=dx/d*gl.spd*1.4*dt;gh.y+=dy/d*gl.spd*1.4*dt;
+   break}
+  case 'attack':{
+   const rm=G.rooms[gh.target];
+   if(!rm||!rm.alive){gh.mode='roam';gh.rt=1;break}
+   if(rm.door.hp<=0){
+    gh.mode='enter';gh.eStage=0;
+    const dp=doorPos(rm.i),ip=insideDoorPoint(rm);
+    const bp=bedPos(rm.i);
+    gh.enterRoute=[{x:dp.cx,y:dp.cy},ip,{x:bp.cx,y:bp.cy}];
+    say(rm.isPlayer?'TUMHARA DOOR TUT GAYA!':rm.name+' KA DOOR TUT GAYA!','#ff3b30');
+    beep(60,.6,'sawtooth',.09,.3);G.shake=Math.max(G.shake,9);
+    break}
+   let dps=gl.dmg;
+   if(rm.door.hp/rm.door.max<.3)dps*=1.35;
+   rm.door.hp=Math.max(0,rm.door.hp-dps*dt);
+   G.shake=Math.max(G.shake,1.4);
+   gh.att+=dt;
+   const dp=doorPos(rm.i);
+   if(gh.att>.5){gh.att=0;if(rm.isPlayer)beep(78,.13,'triangle',.055,.58);else beep(90,.09,'square',.025);
+    parts.push({x:dp.cx+rnd(-10,10),y:dp.cy+rnd(-16,16),vx:rnd(-30,30),vy:rnd(-60,-10),life:.5,c:'#c9a24a',s:3})}
+   if(gh.hp<gh.max*.20&&gh.regenCd<=0){gh.mode='flee';gh.fy=HUD+20;say('Bhoot bhaag raha hai!','#9dffb0')}
+   // gives up on a door that holds too long - moves to the next room like the real game
+   gh.holdT+=dt;
+   if(gh.holdT>22){say(rm.isPlayer?'Bhoot haar ke chala gaya... abhi wapas aayega!':'Bhoot doosre room ki taraf gaya','#9ad7ff');gh.mode='roam';gh.rt=.8;gh.ty=gh.y+rnd(-60,60)}
+   break}
+  case 'enter':{
+   const p=gh.enterRoute&&gh.enterRoute[gh.eStage];
+   if(!p){eliminate(gh.target);break}
+   if(moveGhostTo(p.x,p.y,gh.eStage<2?70:78,dt)){
+    gh.eStage++;
+    if(gh.eStage>=gh.enterRoute.length)eliminate(gh.target);
+   }
+   break}
+  case 'exit':{
+   const p=gh.exitRoute&&gh.exitRoute[gh.exitStage];
+   if(!p){finishGhostExit();break}
+   if(moveGhostTo(p.x,p.y,78,dt)){
+    gh.exitStage++;
+    if(gh.exitStage>=gh.exitRoute.length)finishGhostExit();
+   }
+   break}
+  case 'flee':{
+   gh.y-=gl.spd*2*dt;
+   if(gh.y<=gh.fy){gh.mode='regen';gh.rt=0}
+   break}
+  case 'regen':{
+   gh.hp=Math.min(gh.max*.55,gh.hp+gh.max*.05*dt);gh.rt+=dt;
+   if(gh.rt>3||gh.hp>=gh.max*.55){gh.regenCd=24;say('Bhoot wapas aa gaya!','#ff8fa0');pickTarget()}
+   break}
+ }
+ if(gh.regenCd>0)gh.regenCd-=dt;
+}
+function eliminate(idx){
+ const rm=G.rooms[idx];if(!rm||!rm.alive)return;
+ rm.alive=false;rm.gone=G.t;G.aliveCount--;
+ const gh=G.ghost,dp=doorPos(idx),ip=insideDoorPoint(rm),cp=corridorDoorPoint(rm);
+ gh.hp=Math.min(gh.max,gh.hp+gh.max*.35);
+ gh.exitPlayer=rm.isPlayer;
+ gh.exitStage=0;
+ gh.exitRoute=[ip,{x:dp.cx,y:dp.cy},cp];
+ gh.mode='exit';gh.target=idx;
+ const r=roomRect(idx);
+ for(let i=0;i<14;i++)parts.push({x:r.x+r.w/2,y:r.y+r.h/2,vx:rnd(-90,90),vy:rnd(-120,20),life:rnd(.4,.9),c:'#b08cff',s:ri(2,4)});
+ beep(48,.9,'sawtooth',.09,.35);G.shake=12;
+ say(rm.isPlayer?'TUMHE PAKAD LIYA!':rm.name+' PAKDA GAYA!  '+G.aliveCount+' bache','#ff8fa0');
+}
+function finishGhostExit(){
+ const gh=G.ghost,wasPlayer=gh.exitPlayer;
+ gh.mode='roam';gh.rt=1.1;gh.ty=HUD+rnd(mapH*.1,mapH*.9);gh.target=-1;
+ gh.exitRoute=null;gh.enterRoute=null;gh.exitPlayer=false;
+ if(wasPlayer)finish(false);
+}
+function lvlUp(){
+ const gh=G.ghost;gh.lv=Math.min(14,gh.lv+1);
+ gh.max=GLV[gh.lv].hp;gh.hp=Math.min(gh.max,gh.hp+gh.max*.6);
+ say('BHOOT LEVEL UP!  Lv'+gh.lv,'#ff5d78');beep(70,.7,'sawtooth',.08,.4);G.shake=Math.max(G.shake,6);
+}
+
+// ---------- update ----------
+function update(dt){
+ G.t+=dt;
+ if(state==='move'||state==='autoenter'){moveRunner(dt);return}
+ if(state==='settle'){
+  updateAIRunners(dt);
+  for(const rm of G.rooms)if(rm.occupied&&!rm.isPlayer)aiTick(rm,dt);
+  const p=G.runner;p.settleT=Math.min(1,p.settleT+dt/SETTLE_TIME);const u=p.settleT*(2-p.settleT);p.x=p.fromX+(p.toX-p.fromX)*u;p.y=p.fromY+(p.toY-p.fromY)*u;
+  if(p.settleT>=1)startDefense();return
+ }
+ updateAIRunners(dt);
+ for(const rm of G.rooms){
+  if(!rm.alive||!rm.occupied)continue;
+  if(rm.isPlayer)rm.coins+=income(rm)*dt;
+  else aiTick(rm,dt);
+  // door slowly repairs itself while the ghost is not pounding it
+  const underAttack=G.ghost.target===rm.i&&G.ghost.mode==='attack';
+  if(!underAttack&&rm.door.hp>0&&rm.door.hp<rm.door.max)rm.door.hp=Math.min(rm.door.max,rm.door.hp+8*dt);
+  // turrets fire
+  for(let k=0;k<3;k++){
+   const t=rm.turrets[k];if(!t)continue;
+   t.cd-=dt;if(t.kick>0)t.kick-=dt;
+   const gh=G.ghost;if(gh.mode==='spawn')continue;
+   const tp=turretPos(rm.i,k);
+   const R=rowH*1.6;
+   if(Math.hypot(gh.x-tp.x,gh.y-tp.y)<R&&t.cd<=0){
+    t.cd=.5;t.kick=.1;
+    if(rm.isPlayer){
+     const from=turretMuzzle(rm,k),to=ghostScreenPoint(gh),dx=to.x-from.x,dy=to.y-from.y,flight=.8;
+     parts.push({x:from.x,y:from.y,tx:to.x,ty:to.y,vx:dx/flight,vy:dy/flight,life:flight,maxLife:flight,c:'#ffe88a',bullet:true,damage:TURLV[t.lv-1].dmg*.5,target:gh.target});
+     parts.push({x:from.x,y:from.y,vx:0,vy:0,life:.11,c:'#fff0b2',muzzle:true});
+     beep(620,.055,'square',.028,.55);
+    }else hurtGhost(TURLV[t.lv-1].dmg*.5);
+   }
+  }
+ }
+ updateGhost(dt);updateSound(dt);
+ for(let i=parts.length-1;i>=0;i--){
+  const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
+  if(p.life<=0){
+   if(p.bullet){
+    if(state==='play'&&G.ghost.hp>0){
+     hurtGhost(p.damage);G.ghost.fl=Math.max(G.ghost.fl,.24);
+     parts.push({x:p.tx,y:p.ty,vx:0,vy:0,life:.38,maxLife:.38,c:'#fff2a8',impact:true});
+     for(let n=0;n<8;n++){const a=n*Math.PI*2/8+Math.random()*.18,sp=42+Math.random()*54;parts.push({x:p.tx,y:p.ty,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.34,maxLife:.34,c:n%2?'#fff3a1':'#c8f6ff',spark:true,s:3+Math.random()*2.5})}
+    }
+   }
+   parts.splice(i,1);
+  }
+ }
+ for(let i=texts.length-1;i>=0;i--){texts[i].t-=dt;texts[i].y-=22*dt;if(texts[i].t<=0)texts.splice(i,1)}
+ if(banner){banner.t-=dt;if(banner.t<=0)banner=null}
+ G.shake*=.86;
+}
+function finish(win){
+ state=win?'win':'lose';stopAmbience();
+ if(win){beep(660,.4,'sine',.07);setTimeout(()=>beep(880,.5,'sine',.07),180);
+  const sc=Math.round(G.t);if(!best||sc<best){best=sc;localStorage.setItem('nhd3_best',best)}}
+ else{beep(55,1,'sawtooth',.09,.4)}
+}
+
+// ---------- drawing ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function bigText(txt,x,y,size,c1,c2){
+ ctx.font='900 '+size+'px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.lineJoin='round';ctx.lineWidth=Math.max(2,size*.14);ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(txt,x,y);
+ const g=ctx.createLinearGradient(0,y-size/2,0,y+size/2);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillText(txt,x,y);
+}
+function btn(label,x,y,w,h,c1,c2,fs,sub,dim){
+ ctx.save();if(!dim){ctx.shadowColor=c1;ctx.shadowBlur=12}
+ const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;rr(x,y,w,h,Math.min(12,h/2));ctx.fill();ctx.restore();
+ if(dim){ctx.fillStyle='rgba(20,16,40,.55)';rr(x,y,w,h,Math.min(12,h/2));ctx.fill()}
+ ctx.fillStyle=dim?'rgba(255,255,255,.55)':'#fff';ctx.font='800 '+(fs||Math.round(h*.3))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillText(label,x+w/2,y+(sub?h*.32:h/2+1));
  if(sub){ctx.font='600 '+Math.round(h*.19)+'px system-ui';ctx.fillStyle=dim?'rgba(255,255,255,.4)':'rgba(255,255,255,.85)';ctx.fillText(sub,x+w/2,y+h*.7)}
  return{x,y,w,h};
