@@ -191,6 +191,204 @@ function update(dt){
     let bl=null,bd=700;for(const l of g.loot){const d=dist(b.x,b.y,l.x,l.y);if(d<bd&&dist(l.x,l.y,z.x,z.y)<z.r-20){bd=d;bl=l}}
     if(bl){b.tx=bl.x;b.ty=bl.y;b.mode='loot'}else{b.tx=z.x+rnd(-200,200);b.ty=z.y+rnd(-200,200)}
    }else if(en){b.tx=en.x+rnd(-120,120);b.ty=en.y+rnd(-120,120);b.mode='fight'}
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NIRAV ROYALE</title>
+
+<style>
+html,body{margin:0;height:100%;background:#070b18;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style><link rel="stylesheet" href="/brand/brand.css">
+<link rel="icon" href="/brand/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+</head><body>
+<div class="nx-splash" aria-hidden="true"><img src="/brand/nx-logo-lockup.png" alt=""></div>
+<canvas id="c"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}
+addEventListener('resize',resize);resize();
+const MAP=5000,N_BOTS=39;
+const WEAPONS={
+ fist:{name:'Fists',dmg:8,rate:.45,spd:0,range:34,pel:1,spread:0,col:'#ccc',melee:true},
+ pistol:{name:'Pistol',dmg:14,rate:.38,spd:620,range:420,pel:1,spread:.04,col:'#ffd54a'},
+ smg:{name:'SMG',dmg:9,rate:.1,spd:640,range:360,pel:1,spread:.12,col:'#4ad8ff'},
+ shotgun:{name:'Shotgun',dmg:9,rate:.85,spd:560,range:240,pel:6,spread:.32,col:'#ff7a45'},
+ rifle:{name:'Rifle',dmg:26,rate:.32,spd:900,range:640,pel:1,spread:.02,col:'#b06bff'}
+};
+const BOT_NAMES=['Ghost','Viper','Rocky','Blaze','Shadow','Titan','Ninja','Hawk','Storm','Raven','Joker','Bolt'];
+
+// ---- India-shaped battleground ----
+const IND=[[74.5,37],[77,35.6],[79,34.4],[78.9,32.5],[80.2,30.8],[81,30.2],[80.1,28.8],[81.9,27.9],[84,27.3],[88.1,26.5],[88.8,27.3],[92,27.8],[94.5,29.2],[96.1,28.3],[97.3,28],[95.5,26.5],[94.5,25],[93.3,23.8],[92.4,22.6],[92.2,24],[91.5,25.2],[89.8,25.3],[89,26.3],[88.2,25],[88.9,23.2],[89,21.7],[87,21.5],[86.5,20],[85,19.2],[83,17.5],[81.5,16.3],[80.3,15.5],[80.2,13.4],[79.9,11.2],[79.3,10.3],[78.2,8.9],[77.5,8.1],[76.5,9],[76.3,9.9],[75,12],[74.4,14.5],[73.7,16],[72.8,19],[72.8,21],[72,21.1],[70.5,20.8],[69,22.3],[68.2,23.7],[69.5,24.5],[70.1,25.8],[71,27.8],[73,29.8],[74.6,31],[74.2,32.8],[73.6,34.5]];
+const PTS=IND.map(p=>[(p[0]-68)/30*(MAP-300)+150,(37.5-p[1])/31*(MAP-300)+150]);
+const CELL=25,GN=Math.ceil(MAP/CELL);
+const MASK=new Uint8Array(GN*GN);
+(function(){
+ const m=document.createElement('canvas');m.width=GN;m.height=GN;const c=m.getContext('2d',{willReadFrequently:true});
+ c.fillStyle='#fff';c.beginPath();PTS.forEach((p,i)=>i?c.lineTo(p[0]/CELL,p[1]/CELL):c.moveTo(p[0]/CELL,p[1]/CELL));c.closePath();c.fill();
+ const d=c.getImageData(0,0,GN,GN).data;for(let i=0;i<GN*GN;i++)MASK[i]=d[i*4+3]>200?1:0;
+})();
+function land(x,y){if(x<0||y<0||x>=MAP||y>=MAP)return false;return MASK[(y/CELL|0)*GN+(x/CELL|0)]===1}
+function indiaPath(c){c.beginPath();PTS.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()}
+const CEN=[(79-68)/30*(MAP-300)+150,(37.5-21.5)/31*(MAP-300)+150];
+let state='title',G=null,keys={},mouse={x:0,y:0,down:false};
+let best=+localStorage.getItem('nr_best')||0;
+// touch controls
+const joy={id:null,ox:0,oy:0,x:0,y:0,dx:0,dy:0};
+const fireBtn={id:null,down:false};
+function btnPos(){return{x:W-Math.min(90,W*.14)-20,y:H-Math.min(90,H*.2)-24,r:Math.min(58,Math.max(44,H*.11))}}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function dist(a,b,c,d){return Math.hypot(a-c,b-d)}
+// obstacles
+function makeWorld(){
+ const obs=[];
+ for(let i=0;i<190;i++){
+  const w=rnd(60,150),h=rnd(60,150),x=rnd(80,MAP-80-w),y=rnd(80,MAP-80-h);
+  if(!land(x,y)||!land(x+w,y)||!land(x,y+h)||!land(x+w,y+h)||!land(x+w/2,y+h/2)){i--;continue}
+  obs.push({x,y,w,h,t:Math.random()<.55?'house':'rock'});
+ }
+ const trees=[];for(let i=0;i<420;i++){const x=rnd(40,MAP-40),y=rnd(40,MAP-40);if(!land(x,y)||!land(x+30,y)||!land(x-30,y)||!land(x,y+30)||!land(x,y-30)){i--;continue}trees.push({x,y,r:rnd(16,30)})}
+ return{obs,trees};
+}
+function blocked(x,y,r,obs){
+ if(!land(x,y)||!land(x+r,y)||!land(x-r,y)||!land(x,y+r)||!land(x,y-r))return true;
+ for(const o of obs){if(x>o.x-r&&x<o.x+o.w+r&&y>o.y-r&&y<o.y+o.h+r)return true}
+ return false;
+}
+function freeSpot(obs){let x,y,t=0;do{x=rnd(120,MAP-120);y=rnd(120,MAP-120);t++}while(blocked(x,y,26,obs)&&t<200);return{x,y}}
+function newFighter(name,isP,obs,col){
+ const p=freeSpot(obs);
+ return{name,isP,x:p.x,y:p.y,hp:100,shield:0,w:'fist',ammo:0,cd:0,ang:rnd(0,6.28),alive:true,col,kills:0,
+  tx:p.x,ty:p.y,think:0,flash:0,vx:0,vy:0,reload:0};
+}
+function startGame(){
+ const wd=makeWorld();
+ G={obs:wd.obs,trees:wd.trees,bullets:[],loot:[],parts:[],fx:[],t:0,
+  zone:{x:CEN[0],y:CEN[1],r:3300,tx:CEN[0],ty:CEN[1],tr:3300,phase:0,timer:25,shrinking:false,spd:0},
+  feed:[],shake:0};
+ const cols=['#ff4d6d','#ffa94d','#69db7c','#4dabf7','#da77f2','#ffd43b','#3bc9db','#f783ac','#a9e34b','#ff8787','#74c0fc','#e599f7'];
+ G.f=[newFighter('NIRAV',true,G.obs,'#00e5ff')];
+ const names=BOT_NAMES.slice().sort(()=>Math.random()-.5);
+ for(let i=0;i<N_BOTS;i++)G.f.push(newFighter(i<names.length?names[i]:BOT_NAMES[i%BOT_NAMES.length]+(10+i),false,G.obs,cols[i%cols.length]));
+ G.me=G.f[0];
+ // loot
+ const kinds=['pistol','pistol','smg','smg','shotgun','shotgun','rifle','med','med','shield','shield'];
+ for(let i=0;i<230;i++){const p=freeSpot(G.obs);G.loot.push({x:p.x,y:p.y,k:kinds[i%kinds.length],bob:rnd(0,6)})}
+ // spread bots a bit from the player
+ for(const f of G.f)if(!f.isP&&dist(f.x,f.y,G.me.x,G.me.y)<400){const p=freeSpot(G.obs);f.x=p.x;f.y=p.y}
+ G.zone.timer=25;
+ state='play';
+}
+function feed(s){G.feed.unshift({s,t:4});if(G.feed.length>4)G.feed.pop()}
+function damage(f,d,by){
+ if(!f.alive)return;
+ f.flash=.12;
+ if(f.shield>0){const a=Math.min(f.shield,d);f.shield-=a;d-=a}
+ f.hp-=d;
+ if(f.isP)G.shake=Math.min(8,G.shake+3);
+ if(f.hp<=0){
+  f.alive=false;
+  if(by&&by!==f){by.kills++;feed(by.name+' eliminated '+f.name)}else feed(f.name+' died in the storm');
+  for(let i=0;i<14;i++)G.parts.push({x:f.x,y:f.y,vx:rnd(-160,160),vy:rnd(-160,160),life:.7,c:f.col});
+  if(f.w!=='fist')G.loot.push({x:f.x,y:f.y,k:f.w,bob:0});
+  G.loot.push({x:f.x+14,y:f.y+10,k:'med',bob:0});
+ }
+}
+function shoot(f,ang){
+ const w=WEAPONS[f.w];
+ if(f.cd>0)return;
+ f.cd=w.rate;
+ if(w.melee){
+  for(const o of G.f)if(o!==f&&o.alive&&dist(o.x,o.y,f.x+Math.cos(ang)*24,f.y+Math.sin(ang)*24)<30)damage(o,w.dmg,f);
+  G.fx.push({x:f.x+Math.cos(ang)*26,y:f.y+Math.sin(ang)*26,t:.15,k:'hit'});
+  return;
+ }
+ if(f.ammo<=0){f.w='fist';return}
+ f.ammo--;
+ for(let i=0;i<w.pel;i++){
+  const a=ang+rnd(-w.spread,w.spread);
+  G.bullets.push({x:f.x+Math.cos(a)*22,y:f.y+Math.sin(a)*22,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,
+   dmg:w.dmg,life:w.range/w.spd,by:f,col:w.col});
+ }
+ G.fx.push({x:f.x+Math.cos(ang)*26,y:f.y+Math.sin(ang)*26,t:.07,k:'muz'});
+ if(f.ammo<=0)f.w='fist';
+}
+function moveF(f,dx,dy,dt,sp){
+ const nx=f.x+dx*sp*dt,ny=f.y+dy*sp*dt;
+ if(!blocked(nx,f.y,16,G.obs))f.x=nx;
+ if(!blocked(f.x,ny,16,G.obs))f.y=ny;
+}
+function nearestEnemy(f,maxd){
+ let b=null,bd=maxd;
+ for(const o of G.f)if(o!==f&&o.alive){const d=dist(f.x,f.y,o.x,o.y);if(d<bd){bd=d;b=o}}
+ return b;
+}
+function pickup(f,l){
+ if(l.k==='med'){if(f.hp>=100)return false;f.hp=Math.min(100,f.hp+35)}
+ else if(l.k==='shield'){if(f.shield>=50)return false;f.shield=Math.min(50,f.shield+30)}
+ else{
+  const rank={fist:0,pistol:1,smg:2,shotgun:3,rifle:4};
+  if(f.w===l.k)f.ammo+=30;
+  else if(rank[l.k]>=rank[f.w]||f.ammo<=0){f.w=l.k;f.ammo=l.k==='shotgun'?20:l.k==='rifle'?24:l.k==='smg'?70:40}
+  else return false;
+ }
+ if(f.isP)feed('Picked up '+(WEAPONS[l.k]?WEAPONS[l.k].name:l.k==='med'?'Medkit':'Shield'));
+ return true;
+}
+function update(dt){
+ const g=G;g.t+=dt;
+ const me=g.me;
+ // zone
+ const z=g.zone;
+ z.timer-=dt;
+ if(z.timer<=0&&!z.shrinking){
+  z.phase++;z.shrinking=true;
+  const nr=Math.max(70,z.r*.64);
+  let tries=0,tx,ty;
+  do{const ang=rnd(0,6.28),off=Math.max(0,z.r-nr)*rnd(0,.8);tx=z.x+Math.cos(ang)*off;ty=z.y+Math.sin(ang)*off;tries++}while(!land(tx,ty)&&tries<60);
+  if(!land(tx,ty)){tx=z.x;ty=z.y}
+  z.tx=tx;z.ty=ty;
+  z.tr=nr;z.dur=18;z.sx=z.x;z.sy=z.y;z.sr=z.r;z.el=0;
+  feed('Safe zone is shrinking!');
+ }
+ if(z.shrinking){
+  z.el+=dt;const k=Math.min(1,z.el/z.dur);
+  z.x=z.sx+(z.tx-z.sx)*k;z.y=z.sy+(z.ty-z.sy)*k;z.r=z.sr+(z.tr-z.sr)*k;
+  if(k>=1){z.shrinking=false;z.timer=z.tr<=75?9999:18}
+ }
+ const zdmg=1.5+z.phase*1.2;
+ // player input
+ let mx=0,my=0;
+ if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
+ if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
+ if(joy.id!==null){mx=joy.dx;my=joy.dy}
+ const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
+ let firing=fireBtn.down||mouse.down||keys[' '];
+ if(me.alive){
+  if(ml>.1)me.ang=Math.atan2(my,mx);
+  const tgt=nearestEnemy(me,WEAPONS[me.w].melee?60:Math.max(300,WEAPONS[me.w].range));
+  if(tgt&&firing)me.ang=Math.atan2(tgt.y-me.y,tgt.x-me.x);
+  else if(mouse.down&&!('ontouchstart' in window)){me.ang=Math.atan2(mouse.y-H/2,mouse.x-W/2)}
+  moveF(me,mx,my,dt,190);
+  if(firing)shoot(me,me.ang);
+ }
+ // bots
+ for(const b of g.f){
+  if(b.isP||!b.alive)continue;
+  b.think-=dt;
+  const inZone=dist(b.x,b.y,z.x,z.y)<z.r-40;
+  const en=nearestEnemy(b,b.w==='fist'?200:430);
+  if(b.think<=0){
+   b.think=rnd(.5,1.3);
+   // decide target
+   if(!inZone){b.tx=z.x+rnd(-60,60);b.ty=z.y+rnd(-60,60);b.mode='zone'}
+   else if(b.w==='fist'||b.hp<40||b.ammo<6){
+    let bl=null,bd=700;for(const l of g.loot){const d=dist(b.x,b.y,l.x,l.y);if(d<bd&&dist(l.x,l.y,z.x,z.y)<z.r-20){bd=d;bl=l}}
+    if(bl){b.tx=bl.x;b.ty=bl.y;b.mode='loot'}else{b.tx=z.x+rnd(-200,200);b.ty=z.y+rnd(-200,200)}
+   }else if(en){b.tx=en.x+rnd(-120,120);b.ty=en.y+rnd(-120,120);b.mode='fight'}
    else{b.tx=Math.max(80,Math.min(MAP-80,b.x+rnd(-300,300)));b.ty=Math.max(80,Math.min(MAP-80,b.y+rnd(-300,300)))}
   }
   if(!land(b.tx,b.ty)){b.tx=b.x;b.ty=b.y;b.think=0}
